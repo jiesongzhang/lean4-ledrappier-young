@@ -36,9 +36,10 @@ def fastLabel (ht : Measurable T) (hi : Measurable T.symm)
 
 /-- Identifies the next-symbol cost with the supremum over all admissible
 finite observations of the shifted fast label. -/
-theorem fast_observation (ht : Measurable T) (hi : Measurable T.symm)
+theorem fast_observation_on (ht : Measurable T) (hi : Measurable T.symm)
     (hp : Measurable p) (hb : Measurable b)
-    (hgen : Function.Injective (fun x (n : ℕ) => past T p (T^[n] x))) :
+    {s : Set Z} (hs : MeasurableSet s) (hfull : ∀ᵐ x ∂μ, x ∈ s)
+    (hgen : InjOn (fun x (n : ℕ) => past T p (T^[n] x)) s) :
     ObservationData μ T (fastLabel ht hi hp hb)
       (condEntropy μ (fastAlg T p b) (symbol μ (hp.comp ht)).cells) := by
   have h := fast_step T p b hb
@@ -47,13 +48,21 @@ theorem fast_observation (ht : Measurable T) (hi : Measurable T.symm)
     rw [h]
     exact le_sup_right
   · refine generating_of_injOn ht (measurable_fast ht hi hp hb)
-      MeasurableSet.univ (ae_of_all μ fun _ => mem_univ _) ?_
-    intro x _ y _ e
-    exact hgen (funext fun n => congrArg Prod.fst (congrFun e n))
+      hs hfull ?_
+    intro x hx y hy e
+    exact hgen hx hy (funext fun n => congrArg Prod.fst (congrFun e n))
   · change ConcreteEntropy.OneStep (fastAlg T p b) μ T _
     apply step_of_partition (measurable_fast ht hi hp hb).comap_le (symbol μ (hp.comp ht))
     · rw [h, symbol_alg]; exact le_sup_left
     · rw [h, symbol_alg]; exact le_eventuallyMeasurableSpace
+
+theorem fast_observation (ht : Measurable T) (hi : Measurable T.symm)
+    (hp : Measurable p) (hb : Measurable b)
+    (hgen : Function.Injective (fun x (n : ℕ) => past T p (T^[n] x))) :
+    ObservationData μ T (fastLabel ht hi hp hb)
+      (condEntropy μ (fastAlg T p b) (symbol μ (hp.comp ht)).cells) := by
+  exact fast_observation_on ht hi hp hb MeasurableSet.univ
+    (ae_of_all μ fun _ => mem_univ _) hgen.injOn
 
 end Fast
 

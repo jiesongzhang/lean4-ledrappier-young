@@ -13,6 +13,8 @@ explicit geometric hypotheses. The general smooth theorem is open in this projec
 | [Nonuniform.exists_exact](LedrappierYoung/Nonuniform.lean) | A compact metric system with an ergodic invariant probability, an integrable expansion observable of positive mean and two orbitwise distortion bounds on backward-close pairs. Constructs a generating increasing partition with exact conditional dimension $h_\mu(T)/\int\varphi\,d\mu$. |
 | [product_bounds](LedrappierYoung/Bounds.lean) | An arbitrary ergodic joining of two compact metric systems satisfying the specified forward and backward estimates. Gives both conditional dimensions, their projections, and bounds by the marginal dimensions. |
 | [shift_square](ConditionalDimension.lean) | A concrete application to the square of a two-sided shift joined with a shift. The expansion rates are $\log 4$ and $\log 2$. |
+| [Flag.formula](LedrappierYoung/Formula.lean) | A finite alphabet with a nested tower of factors ending in the full symbol. One pair of metric inclusions for the full past gives generation, all conditional dimensions, partial entropies and the weighted entropy formula. |
+| [Flag.symbolic_formula](LedrappierYoung/SymbolicMetric.lean) | Derives those inclusions from bounds on distances in terms of individual symbol disagreements. |
 | [Flag.mixed_rate and Flag.exact](LedrappierYoung/ManyRates.lean) | The conditional mass exponent for any finite tower of nested observations. Two metric inclusions give exact dimension on the past partition. |
 | [finite_flag](FiniteFlag.lean) | A separate reduction for increasing, generating standard Borel labels, assuming a finite past at the last level and [relative mass comparisons](RateBridge.lean) between adjacent levels. |
 
@@ -60,6 +62,27 @@ the past atom must contain and be contained in balls with radii
 $\exp(-n\chi_0+o(n))$, relative to the atom. The probability result is
 independent of these inclusions.
 
+### Partial dimensions
+
+Assume the last factor is the full symbol. Define $D_i$ by stopping the sum
+in parentheses at level $i$. In addition to the full past, fix the entire
+future of factor $i$. This gives an increasing partition with partial entropy
+$H_m-H_i$ and exact conditional dimension $D_m-D_i$. The proof
+[changes the conditioning](LedrappierYoung/FullWord.lean) and shows that
+[the same mixed cells work at every cut](LedrappierYoung/Cuts.lean).
+Shrinking diameters also imply generation on a conull set.
+
+The increments $\gamma_0=D_0$ and $\gamma_i=D_i-D_{i-1}$ for $i\ge 1$
+are nonnegative. Their weighted sum is the Kolmogorov–Sinai entropy
+
+$$h_\mu(T)=\sum_{i=0}^{m}\chi_i\gamma_i.$$
+
+One sufficient metric condition is comparability of distance on a past
+atom with the largest weight of any future symbol disagreement. The
+weights may depend on the centre and decay at different logarithmic
+rates for different factors. See [SymbolicMetric](LedrappierYoung/SymbolicMetric.lean)
+for the precise upper and lower bounds.
+
 ## Remaining smooth case
 
 The main gap is geometric. One must construct compatible partitions along
@@ -88,7 +111,7 @@ The reused partition and entropy modules retain the `InvariantGraphs` namespace.
 
 F. Ledrappier and L.-S. Young, *The metric entropy of diffeomorphisms, Part II.
 Relations between entropy, exponents and dimension*, Annals of Mathematics
-122 (1985), 540–574.
+122 (1985), 540–574. [DOI 10.2307/1971330](https://doi.org/10.2307/1971330).
 
 This project uses AI-assisted proofs and documentation. Lean checks the stated
 theorems. Their relation to the smooth theorem requires mathematical review.
