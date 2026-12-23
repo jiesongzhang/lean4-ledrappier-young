@@ -1,5 +1,6 @@
 import FiniteFlag
 import LedrappierYoung.Bounds
+import LedrappierYoung.BinaryExample
 import LedrappierYoung.CodeBound
 import LedrappierYoung.FastExample
 import LedrappierYoung.TangentRank

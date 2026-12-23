@@ -81,6 +81,51 @@ assumed here.
   retain the fine conditional cylinder probability up to a subexponential
   loss. The existence of such observations in general is still open here.
 
+## Bounding one transverse entropy increment
+
+For two consecutive positive levels write $F=L_i$ for the fine label and
+$L=L_{i+1}$ for the coarse label. Under the chart hypothesis below,
+[Tower.transverse_entropy](LedrappierYoung/TransverseRank.lean) proves
+
+$$0 \le h_{i+1}-h_i \le m\chi.$$
+
+Here $h_i$ is the supremum defining partial entropy. The proof works on a
+proper subflag of an ergodic tower, before establishing any conditional
+dimension. Once the entropy–dimension identity holds and $\chi>0$ is the
+corresponding exponent, `Tower.transverse_rank_of_step` gives
+$0\le \delta_{i+1}-\delta_i\le m$.
+
+For each $r>\chi\ge 0$, [TransverseBound](LedrappierYoung/TransverseChart.lean)
+asks for a Borel coordinate $\pi:X\to[-1,1]^m$ and integrable functions
+$\varphi,\psi$ with $\int\varphi\,d\mu<r$. On a conull set, the pair
+$(L,\pi)$ must determine $F$. For points of that set with $L(Tx)=L(Ty)$
+and $\|\pi(x)-\pi(y)\|_\infty<e^{-|\psi(x)|}$, the required estimate is
+
+$$\|\pi(Tx)-\pi(Ty)\|_\infty
+\le e^{\varphi(x)}\|\pi(x)-\pi(y)\|_\infty.$$
+
+A fixed chart with mean log expansion at most $\chi$ suffices. The proof
+also allows the chart to change with $r$.
+
+1. [Grid](LedrappierYoung/TransverseGrid.lean) records $\pi(x)$ at precision
+   $e^{-nr}$ using at most $(3e^{nr})^m$ codes.
+2. [Envelope](LedrappierYoung/TransverseEnvelope.lean) controls all partial
+   sums of $\varphi$ and the endpoint loss $|\psi(T^j x)|$ on a common
+   large set. This keeps the pairs inside the admissible radii at every step.
+3. [Separation](LedrappierYoung/Separation.lean) approximates conditioning
+   on $F$ by a finite test. On a large set a single positive resolution
+   suffices to read this test in every coarse fibre.
+4. [Recovery](LedrappierYoung/TransverseRecovery.lean) bounds the remaining
+   uncertainty at each time. The chain rule charges the initial code only
+   once. The good sets for reading the test may differ at each time.
+
+[ShiftExample.binary_shift_square](LedrappierYoung/BinaryExample.lean)
+checks the hypotheses for every ergodic joining of the square of a finite
+alphabet shift with a binary shift. The coarse past already specifies the
+slow past. The [binary coordinate](LedrappierYoung/BinaryCoordinate.lean)
+encodes the slow future in any base $b>2$. Letting $b$ decrease to two
+gives $h_2-h_1\le\log 2$ without any independence assumption.
+
 ## Other results
 
 | Entry point | Inputs and conclusion |
@@ -164,10 +209,11 @@ The uniform tube gap and the two-step test have yet to be replaced
 by estimates on nonuniform Pesin blocks. One also needs to connect the
 cutoffs, tangent directions and mean rates to the Oseledets splitting, and
 handle a fastest block with several directions without conformality.
-The principal difficulty after the first increment is to prove transverse
-mass comparisons and the individual multiplicity bounds for consecutive
-positive levels. Cumulative rank bounds alone do not give those individual
-bounds.
+For consecutive positive levels two tasks remain. One is to construct
+the transverse coordinates on Pesin plaques with dimension equal to the
+Oseledets multiplicity and the required mean expansion and radius bounds.
+The other is to prove the relative mass comparisons needed for exact
+dimension. The entropy upper bound by itself does not give these comparisons.
 
 ## Build and audit
 
@@ -190,6 +236,12 @@ The reused partition and entropy modules retain the `InvariantGraphs` namespace.
 F. Ledrappier and L.-S. Young, *The metric entropy of diffeomorphisms, Part II.
 Relations between entropy, exponents and dimension*, Annals of Mathematics
 122 (1985), 540–574. [DOI 10.2307/1971330](https://doi.org/10.2307/1971330).
+
+The finite recovery argument was motivated by Yao Tong's
+[Common invariant measures and minimality for circle maps](https://arxiv.org/abs/2612.26904)
+and its [Lean formalization](https://github.com/yao-tong-523/Lean-for-Common-invariant-measures-and-minimality-for-circle-maps).
+The [conditional entropy lemmas](https://github.com/jiesongzhang/lean4-smooth-dynamics/tree/99e1b8347d9fc008fee1f16cffbc23622464620f/SmoothDynamicsErgodic)
+were proved independently with natural logarithms.
 
 This project uses AI-assisted proofs and documentation. Lean checks the stated
 theorems. Their relation to the smooth theorem requires mathematical review.

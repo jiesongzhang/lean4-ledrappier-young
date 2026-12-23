@@ -10,8 +10,8 @@
       "configFile": "lakefile.toml",
       "inherited": false,
       "url": "https://github.com/jiesongzhang/lean4-smooth-dynamics.git",
-      "rev": "3affce59aed94c1d47f4a6810449f63c777874e9",
-      "inputRev": "3affce59aed94c1d47f4a6810449f63c777874e9",
+      "rev": "99e1b8347d9fc008fee1f16cffbc23622464620f",
+      "inputRev": "99e1b8347d9fc008fee1f16cffbc23622464620f",
       "subDir": null
     },
     {
