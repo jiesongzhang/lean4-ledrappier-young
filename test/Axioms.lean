@@ -1,0 +1,60 @@
+import LedrappierYoung
+import Lean
+
+/- Audit every declaration in each source module, including private helpers.
+The two root files contain imports only. -/
+open Lean Elab Command
+
+set_option maxHeartbeats 0 in
+run_cmd do
+  let sources : Array Name := #[
+    `BallComparison,
+    `BothTimes,
+    `ConditionalDimension,
+    `EntropyOrder,
+    `FactorSplit,
+    `FiniteFlag,
+    `GeometricBound,
+    `Information,
+    `InvariantGraphs.Coding,
+    `InvariantGraphs.Comparison,
+    `InvariantGraphs.ConcreteEntropy,
+    `InvariantGraphs.ConditionalLaw,
+    `InvariantGraphs.Entropy,
+    `InvariantGraphs.Labels,
+    `InvariantGraphs.MaskedKernel,
+    `InvariantGraphs.Partitions,
+    `InvariantGraphs.StepTransport,
+    `LedrappierYoung.Blocks,
+    `LedrappierYoung.Bounds,
+    `LedrappierYoung.Core,
+    `LedrappierYoung.Insertion,
+    `LedrappierYoung.Likelihood,
+    `LedrappierYoung.ManyRates,
+    `LedrappierYoung.Nonuniform,
+    `LedrappierYoung.Sandwich,
+    `LedrappierYoung.Transverse,
+    `LedrappierYoung.Words,
+    `PartialEntropy,
+    `PartitionBridge,
+    `ProductGeometry,
+    `RateBridge,
+    `ShiftModel,
+    `SingleRate,
+    `SlowSequence,
+    `Terminal]
+  let env ← getEnv
+  let mut counts : NameMap Nat := {}
+  let mut total : Nat := 0
+  for (decl, _) in env.constants do
+    let some idx := env.getModuleIdxFor? decl | continue
+    let mod := env.header.moduleNames[idx.toNat]!
+    unless sources.contains mod do continue
+    counts := counts.insert mod (counts.getD mod 0 + 1)
+    for ax in ← collectAxioms decl do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected axiom {ax} in {decl} ({mod})"
+    total := total + 1
+  for mod in sources do
+    unless counts.contains mod do throwError "No declarations checked in {mod}"
+  logInfo m!"Axiom audit passed for {total} declarations across {sources.size} modules."

@@ -1,0 +1,91 @@
+name = "ledrappierYoung"
+version = "0.1.0"
+defaultTargets = ["LedrappierYoung"]
+allowNonModules = true
+
+[[require]]
+name = "ErgodicTheory"
+git = "https://github.com/marcmorningstar/lean4-ergodic-theory.git"
+rev = "ae16fa3851e3ff46b64d05e3a2639662ece39863"
+
+[[require]]
+name = "smoothDynamics"
+git = "https://github.com/jiesongzhang/lean4-smooth-dynamics.git"
+rev = "3affce59aed94c1d47f4a6810449f63c777874e9"
+
+[[lean_lib]]
+name = "InvariantGraphs"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "PartitionBridge"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "PartialEntropy"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "RateBridge"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "SmoothDynamicsErgodic"
+srcDir = ".lake/packages/smoothDynamics"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Information"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Terminal"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "GeometricBound"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "SlowSequence"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "BallComparison"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "BothTimes"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "SingleRate"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "EntropyOrder"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ProductGeometry"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "FactorSplit"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ShiftModel"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "LedrappierYoung"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ConditionalDimension"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "FiniteFlag"
+moreLeanArgs = ["-DwarningAsError=true"]
