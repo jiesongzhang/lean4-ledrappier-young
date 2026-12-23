@@ -1,5 +1,8 @@
 import FiniteFlag
 import LedrappierYoung.Bounds
+import LedrappierYoung.CodeBound
+import LedrappierYoung.FastExample
+import LedrappierYoung.TangentRank
 import LedrappierYoung.Nonuniform
 import LedrappierYoung.SymbolicMetric
 

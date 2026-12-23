@@ -6,7 +6,82 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
-## What is proved
+## Fast plaques and the first increment
+
+[Fast.exists_conformal_fast](LedrappierYoung/TangentRank.lean) constructs
+an increasing, generating partition of a compact metric system with an
+ergodic probability. It is locally subordinate to the fast contracting
+sets defined by backward distances. Write $h_1$ for its one-step partial
+entropy and $\chi_1=\int\varphi\,d\mu>0$. Its conditional laws are
+exact dimensional with a common dimension $\delta_1$, and
+
+$$
+h_1=\chi_1\delta_1,\qquad 0\leq\delta_1\leq m,\qquad h_1\leq m\chi_1.
+$$
+
+The fast direction can be a proper part of the unstable set. The
+hypotheses are as follows.
+
+* The transformation is invertible with continuous inverse. For fixed
+  $0<r<1$ and $s>r$, put $d_j=d(T^{-j}x,T^{-j}y)$. At a fixed scale $R$
+  every pair with $d_0,d_1\le R$ satisfies the [two-step test](LedrappierYoung/TwoStep.lean)
+
+  $$
+  d_1>r d_0\quad\Longrightarrow\quad d_2\ge s d_1.
+  $$
+
+  The partition scale $D>0$ satisfies $2D/r\le R$. The cutoff $r$ is
+  used for plaque membership and may differ from $\exp(-\chi_1)$.
+* An isometric embedding into a finite-dimensional real normed space
+  intertwines the dynamics with a $C^1$ map $F$. At almost every centre
+  the derivative acts conformally on a nonzero subspace $U_x$ of rank
+  at most $m$, with factor $\exp(\varphi(x))$. The log factor is integrable
+  and bounded below. Individual steps may contract.
+* For pairs with $d_0\le D$ and $d_j\le d_0r^j$ for all $j$, the chord
+  from the centre $x$ is approximated by a vector in $U_x$, with error
+  at most $d_0\omega(d_0)$ for a common modulus tending to zero. This
+  is a geometric assumption. The theorem does not construct $U_x$.
+
+[Conformal.lean](LedrappierYoung/Conformal.lean) derives the logarithmic
+distance estimate from the derivative. The
+[distortion estimate](LedrappierYoung/Distortion.lean) uses Cesàro
+convergence, so no Hölder exponent is required. To bound dimension,
+the proof selects a positive outer mass patch on which a single
+[linear projection](LedrappierYoung/Projection.lean) has a Lipschitz
+inverse. No parametrization of the leaf is assumed.
+
+## From the fastest plaque to a flag
+
+[Fast.exists_tower](LedrappierYoung/FastFlag.lean) uses a finite list
+of cutoff rates in **fast-to-slow** order. The geometric input is a gap
+between two sizes of each backward tube. A sufficient local condition is
+[exists_tower_of_twoStep](LedrappierYoung/TwoStep.lean). A single finite
+observation is chosen with boundary clearance in both time directions.
+The partition at each level records its past and the corresponding
+[closed tube section](LedrappierYoung/FastPartition.lean) in the current
+cell. One new symbol refines every level. No tower of symbol factors is
+assumed here.
+
+* [Tower.common_cylinders and Tower.first_exact](LedrappierYoung/FastDimension.lean)
+  identify the cylinder tests inside each finer atom and give the first
+  exact dimension from a one-step logarithmic estimate.
+* The separate hypothesis `Full` identifies the last level with the finite
+  past and gives KS entropy. It is unnecessary for the first increment.
+  [Tower.formula_of_transverse](LedrappierYoung/FastDimension.lean) then
+  requires relative mass comparisons only between positive levels.
+* [ShiftExample.shift_square](LedrappierYoung/FastExample.lean) verifies
+  the construction on two joined shifts. The fast label fixes the entire
+  slow coordinate in addition to the common past.
+* [PlaqueRank.lean](LedrappierYoung/PlaqueRank.lean) bounds cumulative
+  dimensions from local charts and derives the weighted entropy inequality
+  and its equality case for strictly decreasing rates. It also gives
+  separate rank bounds in the two-speed product model.
+  [CodeBound.lean](LedrappierYoung/CodeBound.lean) bounds an individual
+  increment when finite transverse observations of the stated cardinality
+  retain the fine conditional cylinder probability up to a subexponential
+  loss. The existence of such observations in general is still open here.
+
+## Other results
 
 | Entry point | Inputs and conclusion |
 | --- | --- |
@@ -85,11 +160,14 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-The main gap is geometric. One must construct compatible partitions along
-Pesin flags and derive the requisite estimates from the dynamics. A finite
-tower of symbol factors need not describe a general Lyapunov flag. The smooth
-upper bounds on dimension increments by Lyapunov multiplicities also remain
-to be established.
+The uniform tube gap and the two-step test have yet to be replaced
+by estimates on nonuniform Pesin blocks. One also needs to connect the
+cutoffs, tangent directions and mean rates to the Oseledets splitting, and
+handle a fastest block with several directions without conformality.
+The principal difficulty after the first increment is to prove transverse
+mass comparisons and the individual multiplicity bounds for consecutive
+positive levels. Cumulative rank bounds alone do not give those individual
+bounds.
 
 ## Build and audit
 
