@@ -2,15 +2,89 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
-**Work in progress.** For a hyperbolic measure with at least one
-positive exponent, the project proves the entropy sum, exact conditional
-dimensions and local agreement of partition atoms with contracting disks
-under explicit ambient chart hypotheses. The [remaining smooth case](#remaining-smooth-case)
-includes the manifold instantiation and neutral directions.
+## Hyperbolic measures on compact Riemannian manifolds
+
+[ledrappier_young](LedrappierYoung/BothDirections.lean) proves the entropy
+formula for an ergodic invariant probability on a compact Riemannian
+manifold without boundary, under the following hypotheses.
+
+- The map is a C¹ diffeomorphism. In fixed source and target charts its
+  derivative is locally Hölder of some positive exponent. This is
+  [ChartHolder](LedrappierYoung/PairDerivative.lean). The constants and
+  neighbourhoods can vary. The proof derives the same exponent for the
+  [inverse](LedrappierYoung/InverseHolder.lean).
+- Almost everywhere, no nonzero tangent vector has forward logarithmic
+  growth rate zero. This is [NoZeroRate](LedrappierYoung/RiemannianFormula.lean).
+  Existence of the rates and the splitting is proved.
+
+The distance is the Riemannian distance in mathlib's
+`IsRiemannianManifold` sense. For a C² diffeomorphism on a C² manifold
+use [ledrappier_young_C2](LedrappierYoung/BothDirections.lean) with just
+ergodicity and the exclusion of zero rates.
+
+The conclusion [RiemannianFormula](LedrappierYoung/RiemannianFormula.lean)
+gives a tangent splitting, ordered exponents and a nested family of
+increasing measurable partitions. Write $\chi_1>\cdots>\chi_q>0$ for the
+distinct positive exponents, $E_i(x)$ for the corresponding tangent
+spaces and $\delta_i$ for the exact dimensions of the conditional laws.
+With $h_0=\delta_0=0$ it proves
+
+$$
+h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\qquad
+0\le\delta_i-\delta_{i-1}\le\dim E_i(x),\qquad
+h_\mu(f)=\sum_{i=1}^{q}\chi_i(\delta_i-\delta_{i-1}).
+$$
+
+The [disk description](#local-disk-formula) and
+[partition comparison](#changing-the-partition) below apply to this
+same flag. The statement includes the Ruelle bound and its equality
+criterion in terms of the final conditional dimension. The disks are
+bi-Lipschitz. Identification with differentiable Pesin plaques and
+the case of zero exponents [remain open here](#remaining-smooth-case).
+
+### Two time directions
+
+[ledrappier_young_both](LedrappierYoung/BothDirections.lean) applies
+the result to both time directions and proves that the entropies are
+equal. The [inversion argument](LedrappierYoung/InverseEntropy.lean)
+already gives equality of the name entropies for every finite partition
+and every length. If the forward spectrum consists of just two rates
+$u>0>s$ of any multiplicities, [ledrappier_young_saddle](LedrappierYoung/SaddleFormula.lean)
+gives
+
+$$
+h_\mu(f)=u\,\delta^u=(-s)\,\delta^s.
+$$
+
+These dimensions concern the two conditional laws. No assertion about
+the ambient dimension of $\mu$ is needed.
+
+### From the derivative to local dynamics
+
+1. [Riemannian chart bounds](LedrappierYoung/RiemannianChart.lean)
+   hold for every pair of points in a neighbourhood. A
+   [finite choice of patches](LedrappierYoung/MetricPatches.lean)
+   uses the same index for the chart and the tangent trivialization.
+2. [Borel extensions](LedrappierYoung/BorelAtlas.lean) and the
+   [compact-pair estimate](LedrappierYoung/PairDerivative.lean) give
+   [one scale](LedrappierYoung/ManifoldAtlas.lean) valid for every
+   centre, including points where the selected index changes.
+3. The [coordinate derivative](LedrappierYoung/ChartMatrix.lean)
+   is the actual tangent map in the selected frame. The
+   [tangent rate test](LedrappierYoung/TangentRates.lean) characterizes
+   each nonzero vector of an exponent space by both its forward and its
+   backward growth. It also identifies the ranks of all partial sums.
+4. [HyperbolicMeasure](LedrappierYoung/HyperbolicMeasure.lean) separates
+   two cases. A positive exponent allows the local disk construction
+   below. If every exponent is negative, almost every centre has a
+   [forward contracting ball](LedrappierYoung/FullContraction.lean).
+   [Recurrence on pairs](LedrappierYoung/StableEntropy.lean) then forces
+   almost every centre to be an atom. The entropy is zero and the
+   [empty flag](LedrappierYoung/EmptyFlag.lean) realizes the empty sum.
 
 ## Local disk formula
 
-The main entry point is
+The ambient chart version is
 [RegularSplitting.subordinate_entropy_dimension](LedrappierYoung/SubordinateFormula.lean).
 The theorem without the namespace prefix also constructs the splitting.
 [DiskFormula](LedrappierYoung/DiskFormula.lean) gives a single invariant
@@ -925,21 +999,15 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-1. Instantiate the ambient charts on a compact smooth manifold and
-   identify the backward coordinate derivatives with the inverse
-   generator in a measurable tangent trivialization. Verify the uniform
-   domain, image and Hölder estimates.
-2. Identify the constructed metric disks with smooth Pesin plaques
-   in that manifold setting, including the tangent spaces. Verify the
-   local fast partition test for the classical choices of subordinate
-   partitions. The disk equality in this repository is relative to the
-   common regular set. No statement about absolute continuity with
-   respect to Riemannian leaf volume follows from the dimension alone.
-3. Treat neutral directions and the case with no positive exponents.
-   The present terminal estimate spends a strictly negative gap. The
-   local geometry and the abstract delayed flag can still be used in
-   the presence of neutral directions if exponential contraction of a
-   suitable observed past is supplied independently.
+1. Treat neutral directions. The present terminal estimate uses a strictly
+   negative gap. The local geometry and the abstract delayed flag also
+   work in the presence of neutral directions if exponential contraction
+   of a suitable observed past is supplied independently.
+2. Identify the metric disks with smooth Pesin plaques and prove tangency
+   to the fast sums. Verify the local fast partition test for classical
+   choices of subordinate partitions. The disk equality here is relative
+   to a common set of full measure. Absolute continuity with respect to
+   Riemannian leaf volume would require a separate argument.
 
 ## Build and audit
 

@@ -41,7 +41,7 @@ def DiskFormula (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ X)
     (E : Fin k → X → Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (rank : Finset (Fin k) → ℕ) (w : X → I) : Prop :=
   ∃ (q : ℕ) (τ : ℕ → ℝ) (β : ℝ) (W : Set X) (L : ℕ → Label X) (δ : ℕ → ℝ),
-      (∀ j, 0 < lam j ↔ j.val < q) ∧ τ q < 0 ∧ 0 < β ∧
+      (∀ j, 0 < lam j ↔ j.val < q) ∧ (τ q < 0 ∧ q ≤ k) ∧ 0 < β ∧
       (∀ j, 0 < lam j → max β (τ (j.val+1)) < lam j ∧ ∀ l > j, lam l < τ (j.val+1)) ∧
       Measurable w ∧ MeasurableSet W ∧ (∀ᵐ x ∂μ, x ∈ W) ∧ W ⊆ U ∧
       (∀ x, T x ∈ W ↔ x ∈ W) ∧ (∀ i, i < q → (L (i+1)).alg ≤ (L i).alg) ∧
@@ -100,7 +100,10 @@ theorem disk_formula [StandardBorelSpace I] [Countable I]
     (h := fun j => lam j * (rank {j} : ℝ)) (fun i hi => by rw [H.rates i hi])
   have hdim := H.sum_positive (g := fun i => (rank {idx i} : ℝ))
     (h := fun j => (rank {j} : ℝ)) (fun _ _ => rfl)
-  refine ⟨q, τ, β, W, A', δ, H.positives, H.last, hβ, ?_, hw, hL.measurable,
+  have hqk : q ≤ k := by
+    by_contra! hk
+    exact (idx k).isLt.ne (H.indices k hk)
+  refine ⟨q, τ, β, W, A', δ, H.positives, ⟨H.last, hqk⟩, hβ, ?_, hw, hL.measurable,
     hL.full, hL.subset.trans hV, hL.invariant, hL.nested, hδ.observations,
     hδ.endpoint, ?_, ?_, hδ.zero, hδ.exact, ?_, ?_⟩
   · intro j hj
