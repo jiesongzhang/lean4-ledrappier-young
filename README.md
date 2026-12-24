@@ -6,6 +6,96 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
+## Fast graphs from local derivative estimates
+
+[PesinCharts.adaptive_formula](LedrappierYoung/PesinCharts.lean) proves the
+flag formula with a countable observation adapted to the tracking radii.
+`PesinCharts.finite_formula` gives a finite observation under a uniform
+lower bound on the radii. Both start with a **given family of moving
+charts**. They construct the transverse coordinates used below and prove
+the terminal leaf condition in the presence of a negative final gap.
+
+[PesinCharts.entropy_dimension](LedrappierYoung/ChartFormula.lean)
+states the finite case directly. For the constructed flag, with exact
+conditional dimensions $\delta_i$, positive exponents $\chi_i$ and middle
+block dimensions $m_i$, it gives
+
+$$
+h_\mu(T)=\sum_{i=1}^q\chi_i(\delta_i-\delta_{i-1})
+\le \sum_{i=1}^q\chi_i m_i,\qquad
+0\le\delta_i-\delta_{i-1}\le m_i.
+$$
+
+Equality in the entropy bound holds precisely when
+$\delta_q=\sum_{i=1}^q m_i$. The proof sums the nonnegative
+dimension deficits with positive weights. It also applies to countable
+observations via `Realized.entropy_dimension`. Full dimension alone
+does not establish absolute continuity.
+
+### What the charts must provide
+
+On each regular patch $U\cap\overline B(z,\rho(z))$, write the backward
+map in coordinates $S\times W\times V$ for the faster directions, the
+current exponent $\chi_i$ and the slower directions. Use the maximum
+of the three norms. In [DerivativeBlocks](LedrappierYoung/ChartDerivative.lean)
+the derivative on each convex working set is within $\varepsilon$ of
+a block diagonal operator $L\oplus D\oplus H$ with
+
+$$
+\|L\|\le e^{-\ell},\qquad
+e^{-(\chi_i+\delta)}\|w\|\le\|Dw\|\le e^{-(\chi_i-\delta)}\|w\|,\qquad
+\|Hv\|\ge e^{-\nu}\|v\|.
+$$
+
+Here $D,H$ are invertible, $\ell>f>\tau_{i-1}$ and $\nu<\tau_i$.
+The blocks may vary with the orbit and time. [SplitStep.of_holder](LedrappierYoung/SplitDerivative.lean)
+gives a local test when the derivative at the centre is block diagonal.
+A Hölder bound with constant $M>0$ and exponent $\alpha>0$ gives the
+required error on the ball of radius $(\varepsilon/M)^{1/\alpha}$.
+
+[Atlas](LedrappierYoung/MovingChart.lean) specifies measurability, the
+change of coordinates along backward orbits, distortion with loss
+$e^{\eta n}$, coverage of the shrinking tubes and overlap for comparison
+pairs. Such pairs use the same time-zero chart. At interior levels only
+tracked pairs on the same coarse leaf need this compatibility. At the last
+level all tracked pairs need it. [DerivativePatch](LedrappierYoung/DerivativePatch.lean)
+requires charts for each positive $\eta,\delta,\varepsilon$ and each
+$f+\eta\le g<\ell$. The charts may change with the tolerances, while
+the regular patch and the tracking radii stay fixed.
+
+### How the geometry is obtained
+
+1. Prescribe the initial fast displacement. Write the displacement at
+   time $-n$ as $e^{-gn}u_n$ with $\|u_n\|\le1$. The
+   [update](LedrappierYoung/WeightedUpdate.lean) solves the fast component
+   at $n+1$ and the complementary component at $n$ using $(D\oplus H)^{-1}$.
+   The [choice of margins](LedrappierYoung/RateMargins.lean) makes the
+   contraction factor $\max(e^{g-r},\kappa+R e^{-g})$ strictly less than one.
+2. [Measurable Picard iteration](LedrappierYoung/SequencePicard.lean) and
+   [lifting back to the system](LedrappierYoung/ChartOrbits.lean) give a
+   [Lipschitz graph](LedrappierYoung/FastGraph.lean) over the fast unit ball.
+   Each graph meets the section with zero fast coordinate exactly once
+   inside the tube. The middle coordinate there is measurable in the centre.
+3. The [three cone estimates](LedrappierYoung/ThreeCones.lean) control
+   both the original chord and the [section chord](LedrappierYoung/ProjectedChords.lean).
+   On the section the initial fast difference vanishes and the slow
+   component cannot dominate a nonzero chord. [Changing the norm](LedrappierYoung/NormedCoordinate.lean)
+   on $W$ preserves the rates and gives a coordinate in the cube of
+   dimension $\dim W$.
+4. If the last slow bound has $\nu<0$, compactness puts every pair in
+   the fast relation at any negative test cutoff. Choosing one between
+   $\nu$ and zero, the same cone argument puts tracked pairs in the
+   last leaf even when $\tau_q>0$.
+
+As a check on the graph construction, [parabolic_graph](LedrappierYoung/ParabolicGraph.lean)
+proves for $F(s,v)=(s/4,v/2+s^2/16)$ that
+
+$$
+\bigl(\forall n\ge0,\ \|F^n(s,v)\|_\infty\le 3^{-n}\bigr)
+\quad\Longleftrightarrow\quad
+|s|\le1\ \text{ and }\ v=-s^2/7.
+$$
+
 ## Transverse regularity from backward distances
 
 [LocalSections.adaptive_formula](LedrappierYoung/LocalSections.lean)
@@ -45,8 +135,8 @@ one-step criterion. Slide the endpoints to a common section along fast
 leaves. Use [moving charts](LedrappierYoung/SectionBounds.lean) on the
 original chord, the two displacements and the section chord. A
 [slow cone estimate](LedrappierYoung/SectionCone.lean) on the last chord
-gives the lower bound. The existence of these representatives and
-estimates is a geometric input.
+gives the lower bound. The derivative criterion above constructs the representatives
+and proves the estimates directly.
 
 ### How the backward estimates are used
 
@@ -504,15 +594,19 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-For a general smooth diffeomorphism, the local estimates still have to
-be proved from the Oseledets splitting and Pesin charts. In particular
-the construction needs local transversal representatives, measurable
-coordinates of the correct rank, the chord and slow cone estimates at
-arbitrarily small rate tolerances, and admissible chart radii. The
-weighted neighbourhoods on the regular set must be related to the
-ordinary topology on immersed unstable manifolds. Neutral directions
-may require a separate entropy endpoint argument if agreement of the
-past fails to determine the last plaque.
+The main remaining step is to construct suitable moving charts from
+the Oseledets splitting of a smooth system. In particular, a small
+derivative error on a shrinking ball does not by itself give the shared
+time-zero chart, coverage and overlap on a fixed regular patch at every
+tolerance. It may be necessary to localize the argument further on
+recurrent blocks. The tracking radii also have to support the observation
+construction. The weighted neighbourhoods on the regular set must be
+related to the ordinary topology on immersed unstable manifolds.
+
+The endpoint proof in `PesinCharts` uses a strictly negative upper
+bound on the remaining slow rates. For a neutral direction the
+`LocalSections` route still accepts an independent terminal block.
+A general entropy endpoint argument for neutral directions remains open.
 
 A fixed Hölder exponent below one with mean log expansion $\chi_i$
 does not suffice for the one-step test
