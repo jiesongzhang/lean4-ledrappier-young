@@ -128,6 +128,36 @@ earlier logarithmic secant estimate at level one and gives rank bounds
 for the subsequent increments. Its special case `formula_of_adapted`
 uses pointwise Lipschitz charts and outer size bounds on whole atoms.
 
+### Proper subflags and a single step
+
+[Tower.partial_formula](LedrappierYoung/PartialFlag.lean) drops `Full`.
+The same sum then computes $h_q$, the partial entropy on the last chosen
+plaque. It need not exhaust KS entropy.
+
+[HolderBound.increment and partial_flag](LedrappierYoung/PartialFlag.lean)
+also work with given nested measurable labels, without a tube gap,
+compactness or a generating hypothesis. In addition to ergodicity, the
+mesh, size and chart conditions, assume that each adjacent pair admits
+a common finite observation $P$ such that, for both labels $B$ of the pair,
+
+$$
+B(Tx)=B(Ty)\quad\Longleftrightarrow\quad
+B(x)=B(y)\ \text{and}\ P(x)=P(y).
+$$
+
+The observation can vary across pairs. [RefinesBy.word_rate](LedrappierYoung/LabelStep.lean)
+identifies the conditional word rates with the actual partial entropies.
+Starting at any label with almost sure local dimension $d$ at the centre,
+the conditional laws at level $i$ are exact dimensional with dimension
+
+$$
+d+\sum_{j=1}^i\frac{h_j-h_{j-1}}{\chi_j}.
+$$
+
+This applies from the point partition with $d=0$, or after an initial
+segment treated by a different argument. Constructing the labels and
+verifying the refinement identity remains part of the geometric problem.
+
 ### Why the mass comparisons follow
 
 Write $A_n,B_n$ for the probabilities of the common word conditioned on

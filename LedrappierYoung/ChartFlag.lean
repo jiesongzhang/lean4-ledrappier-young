@@ -23,7 +23,7 @@ def points (X : Type) [MeasurableSpace X] [StandardBorelSpace X] : Label X :=
 theorem points_alg {X : Type} [mX : MeasurableSpace X] [StandardBorelSpace X] :
     (points X).alg = mX := MeasurableSpace.comap_id
 
-private theorem points_mass {X : Type} [MeasurableSpace X] [StandardBorelSpace X]
+theorem points_mass {X : Type} [MeasurableSpace X] [StandardBorelSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] :
     ∀ᵐ x ∂μ, ∀ s : Set X, x ∈ s → (law μ (points X).l x).real s = 1 := by
   filter_upwards [ae_same_label (μ := μ) (points X).meas] with x hx s hs
