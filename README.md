@@ -2,9 +2,84 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
-**Work in progress.** The target is the entropy–dimension formula for smooth
-diffeomorphisms. The results below cover metric models and reductions with
-explicit geometric hypotheses. The general smooth theorem is open in this project.
+**Work in progress.** The hyperbolic entropy sum is proved for the
+conditional laws of a constructed flag under explicit ambient chart
+hypotheses. The [remaining smooth case](#remaining-smooth-case) includes
+the manifold instantiation, geometric subordination and the neutral case.
+
+## Hyperbolic entropy formula from ambient charts
+
+The setting is a homeomorphism of a compact metric space preserving an
+ergodic Borel probability measure. The inputs are the
+[ambient chart hypotheses](#from-an-ambient-derivative-to-fast-disks)
+and the bounded invertible matrix cocycle of the forward derivative.
+The coordinate family may vary measurably with the centre.
+
+[ambient_entropy](LedrappierYoung/AmbientEntropy.lean) constructs a
+regular Oseledets splitting. Suppose at least one exponent is positive
+and none is zero. For any such regular splitting,
+[RegularSplitting.entropy_dimension](LedrappierYoung/AmbientFormula.lean)
+constructs a countable observation $w$ and a flag of measurable labels.
+Number the positive exponents $\chi_1>\cdots>\chi_q>0$. The formal
+statement indexes the spectrum from zero and the positive flag levels
+from one.
+
+On a common conull set the level $i$ atom through $x$ consists exactly
+of the points $y$ satisfying both conditions
+
+$$
+w(T^{-n}y)=w(T^{-n}x)\quad(n\ge0),\qquad
+\limsup_{n\to\infty}\frac1n\log d(T^{-n}x,T^{-n}y)<-\tau_i .
+$$
+
+The cutoff $\tau_i$ lies below $\chi_i$ and above every slower exponent.
+The last cutoff is negative. The common past itself then defines the
+last label on the regular core.
+
+The [conditional laws](InvariantGraphs/Partitions.lean) of these labels
+are [exact dimensional](ConditionalDimension.lean) almost everywhere,
+with dimensions $\delta_i$. For $\delta_0=0$ and multiplicities
+$m_i=\dim E_i(x)$, the theorem gives
+
+$$
+h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\qquad
+0\le\delta_i-\delta_{i-1}\le m_i,\qquad
+h_\mu(T)=\sum_{i=1}^q\chi_i(\delta_i-\delta_{i-1}).
+$$
+
+It also proves $h_\mu(T)\le\sum_i\chi_i m_i$ with equality exactly when
+$\delta_q$ is the dimension of the sum of all positive spaces.
+This criterion makes no claim of absolute continuity.
+
+### Why a single past works at all precisions
+
+1. The [terminal estimate](LedrappierYoung/SpectralTerminal.lean) uses
+   the negative slow gap at one fixed precision. It bounds the backward
+   distance to a regular centre $z$ by $C(z)e^{-sn}$, with $s>0$, for
+   every point tracking $z$. A [dyadic grid](LedrappierYoung/RadiusGrid.lean)
+   below that radius gives a countable observation with uniformly bounded
+   branching. The [embedding](LedrappierYoung/AmbientEmbedding.lean) and
+   [Lipschitz estimates](LedrappierYoung/AmbientLipschitz.lean) needed for
+   the grid follow from the charts.
+2. For each new precision choose a [measurable representative](LedrappierYoung/PastRepresentative.lean)
+   $z$ in almost every past fibre, regular for both chart systems.
+   The new radius satisfies $\rho(T^{-n}z)\ge \rho(z)e^{-\zeta n}$
+   with $\zeta<s$. The whole fibre fits into this new tube from time
+
+   $$
+   N(z)=\max\left(0,\left\lceil
+   \frac{\log C(z)-\log\rho(z)}{s-\zeta}\right\rceil\right)
+   $$
+
+   onwards. The [delay](LedrappierYoung/TrackingDelay.lean) is constant
+   on the fibre. Its mean can be infinite.
+3. [Pull the transverse coordinate back](LedrappierYoung/DelayedControl.lean)
+   from that common time. The first $N(z)$ steps change only the
+   [measurable prefactor](LedrappierYoung/ControlShift.lean).
+   [Rational inner margins](LedrappierYoung/CommonBand.lean) give a common
+   conull set for all real tolerances. The
+   [flag argument](LedrappierYoung/DelayedFlag.lean) uses the same
+   observation throughout. The radii themselves need no common lower bound.
 
 ## From an ambient derivative to fast disks
 
@@ -333,8 +408,8 @@ For an observation already chosen, use
 [BackwardFlag.formula](LedrappierYoung/BackwardFlag.lean).
 [Data.formula_of_mixed](LedrappierYoung/RecurrentFormula.lean)
 allows different criteria at different steps. `Tower.partial_of_mixed`
-requires no terminal block. For the full formula the terminal block or
-its local tracking version is still needed.
+requires no terminal block. For the full formula this criterion uses a terminal block.
+The hyperbolic construction above supplies one.
 
 [ShiftExample.backward_binary](LedrappierYoung/BinaryCharts.lean)
 verifies the local criterion for every ergodic joining in the two-speed
@@ -756,33 +831,22 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-The local construction now takes ambient charts as input. Two main
-compatibility questions remain.
-
-1. For a smooth diffeomorphism on a compact manifold, construct the
-   ambient charts with uniform domain and image sizes. Verify the
-   measurable backward transitions and identify their derivatives with
-   the matrix cocycle in the chosen tangent coordinates.
-2. The entropy argument currently uses a fixed tracking patch at every
-   accuracy. The local theorem allows its radius and regular set to vary.
-   One must construct common reference charts for the comparison pairs
-   or localize the entropy proof to accuracy-dependent recurrent blocks.
-   Tracking a smaller disk around its own centre leaves open the
-   leafwise clearance needed for the observation construction.
-
-The weighted neighbourhoods on the regular set still have to be
-related to the ordinary topology on immersed unstable manifolds.
-
-The endpoint proof in `PesinCharts` uses a strictly negative upper
-bound on the remaining slow rates. For a neutral direction the
-`LocalSections` route still accepts an independent terminal block.
-A general entropy endpoint argument for neutral directions remains open.
-
-A fixed Hölder exponent below one with mean log expansion $\chi_i$
-does not suffice for the one-step test
-$\int\varphi\,d\mu<\alpha r$ as $r$ decreases to $\chi_i$.
-The backward argument avoids this test but still needs the geometric
-control of the transverse chord described above.
+1. Instantiate the ambient charts on a compact smooth manifold and
+   identify the backward coordinate derivatives with the inverse
+   generator in a measurable tangent trivialization. Verify the uniform
+   domain, image and Hölder estimates.
+2. Identify the conditional laws above with the classical geometric
+   conditional measures on unstable plaques. Equality of past symbols
+   cuts each fast leaf into measurable pieces. The delayed argument
+   controls pairs in a piece. It does not yet prove that the piece
+   contains a neighbourhood in the immersed leaf. The
+   [clearance argument](LedrappierYoung/LeafClearance.lean) is available
+   under additional hypotheses.
+3. Treat neutral directions and the case with no positive exponents.
+   The present terminal estimate spends a strictly negative gap. The
+   local geometry and the abstract delayed flag can still be used in
+   the presence of neutral directions if exponential contraction of a
+   suitable observed past is supplied independently.
 
 ## Build and audit
 

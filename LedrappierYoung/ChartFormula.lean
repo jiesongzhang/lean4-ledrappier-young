@@ -16,16 +16,13 @@ variable {X I : Type} [MetricSpace X] [CompactSpace X] [MeasurableSpace X]
     [BorelSpace X] {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ X}
     {U : Set X} {ρ : X → ℝ} {q : ℕ} {τ χ : ℕ → ℝ} {m : ℕ → ℕ}
 
-/-- This implication works for both finite and countable observations. -/
-theorem Realized.entropy_dimension [MeasurableSpace I] [StandardBorelSpace I] [Countable I]
-    {w : X → I} {s : ℝ} (H : Realized μ T w U q τ χ m s)
+/-- The equality criterion uses the dimension bounds alone. -/
+theorem entropy_bound_of_flag {L : ℕ → Label X} {δ : ℕ → ℝ}
+    (h : FlagFormula μ T L q χ δ) (hd : ∀ i, i < q → δ (i+1) - δ i ≤ m (i+1))
     (hp : ∀ i, i < q → 0 < χ (i+1)) :
-    ∃ (L : ℕ → Label X) (δ : ℕ → ℝ), FlagFormula μ T L q χ δ ∧
-      (∀ i, i < q → δ (i+1) - δ i ≤ m (i+1)) ∧
-      let R := ∑ i ∈ Finset.range q, χ (i+1) * m (i+1)
-      ksEntropy μ T ≤ (R : EReal) ∧
-      (ksEntropy μ T = (R : EReal) ↔ δ q = ∑ i ∈ Finset.range q, (m (i+1) : ℝ)) := by
-  obtain ⟨_, L, _, _, δ, h, hd⟩ := H
+    let R := ∑ i ∈ Finset.range q, χ (i+1) * m (i+1)
+    ksEntropy μ T ≤ (R : EReal) ∧
+    (ksEntropy μ T = (R : EReal) ↔ δ q = ∑ i ∈ Finset.range q, (m (i+1) : ℝ)) := by
   let d (i : ℕ) := (m (i+1) : ℝ) - (δ (i+1) - δ i)
   have hn (i) (hi : i ∈ Finset.range q) : 0 ≤ d i :=
     sub_nonneg.mpr (hd i (Finset.mem_range.mp hi))
@@ -41,11 +38,22 @@ theorem Realized.entropy_dimension [MeasurableSpace I] [StandardBorelSpace I] [C
   simp only [d, mul_sub (χ _) (↑(m _))] at he hg
   rw [Finset.sum_sub_distrib] at hg
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_range_sub, h.zero, sub_zero] at he
-  refine ⟨L, δ, h, hd, ?_⟩
   dsimp only
   rw [h.total, EReal.coe_le_coe_iff, EReal.coe_eq_coe_iff]
   refine ⟨sub_nonneg.mp hg, ?_⟩
   rw [eq_comm, ← sub_eq_zero, he, sub_eq_zero, eq_comm]
+
+/-- This implication works for both finite and countable observations. -/
+theorem Realized.entropy_dimension [MeasurableSpace I] [StandardBorelSpace I] [Countable I]
+    {w : X → I} {s : ℝ} (H : Realized μ T w U q τ χ m s)
+    (hp : ∀ i, i < q → 0 < χ (i+1)) :
+    ∃ (L : ℕ → Label X) (δ : ℕ → ℝ), FlagFormula μ T L q χ δ ∧
+      (∀ i, i < q → δ (i+1) - δ i ≤ m (i+1)) ∧
+      let R := ∑ i ∈ Finset.range q, χ (i+1) * m (i+1)
+      ksEntropy μ T ≤ (R : EReal) ∧
+      (ksEntropy μ T = (R : EReal) ↔ δ q = ∑ i ∈ Finset.range q, (m (i+1) : ℝ)) := by
+  obtain ⟨_, L, _, _, δ, h, hd⟩ := H
+  exact ⟨L, δ, h, hd, entropy_bound_of_flag h hd hp⟩
 
 /-- A direct statement for charts with a uniform lower tracking radius.
 The labels and their exact conditional dimensions are constructed. -/

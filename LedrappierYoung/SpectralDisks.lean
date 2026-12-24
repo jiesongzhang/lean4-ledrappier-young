@@ -60,21 +60,31 @@ def LocalEstimates (μ : Measure X) (T : X ≃ᵐ X) (U : Set X)
           ∀ x ∈ Z, ∀ y ∈ Z, pairs x y →
             BackwardControl T.toEquiv x y (dist (π x) (π y)) a a' t (L x)
 
-include R in
-/-- The test for a common reference uses only the original distance.
-Both the full set and the radius may depend on the rates and tolerance. -/
-theorem local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
+local notation "Mdl" I:max => EuclideanSpace ℝ (Fin (rank I))
+
+/-- Group the faster, selected and slower spaces in one change of coordinates.
+The resulting three growth bounds and raw charts serve both the disk
+construction and the terminal contraction estimate. -/
+theorem split_charts
     (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
     (P : AmbientCharts T.toEquiv U D p f B)
     (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
-    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
-    (i : Fin k) (hχ : 0 < lam i)
-    (hfast : ∀ j < i, t < lam j) (hslow : ∀ j > i, lam j < τ)
-    (ha : τ < a) (ha' : a < lam i) (hb : lam i < a') (hb' : a' < t) (hζ : 0 < ζ) :
-    LocalEstimates μ T U rank i B u τ a a' t ζ := by
-  let I := Finset.Iio i
-  let J : Finset (Fin k) := {i}
-  let N := Finset.Ioi i
+    (i : Fin k) (hfast : ∀ j < i, t < lam j) (hslow : ∀ j > i, lam j < τ) :
+    let I := Finset.Iio i
+    let J : Finset (Fin k) := {i}
+    let N := Finset.Ioi i
+    ∃ (c σ l b ξ ν : ℝ) (G : X → V →L[ℝ] (Mdl I × Mdl J × Mdl N)),
+      Nonempty (BlockGrowth T.toEquiv U (R.step I) c σ K) ∧
+      Nonempty (BlockGrowth T.toEquiv U (R.step J) (-lam i) 0 K) ∧
+      Nonempty (BlockGrowth T.toEquiv U (R.step N) b ξ K) ∧
+      c + σ < -l ∧ t < l ∧ -ν < b - ξ ∧ ν < τ ∧
+      (∀ θ > 0, ∃ C, RawCharts T.toEquiv U D (fun x y => G x (p x y))
+        (fun x v => G (T.symm x) (f x (R.assembly I J N x v)))
+        (R.step J) (R.step N) C (3 * B) θ) ∧
+      VariableDerivative T.toEquiv U
+        (fun x v => G (T.symm x) (f x (R.assembly I J N x v)))
+        (R.step I) (R.step J) (R.step N) (fun x => max 1 ‖G x‖) (3 * M * (3 : ℝ) ^ α) α := by
+  intro I J N
   have hIJ : Disjoint I J := by simp [I, J]
   have hIN : Disjoint I N := Finset.disjoint_left.mpr fun _ h₁ h₂ =>
     lt_asymm (Finset.mem_Iio.mp h₁) (Finset.mem_Ioi.mp h₂)
@@ -101,7 +111,23 @@ theorem local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
     simp only [B₀, backwardGen, Q, Matrix.l2_opNorm_toEuclideanCLM]
     exact (hK _ ((R.band J).past hx)).symm
   have hcost := diagonal_cost hm hi R.inv hQ hm₀ hd GS GW GV
-  have hder := F.transfer hcost hL hd
+  exact ⟨c, σ, l, b, ξ, ν, G, ⟨GS⟩, ⟨GW⟩, ⟨GV⟩, hf, hl, hsl, hν, hc,
+    F.transfer hcost hL hd⟩
+
+include R in
+/-- The test for a common reference uses only the original distance.
+Both the full set and the radius may depend on the rates and tolerance. -/
+theorem local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
+    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv U D p f B)
+    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
+    (i : Fin k) (hχ : 0 < lam i)
+    (hfast : ∀ j < i, t < lam j) (hslow : ∀ j > i, lam j < τ)
+    (ha : τ < a) (ha' : a < lam i) (hb : lam i < a') (hb' : a' < t) (hζ : 0 < ζ) :
+    LocalEstimates μ T U rank i B u τ a a' t ζ := by
+  obtain ⟨c, σ, l, b, ξ, ν, G, ⟨GS⟩, ⟨GW⟩, ⟨GV⟩, hf, hl, hsl, hν, hc, hder⟩ :=
+    R.split_charts hk hK P F i hfast hslow
   let w := min ζ (t / 2)
   have htpos := hχ.trans (hb.trans hb')
   have hw : 0 < w := lt_min hζ (half_pos htpos)

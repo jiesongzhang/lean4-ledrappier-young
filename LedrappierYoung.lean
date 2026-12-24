@@ -2,6 +2,7 @@ import FiniteFlag
 import LedrappierYoung.Bounds
 import LedrappierYoung.AdaptiveFormula
 import LedrappierYoung.AmbientDisks
+import LedrappierYoung.AmbientFormula
 import LedrappierYoung.BinaryCharts
 import LedrappierYoung.BinaryFormula
 import LedrappierYoung.ChartFlag
