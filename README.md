@@ -6,10 +6,108 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
-[The chart criterion](#exact-dimensions-from-transverse-charts) gives the
-full finite flag formula from one-sided geometric estimates.
-[The two-speed example](LedrappierYoung/BinaryFormula.lean) proves the formula
-using the secant estimate on the first level and a chart on the second.
+## Flags from recurrent blocks
+
+[Recurrent.Data.formula](LedrappierYoung/RecurrentFormula.lean) constructs
+a nested family of increasing measurable partitions and proves the
+[finite flag formula](FiniteFlag.lean). For the partial entropies $h_i$
+and almost surely exact conditional dimensions $\delta_i$, it gives
+
+$$
+h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\quad
+0\le\delta_i-\delta_{i-1}\le m_i,\quad
+h_\mu(T)=h_q=\sum_{i=1}^q\chi_i(\delta_i-\delta_{i-1}).
+$$
+
+The ambient system is an invertible map with continuous inverse on a
+compact metric space, with an ergodic invariant probability and
+[a family of padded partitions](LedrappierYoung/Mesh.lean). The initial
+level consists of points. At each positive level choose a cutoff
+$\tau_i<\chi_i$, with $\chi_i>0$ and the cutoffs in nonincreasing order.
+Write $W_\tau(x)$ for the points whose backward distance to $x$ has
+upper logarithmic rate strictly below $-\tau$.
+
+### What is assumed
+
+* A countable measurable observation $a$ with a uniform bound on the
+  number of possible successors of each symbol. Every finite observation
+  has this property. Two points have the same past if $a(T^{-n}x)=a(T^{-n}y)$
+  for every $n\ge0$.
+* On an invariant Borel set $U$ of full measure, take pairs with the
+  same past and $y\in W_{\tau_i}(x)$. For each
+  $\max(0,\tau_i)<r<\chi_i$ there is a positive-measure block of centres
+  where $d(T^{-n}x,T^{-n}y)\le C e^{-rn}$ for all such $y$ and all $n$.
+  Both the block and $C$ may depend on the level and rate. The blocks
+  need not intersect. See [Blocks](LedrappierYoung/RecurrentCode.lean).
+* For adjacent relations, [LeafCoordinates](LedrappierYoung/LeafCoordinates.lean)
+  requires a measurable transverse chart constant on fine classes, separating
+  these classes inside coarse ones, with the expansion and piecewise
+  Hölder estimates described [below](#exact-dimensions-from-transverse-charts).
+* On one [terminal block](LedrappierYoung/TerminalBlock.lean) of positive
+  measure, agreement of the past implies membership in $W_{\tau_q}(x)$
+  for regular pairs. For a negative terminal cutoff this is automatic on
+  a compact space. The contraction hypothesis above must still hold.
+  `Recurrent.Tower.partial_formula` drops the terminal block hypothesis
+  and computes the partial entropy $h_q$.
+
+### How the partitions are constructed
+
+On a common invariant conull set $E\subset U$ the atom through $x$ is
+exactly the intersection of $E$, its past fibre and $W_{\tau_i}(x)$.
+The labels distinguish all points outside $E$. There is no uniform tube
+gap in this construction.
+
+1. A [past visit](LedrappierYoung/ReturnEnvelope.lean) gives a measurable
+   contraction prefactor at a typical centre. On [compact pieces](LedrappierYoung/PastCover.lean)
+   where the past is continuous, [closed sections](LedrappierYoung/LeafSections.lean)
+   encode the intersections, even if the prefactor varies along one leaf.
+2. A [forward visit](LedrappierYoung/ReturnShrink.lean) shortly before
+   time $n$ bounds the entire refined atom at the required exponential
+   scale. Its diameter tends to zero almost surely. This gives generation.
+3. [BoundedBranches.finite_past](LedrappierYoung/Reset.lean) marks returns
+   to a single symbol of positive probability and records the index of
+   each successor in its local list. A sufficiently remote mark starts
+   the decoding of any finite segment of the past. This finite alphabet
+   recovers the countable past almost surely, without an entropy assumption
+   on the original symbol. The [entropy endpoint](LedrappierYoung/PastEndpoint.lean)
+   is unchanged by the exceptional set.
+
+### Choosing the observation
+
+[Geometry.adaptive_formula](LedrappierYoung/AdaptiveFormula.lean) also
+constructs the observation. Its [geometric inputs](LedrappierYoung/LocalGeometry.lean)
+use backward tracking inside balls of prescribed radii $\rho(T^{-n}x)$.
+The [moving chart estimate](LedrappierYoung/ChartDecay.lean) bounds fast
+and slow components of a chord in opposite time directions. A
+[cone argument](LedrappierYoung/CrossStep.lean) turns those one-step
+bounds into the contraction required on a block.
+
+The adaptive version assumes a Lipschitz transformation and an ambient
+bi-Lipschitz embedding into a finite-dimensional real coordinate space
+with inverse Lipschitz constant $J$. A nonnegative measurable log cost
+$c$ satisfies $J2^{-\lfloor c(x)\rfloor}\le\rho(x)$, has bounded changes
+per iterate and is Lipschitz along $W_s$ with a centre-dependent constant
+whose logarithm is integrable. No integrability of $c$ itself is needed.
+
+The proof [rounds the cost](LedrappierYoung/LevelCut.lean), chooses a
+[shifted dyadic grid](LedrappierYoung/AdaptiveGrid.lean) and proves
+[backward boundary clearance](LedrappierYoung/AdaptiveClearance.lean).
+For $0<s<\min_{1\le i\le q}\chi_i$ and $\max(s,\tau_i)\le b<\chi_i$,
+[relative subordination](LedrappierYoung/RecurrentTower.lean) means that
+the atom lies in $W_b(x)$ and contains a neighbourhood in $E\cap W_b(x)$
+for the distance $\sup_{n\ge0}e^{bn}d(T^{-n}x,T^{-n}y)$, at almost every
+centre. With a uniform lower bound on the radii, `Geometry.finite_formula`
+uses a finite observation without the embedding or log cost.
+
+### A full example
+
+[ShiftExample.recurrent_binary](LedrappierYoung/RecurrentBinary.lean)
+starts with any ergodic joining of the square of a two-sided binary shift
+and a two-sided binary shift. It constructs a common observation and the
+two levels by recurrence. The [block estimates](LedrappierYoung/RecurrentShift.lean)
+and [two real coordinates](LedrappierYoung/RecurrentDigits.lean) give
+$\chi_1=\log 4$, $\chi_2=\log 2$, $0\le\delta_1\le1$ and
+$0\le\delta_2-\delta_1\le1$. This example uses uniform blocks.
 
 ## Fast plaques and the first increment
 
@@ -155,8 +253,8 @@ d+\sum_{j=1}^i\frac{h_j-h_{j-1}}{\chi_j}.
 $$
 
 This applies from the point partition with $d=0$, or after an initial
-segment treated by a different argument. Constructing the labels and
-verifying the refinement identity remains part of the geometric problem.
+segment treated by a different argument. The recurrent construction above provides such labels and a common
+refinement symbol under its block assumptions.
 
 ### Why the mass comparisons follow
 
@@ -321,16 +419,20 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-The smooth problem is to produce the hypotheses of the chart criterion
-from the dynamics. In particular, the current tower construction uses a
-uniform tube gap. We still need increasing partitions on nonuniform Pesin
-blocks, the identification of the last entropy with KS entropy in that
-setting, and outer size estimates at the Lyapunov rates. We also need
-transverse charts of the Oseledets multiplicities with the required
-separation, Hölder control, mean expansion and integrable log radii.
-The rate condition $\int\varphi\,d\mu<\alpha r$ matters here. A fixed
-Hölder exponent below one with mean log expansion $\chi_i$ does not
-suffice as $r$ decreases to $\chi_i$.
+The recurrence argument constructs the labels and handles the entropy
+endpoint under the geometric conditions above. To apply it to a general
+smooth diffeomorphism, one still has to derive those conditions from the
+Oseledets splitting and Pesin charts. This includes the moving chord
+estimates at the Lyapunov rates, the existence of suitable local radii
+and transverse coordinates with the right multiplicities, and a proof of
+the terminal condition when it is needed. The weighted neighbourhoods on
+the regular set must also be related to the usual local unstable manifolds.
+A separate treatment may be needed when neutral directions prevent the
+past of a single observation from describing the last plaque.
+
+The transverse rate condition $\int\varphi\,d\mu<\alpha r$ matters here.
+A fixed Hölder exponent below one with mean log expansion $\chi_i$ does
+not suffice as $r$ decreases to $\chi_i$.
 
 ## Build and audit
 

@@ -127,7 +127,7 @@ theorem full (A B : Type) [TopologicalSpace A] [DiscreteTopology A]
     (h 0).le (by norm_num [rates])
 
 /-- Time reversal exchanges the future and the reversed past. -/
-private theorem shift_inverse (A : Type) [TopologicalSpace A] [DiscreteTopology A] :
+theorem shift_inverse (A : Type) [TopologicalSpace A] [DiscreteTopology A] :
     Continuous (shift A).symm := by
   have ht : LipschitzWith 2 (shift A) := by
     apply LipschitzWith.of_dist_le_mul

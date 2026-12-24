@@ -28,7 +28,7 @@ private theorem ultra_stream : IsUltrametricDist (Stream A) :=
   ⟨PiNat.dist_triangle_nonarch⟩
 
 omit [StandardBorelSpace A] in
-private theorem mesh : HasMesh (Space A × Space Bool) := by
+theorem binary_mesh : HasMesh (Space A × Space Bool) := by
   let _ : IsUltrametricDist (Stream A) := ultra_stream
   let _ : IsUltrametricDist (Stream Bool) := ultra_stream
   let _ : IsUltrametricDist (Space A) := HasMesh.ultra_prod
@@ -64,7 +64,7 @@ theorem binary_formula (ht : Ergodic (system A Bool) μ)
     subst i
     exact binary_adapted H
   obtain ⟨δ, hh, hbound⟩ := H.formula_of_adapted ht (full A Bool)
-    (integrable_const (Real.log 4)) hω hf hc (by simp [exponents]) mesh
+    (integrable_const (Real.log 4)) hω hf hc (by simp [exponents]) binary_mesh
     (rank := fun _ => 1) hs hb
   exact ⟨δ, hh, by simpa using hbound 1 le_rfl (by decide)⟩
 
