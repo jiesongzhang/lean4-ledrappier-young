@@ -50,20 +50,13 @@ variable {S W Z V : Type} [NormedAddCommGroup V] [MeasurableSpace V] [NormedSpac
     [NormedSpace ℝ S] [NormedSpace ℝ W] [NormedSpace ℝ Z]
     {d : X → Set X} {p : X → X → V} {f : X → V → V} {G : X → V →L[ℝ] S × W × Z}
 
-theorem AmbientCharts.follows_of_tracks (H : AmbientCharts T U d p f B)
+theorem AmbientCharts.follows_at (H : AmbientCharts T U d p f B)
     (hball : ∀ x ∈ U, closedBall x u ⊆ d x) (hs : u ≤ 1)
-    (hY : Y ⊆ U) (hi : ∀ x, T x ∈ Y ↔ x ∈ Y)
+    (hY : Y ⊆ U)
     (hp : ∀ x, 0 < r x) (hc : ∀ x ∈ Y, max 1 ‖G x‖ * r x ≤ 1)
     (hr : ∀ x, metricRadius u B r x ≤ u)
-    {z x : X} (hz : z ∈ Y) (ht : Recurrent.Tracks T (metricRadius u B r) z x) :
-    Follows T d (fun y a => G y (p y a)) r z x := by
-  have hprev : MapsTo T.symm Y Y := by
-    intro y hy
-    rwa [← hi, T.apply_symm_apply]
-  intro n y
-  have hy : y ∈ Y := hprev.iterate n hz
-  let a := T.symm^[n] x
-  have hd : dist a y ≤ metricRadius u B r y := (dist_comm a y).le.trans (ht n)
+    {y a : X} (hy : y ∈ Y) (hd : dist a y ≤ metricRadius u B r y) :
+    a ∈ d y ∧ ‖G y (p y a)‖ ≤ (r y)^2 / 4 := by
   have ha : a ∈ d y := hball y (hY hy) (mem_closedBall.mpr (hd.trans (hr y)))
   refine ⟨ha, ?_⟩
   have hv := H.read y (hY hy) a ha y (H.origin y (hY hy)).1
@@ -79,5 +72,21 @@ theorem AmbientCharts.follows_of_tracks (H : AmbientCharts T U d p f B)
     _ ≤ ‖G y‖ * (r y ^ 3 / 4) := mul_le_mul_of_nonneg_left h₁ (norm_nonneg _)
     _ = ‖G y‖ * r y * (r y ^ 2 / 4) := by ring
     _ ≤ _ := mul_le_of_le_one_left (by positivity) h₂
+
+theorem AmbientCharts.follows_of_tracks (H : AmbientCharts T U d p f B)
+    (hball : ∀ x ∈ U, closedBall x u ⊆ d x) (hs : u ≤ 1)
+    (hY : Y ⊆ U) (hi : ∀ x, T x ∈ Y ↔ x ∈ Y)
+    (hp : ∀ x, 0 < r x) (hc : ∀ x ∈ Y, max 1 ‖G x‖ * r x ≤ 1)
+    (hr : ∀ x, metricRadius u B r x ≤ u)
+    {z x : X} (hz : z ∈ Y) (ht : Recurrent.Tracks T (metricRadius u B r) z x) :
+    Follows T d (fun y a => G y (p y a)) r z x := by
+  have hprev : MapsTo T.symm Y Y := by
+    intro y hy
+    rwa [← hi, T.apply_symm_apply]
+  intro n y
+  have hy : y ∈ Y := hprev.iterate n hz
+  let a := T.symm^[n] x
+  have hd : dist a y ≤ metricRadius u B r y := (dist_comm a y).le.trans (ht n)
+  exact H.follows_at hball hs hY hp hc hr hy hd
 
 end LedrappierYoung

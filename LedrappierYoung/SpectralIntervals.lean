@@ -13,7 +13,8 @@ Empty blocks admit a zero-width interval on the required side.
 
 namespace LedrappierYoung
 
-private theorem upper_band {ι : Type} (s : Finset ι) (f : ι → ℝ) {t : ℝ}
+/-- Enclose a finite block above a strict cutoff in a backward growth interval. -/
+theorem upper_band {ι : Type} (s : Finset ι) (f : ι → ℝ) {t : ℝ}
     (h : ∀ j ∈ s, t < f j) :
     ∃ c σ l : ℝ, 0 ≤ σ ∧ (∀ j ∈ s, -f j ≤ c + σ ∧ f j ≤ -c + σ) ∧
       c + σ < -l ∧ t < l := by

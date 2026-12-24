@@ -27,7 +27,7 @@ variable [MetricSpace X] [MeasurableSpace S] [MeasurableSpace W] [MeasurableSpac
 
 omit [MetricSpace X] [MeasurableSpace S] [MeasurableSpace W] [MeasurableSpace V]
     [BorelSpace S] [BorelSpace W] [BorelSpace V] in
-private theorem normalized_unit (L : RegularScale μ T Y J r M α ε η)
+theorem normalized_unit (L : RegularScale μ T Y J r M α ε η)
     (hP : NormalBlock T Y A P J r c u) (hQ : NormalBlock T Y D Q J r (-χ) v)
     (hR : NormalBlock T Y H R J r b w) {x} (hx : x ∈ Y) {a : E}
     (ha : ‖a‖ ≤ (r x)^2 / 4) : ‖jointFrame P Q R x a‖ ≤ 1 := by

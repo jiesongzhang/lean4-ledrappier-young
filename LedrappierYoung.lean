@@ -9,6 +9,7 @@ import LedrappierYoung.ChartFlag
 import LedrappierYoung.ChartFormula
 import LedrappierYoung.CodeBound
 import LedrappierYoung.FastExample
+import LedrappierYoung.IntrinsicDimension
 import LedrappierYoung.LocalSections
 import LedrappierYoung.LocalLyapunov
 import LedrappierYoung.LyapunovGrowthShift

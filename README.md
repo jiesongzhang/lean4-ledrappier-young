@@ -2,10 +2,101 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
-**Work in progress.** The hyperbolic entropy sum is proved for the
-conditional laws of a constructed flag under explicit ambient chart
-hypotheses. The [remaining smooth case](#remaining-smooth-case) includes
-the manifold instantiation, geometric subordination and the neutral case.
+**Work in progress.** For a hyperbolic measure with at least one
+positive exponent, the project proves the entropy sum, exact conditional
+dimensions and local agreement of partition atoms with contracting disks
+under explicit ambient chart hypotheses. The [remaining smooth case](#remaining-smooth-case)
+includes the manifold instantiation and neutral directions.
+
+## Local disk formula
+
+The main entry point is
+[RegularSplitting.subordinate_entropy_dimension](LedrappierYoung/SubordinateFormula.lean).
+The theorem without the namespace prefix also constructs the splitting.
+[DiskFormula](LedrappierYoung/DiskFormula.lean) gives a single invariant
+conull set $W$, one countable observation and a nested flag of labels
+$\xi_i$. It includes the entropy identities and bounds below.
+
+For each positive exponent $\chi_i$ and for any fixed rate $v$ in a
+nonempty interval immediately below $\chi_i$, almost every $x$ admits
+a radius $r>0$ and a bi-Lipschitz disk $j$ centred at $x$ such that
+
+$$
+\xi_i(x)\cap B(x,r)=W\cap j(\overline B(0,1))\cap B(x,r).
+$$
+
+The parameter space has dimension $\dim\bigoplus_{k\le i} E_k(x)$.
+Every point in the disk satisfies
+$d(T^{-n}x,T^{-n}j(s))\le C e^{-vn}$ for $n\ge0$. The
+[local equality](LedrappierYoung/AtomDisk.lean) uses the ordinary metric
+on $X$. It holds relative to $W$, which need not have full leaf volume.
+The disks are constructed at each typical centre. The theorem does not
+assert smoothness of the parametrizations or their measurable dependence
+on the centre.
+
+### Why the observation has leafwise interior
+
+1. On a [compact block](LedrappierYoung/SpectralWindows.lean) of positive
+   measure we prove a finite test. If two orbits shadow the same reference
+   for $2l$ backward steps within a prescribed shrinking tube, their
+   distance at the [midpoint](LedrappierYoung/ChartMidpoint.lean) satisfies
+   $d_l\le e^{-al}\max(d_0,d_{2l})$ for all sufficiently large $l$.
+   Only the reference needs to be regular.
+2. [Mark visits](LedrappierYoung/MarkerTube.lean) to a smaller tube about
+   the block. Compact projection gives measurable sublevels of the
+   truncated weighted distance. A typical threshold keeps the entire
+   past of the marker stable under sufficiently small faster perturbations.
+3. For each orbit, [measure the gaps](LedrappierYoung/MarkerCost.lean)
+   by the supremum of the integers $n$ such that some past interval
+   $[j,2j+n)$ has no marker. This dominates the initial waiting time,
+   is finite almost surely and changes by at most one per iterate.
+   The [translated grid](LedrappierYoung/MarkerGrid.lean) refines
+   exponentially in this cost, with bounded branching.
+4. Near a long gap, the extra resolution pays for a longer
+   [comparison window](LedrappierYoung/MarkerDecay.lean). A
+   [maximum principle](LedrappierYoung/VariableWindow.lean) yields
+   exponential decay of past fibres even for unbounded gaps.
+   [TubeWindows.observation](LedrappierYoung/TubeObservation.lean)
+   supplies both contraction and clearance for the same past.
+5. The [disk construction](LedrappierYoung/InclusiveDisk.lean) includes
+   the selected space in the fast sum and uses an empty middle block.
+   This works at the final level as well. Clearance puts nearby regular
+   disk points in the atom. The uniform estimate over the atom at a
+   typical centre and uniqueness of the fast graph give the reverse
+   inclusion.
+
+There is a [finite alphabet variant](LedrappierYoung/SubordinateFormula.lean)
+when evaluation of the backward derivative is continuous and no nonzero
+two-sided solution of the linear recurrence stays bounded. A
+[hyperbolic splitting](LedrappierYoung/HyperbolicPair.lean) with uniform
+bounds for one iterate suffices for the latter condition. A
+[compactness argument](LedrappierYoung/LinearWindow.lean) and
+[normalization of chords](LedrappierYoung/AmbientWindow.lean) yield
+uniform contraction of all sufficiently close backward orbit pairs.
+The [finite observation](LedrappierYoung/FiniteObservation.lean) then
+has clearance at every positive rate.
+
+### Changing the partition
+
+[RegularSplitting.intrinsic_dimensions](LedrappierYoung/IntrinsicDimension.lean)
+proves that the same $\delta_i$ works for every measurable label passing
+the [fast partition test](LedrappierYoung/FastPartitionTest.lean) at $\chi_i$.
+The test requires a conull set and some $0<b<\chi_i$ such that
+
+- the atom is contained in the fast set at $b$ and contains a relative
+  neighbourhood for the weighted distance
+  $\sup_n e^{bn}d(T^{-n}x,T^{-n}y)$ on that fast set,
+- for each $b<a<\chi_i$, nearby regular points in the atom satisfy a
+  common bound $C(x,a)e^{-an}$ on their backward distance to the centre.
+
+The constructed labels pass this test. Any two such labels
+[agree locally](LedrappierYoung/LocalAgreement.lean) on the intersection
+of their regular sets. Conditioning on their joint label shows that the
+two [conditional measures](LedrappierYoung/LocalLaw.lean) are proportional
+on a ball around almost every centre. This transfers exact dimensionality
+without a measurability assumption on the choice of ball or disk. The
+partial entropy increments refer to the constructed increasing flag.
+The other labels need not be increasing.
 
 ## Hyperbolic entropy formula from ambient charts
 
@@ -51,7 +142,10 @@ It also proves $h_\mu(T)\le\sum_i\chi_i m_i$ with equality exactly when
 $\delta_q$ is the dimension of the sum of all positive spaces.
 This criterion makes no claim of absolute continuity.
 
-### Why a single past works at all precisions
+### The earlier construction without disk interiors
+
+The original entropy-only theorem uses a different observation.
+The argument after the first step applies to both constructions.
 
 1. The [terminal estimate](LedrappierYoung/SpectralTerminal.lean) uses
    the negative slow gap at one fixed precision. It bounds the backward
@@ -835,13 +929,12 @@ for the precise upper and lower bounds.
    identify the backward coordinate derivatives with the inverse
    generator in a measurable tangent trivialization. Verify the uniform
    domain, image and Hölder estimates.
-2. Identify the conditional laws above with the classical geometric
-   conditional measures on unstable plaques. Equality of past symbols
-   cuts each fast leaf into measurable pieces. The delayed argument
-   controls pairs in a piece. It does not yet prove that the piece
-   contains a neighbourhood in the immersed leaf. The
-   [clearance argument](LedrappierYoung/LeafClearance.lean) is available
-   under additional hypotheses.
+2. Identify the constructed metric disks with smooth Pesin plaques
+   in that manifold setting, including the tangent spaces. Verify the
+   local fast partition test for the classical choices of subordinate
+   partitions. The disk equality in this repository is relative to the
+   common regular set. No statement about absolute continuity with
+   respect to Riemannian leaf volume follows from the dimension alone.
 3. Treat neutral directions and the case with no positive exponents.
    The present terminal estimate spends a strictly negative gap. The
    local geometry and the abstract delayed flag can still be used in

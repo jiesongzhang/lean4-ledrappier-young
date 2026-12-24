@@ -31,18 +31,21 @@ local notation "mat" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
 
 variable [IsProbabilityMeasure μ] [CompactSpace X] [BorelSpace X]
 
-/-- Use a given regular splitting to identify the spectrum occurring in
-the entropy formula. The global Lipschitz estimates and embedding needed
-for coding follow from the local charts. -/
-theorem RegularSplitting.ambient_entropy (R : RegularSplitting μ T A U k lam E rank)
-    (ht : Ergodic T μ)
+omit [IsProbabilityMeasure μ] [BorelSpace X] in
+/-- The same restricted charts and global metric estimates work for any
+choice of observation on the regular splitting. -/
+theorem RegularSplitting.ambient_data (R : RegularSplitting μ T A U k lam E rank)
     (hT : Continuous T) (hi : Continuous T.symm)
     (hK : ∀ x, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
     (P : AmbientCharts T.toEquiv univ D p f B)
     (F : AmbientDerivative univ f (fun x => mat (backwardGen A T x)) M α)
-    (hu : 0 < u) (hball : ∀ x, closedBall x u ⊆ D x)
-    (hp : ∃ i, 0 < lam i) (hn : ∀ i, lam i ≠ 0) :
-    HyperbolicFlag μ T.toEquiv U lam rank := by
+    (hu : 0 < u) (hball : ∀ x, closedBall x u ⊆ D x) :
+    ∃ (L N : ℝ≥0) (m : ℕ) (π : X → Fin m → ℝ) (J J' : ℝ≥0),
+      LipschitzWith L T ∧ LipschitzWith N T.symm ∧
+      LipschitzWith J π ∧ AntilipschitzWith J' π ∧
+      (∀ x ∈ U, ‖A x‖ ≤ max 1 K ∧ ‖(A x)⁻¹‖ ≤ max 1 K) ∧
+      AmbientCharts T.toEquiv U D p f B ∧
+      AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α := by
   have hb (x) (v : EuclideanSpace ℝ (Fin d)) :
       ‖mat (backwardGen A T x) v‖ ≤ max 1 K * ‖v‖ ∧
       ‖v‖ ≤ max 1 K * ‖mat (backwardGen A T x) v‖ := by
@@ -70,6 +73,22 @@ theorem RegularSplitting.ambient_entropy (R : RegularSplitting μ T A U k lam E 
       fun x _ => F.linear x trivial, fun x _ => F.holder x trivial⟩
   have hk (x : X) (_ : x ∈ U) : ‖A x‖ ≤ max 1 K ∧ ‖(A x)⁻¹‖ ≤ max 1 K :=
     ⟨(hK x).1.trans (le_max_right _ _), (hK x).2.trans (le_max_right _ _)⟩
+  exact ⟨L, N, m, π, J, J', hL, hN, hπ, hj, hk, P', F'⟩
+
+/-- Use a given regular splitting to identify the spectrum occurring in
+the entropy formula. The global Lipschitz estimates and embedding needed
+for coding follow from the local charts. -/
+theorem RegularSplitting.ambient_entropy (R : RegularSplitting μ T A U k lam E rank)
+    (ht : Ergodic T μ)
+    (hT : Continuous T) (hi : Continuous T.symm)
+    (hK : ∀ x, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv univ D p f B)
+    (F : AmbientDerivative univ f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hball : ∀ x, closedBall x u ⊆ D x)
+    (hp : ∃ i, 0 < lam i) (hn : ∀ i, lam i ≠ 0) :
+    HyperbolicFlag μ T.toEquiv U lam rank := by
+  obtain ⟨_, _, _, _, _, _, hL, hN, hπ, hj, hk, P', F'⟩ :=
+    R.ambient_data hT hi hK P F hu hball
   exact R.hyperbolic_flag ht (le_max_left _ _) hk P' F' (lt_min hu zero_lt_one)
     (min_le_right _ _) (fun x _ => (closedBall_subset_closedBall (min_le_left _ _)).trans
       (hball x)) hL hN hπ hj hp hn

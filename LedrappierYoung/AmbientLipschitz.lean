@@ -1,5 +1,5 @@
 import LedrappierYoung.AmbientCharts
-import LedrappierYoung.AmbientDerivative
+import LedrappierYoung.AmbientRemainder
 
 /-!
 # Global Lipschitz bounds from ambient charts
@@ -24,26 +24,13 @@ private theorem ambient_radial_bounds (F : AmbientDerivative univ f A M α)
     (hA : ∀ x v, ‖A x v‖ ≤ K * ‖v‖ ∧ ‖v‖ ≤ K * ‖A x v‖) :
     ∃ r > 0, ∀ x v, ‖v‖ ≤ r →
       ‖f x v‖ ≤ 2 * K * ‖v‖ ∧ ‖v‖ ≤ 2 * K * ‖f x v‖ := by
-  have hm : 0 < M := zero_lt_one.trans_le F.size
   have hK : 0 < K := zero_lt_one.trans_le hk
   let ε := (2 * K)⁻¹
   have he : 0 < ε := by unfold ε; positivity
-  let r := min 3 ((ε / M) ^ α⁻¹)
-  have hr : 0 < r := lt_min (by norm_num) (Real.rpow_pos_of_pos (div_pos he hm) _)
+  obtain ⟨r, hr, hrem⟩ := F.remainder he
   refine ⟨r, hr, fun x v hv => ?_⟩
-  have hs : closedBall (0 : V) r ⊆ closedBall 0 3 := closedBall_subset_closedBall (min_le_left _ _)
-  have herr (w : V) (hw : w ∈ closedBall (0 : V) r) :
-      ‖fderiv ℝ (f x) w - A x‖ ≤ ε := by
-    rw [← (F.linear x (mem_univ x)).fderiv]
-    refine (F.holder x (mem_univ x) w (hs hw)).trans ?_
-    have hd := (mem_closedBall.mp hw).trans (min_le_right _ _)
-    refine (mul_le_mul_of_nonneg_left
-      (Real.rpow_le_rpow dist_nonneg hd F.exponent.le) hm.le).trans_eq ?_
-    rw [Real.rpow_inv_rpow (div_pos he hm).le F.exponent.ne', mul_div_cancel₀ _ hm.ne']
-  have h := (convex_closedBall (0 : V) r).norm_image_sub_le_of_norm_fderiv_le'
-    (fun w hw => F.diff x (mem_univ x) w (hs hw)) herr (mem_closedBall_self hr.le)
-    (show v ∈ closedBall (0 : V) r by rwa [mem_closedBall, dist_zero_right])
-  rw [h₀, sub_zero, sub_zero] at h
+  have h := hrem x (mem_univ x) v hv
+  rw [h₀, sub_zero] at h
   obtain ⟨hu, hl⟩ := hA x v
   constructor
   · have he' : ε ≤ K := (inv_le_one_of_one_le₀ (by linarith only [hk] : 1 ≤ 2 * K)).trans hk
