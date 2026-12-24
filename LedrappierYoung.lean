@@ -20,6 +20,8 @@ import LedrappierYoung.PartialFlag
 import LedrappierYoung.PesinCharts
 import LedrappierYoung.RecurrentBinary
 import LedrappierYoung.SaddleFormula
+import LedrappierYoung.SurfaceFormula
 import LedrappierYoung.SymbolicMetric
+import LedrappierYoung.ZeroLaw
 
 /-! Entropy and exact dimension of conditional laws. -/

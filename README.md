@@ -2,6 +2,84 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
+## Compact surfaces, including zero exponents
+
+For a C² diffeomorphism of a compact Riemannian surface without boundary,
+[ledrappier_young_surface_C2](LedrappierYoung/SurfaceFormula.lean) proves
+the entropy and conditional dimension formula for **every ergodic invariant
+probability**. No hypothesis on the spectrum or entropy is needed.
+For a C¹ diffeomorphism with locally Hölder derivative, use
+[ledrappier_young_surface](LedrappierYoung/SurfaceFormula.lean).
+
+```lean
+import LedrappierYoung
+
+#check LedrappierYoung.ledrappier_young_surface_C2
+#check LedrappierYoung.ledrappier_young_surface
+#check LedrappierYoung.surface_conditional_dimensions
+```
+
+The conclusion [TwoSidedFormula](LedrappierYoung/NeutralFormula.lean)
+contains the tangent spectrum and the full [UnstableFlag](LedrappierYoung/RiemannianFormula.lean)
+for the map and its inverse, together with equality of their KS entropies.
+Zero rates are retained in the splitting. The positive rates index the
+flag in each direction. Its disks are bi-Lipschitz and the assertions
+about atoms on disks are relative to a common set of full measure.
+
+For positive entropy on a surface the proof derives two exponents
+$u>0>s$. The [conditional dimensions](LedrappierYoung/SurfaceFormula.lean)
+are strictly positive and satisfy
+
+$$
+h_\mu(f)=u\,\delta^u=(-s)\,\delta^s.
+$$
+
+Every partition satisfying the corresponding local fast partition
+test gives the same exact dimension. At zero entropy every such
+conditional probability is almost surely a point mass.
+
+### What works in arbitrary dimension
+
+- [ledrappier_young_zero_entropy](LedrappierYoung/NeutralFormula.lean)
+  allows any combination of positive, zero and negative exponents.
+- [ledrappier_young_no_mixed_center](LedrappierYoung/NeutralFormula.lean)
+  gives both directions when positive, zero and negative rates do not
+  all occur together. In particular, it covers any spectrum with at
+  most two distinct rates, regardless of multiplicities.
+- [ledrappier_young_low_dimension](LedrappierYoung/SurfaceFormula.lean)
+  removes all spectral restrictions in dimensions zero, one and two.
+
+Two arguments explain why the surface result follows.
+
+1. **Positive entropy forces both signs.** For nonpositive exponents,
+   [finite-time tracking](LedrappierYoung/Subexponential.lean) gives,
+   for every $\varepsilon>0$ and almost every $x$, for all large $n$,
+
+   $$
+   d(x,y)<e^{-n\varepsilon}\quad\Longrightarrow\quad
+   \max_{0\le j\le n}d(f^j x,f^j y)\le e^{-n\varepsilon/2}.
+   $$
+
+   A [small-ball mass bound](LedrappierYoung/TypicalMass.lean) and
+   [Shannon–McMillan–Breiman](LedrappierYoung/SlowEntropy.lean)
+   bound the entropy by $D\varepsilon$ with $D$ independent of
+   $\varepsilon$. This gives [zero entropy](LedrappierYoung/Nonpositive.lean).
+   Apply the same argument to the inverse. In dimension two the two
+   [strict signs](LedrappierYoung/PositiveSpectrum.lean) exhaust the
+   tangent space.
+2. **Zero entropy determines the present from the remote past.**
+   A finite observation is predictable from its full past. For a
+   countable family of fine observations with slowly shrinking boundary
+   widths, exponentially backward asymptotic points have identical
+   remote names. [Prediction](LedrappierYoung/ZeroPast.lean) propagates
+   agreement to time zero. Thus on one invariant conull set every
+   positive-rate backward leaf meets the set in at most one point.
+   This implies the [Dirac law](LedrappierYoung/ZeroLaw.lean) even
+   without ergodicity or smoothness. On a manifold, the
+   [singleton flag](LedrappierYoung/ZeroFlag.lean) still has
+   [local disks](LedrappierYoung/ZeroDisk.lean) of the ranks prescribed
+   by the positive tangent spaces.
+
 ## Hyperbolic measures on compact Riemannian manifolds
 
 [ledrappier_young](LedrappierYoung/BothDirections.lean) proves the entropy
@@ -39,8 +117,8 @@ The [disk description](#local-disk-formula) and
 [partition comparison](#changing-the-partition) below apply to this
 same flag. The statement includes the Ruelle bound and its equality
 criterion in terms of the final conditional dimension. The disks are
-bi-Lipschitz. Identification with differentiable Pesin plaques and
-the case of zero exponents [remain open here](#remaining-smooth-case).
+bi-Lipschitz. Identification with differentiable Pesin plaques
+[remains open here](#remaining-smooth-case).
 
 ### Two time directions
 
@@ -999,10 +1077,13 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-1. Treat neutral directions. The present terminal estimate uses a strictly
-   negative gap. The local geometry and the abstract delayed flag also
-   work in the presence of neutral directions if exponential contraction
-   of a suitable observed past is supplied independently.
+1. Treat positive entropy when positive, zero and negative exponents
+   all occur. The first possible case has dimension three. The current
+   hyperbolic proof uses a strictly negative gap to obtain exponential
+   backward contraction of a terminal observed past. The zero entropy
+   argument cannot supply that step at positive entropy. The abstract
+   delayed flag works if an appropriate terminal partition with
+   contraction and full entropy is given.
 2. Identify the metric disks with smooth Pesin plaques and prove tangency
    to the fast sums. Verify the local fast partition test for classical
    choices of subordinate partitions. The disk equality here is relative
