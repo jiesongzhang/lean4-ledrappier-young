@@ -654,8 +654,9 @@ For an observation already chosen, use
 [BackwardFlag.formula](LedrappierYoung/BackwardFlag.lean).
 [Data.formula_of_mixed](LedrappierYoung/RecurrentFormula.lean)
 allows different criteria at different steps. `Tower.partial_of_mixed`
-requires no terminal block. For the full formula this criterion uses a terminal block.
-The hyperbolic construction above supplies one.
+requires no terminal block. The hyperbolic construction supplies a
+terminal block for the full formula. Alternatively, use the
+[neutral criterion](#a-criterion-for-a-neutral-transverse-direction).
 
 [ShiftExample.backward_binary](LedrappierYoung/BinaryCharts.lean)
 verifies the local criterion for every ergodic joining in the two-speed
@@ -1075,15 +1076,61 @@ weights may depend on the centre and decay at different logarithmic
 rates for different factors. See [SymbolicMetric](LedrappierYoung/SymbolicMetric.lean)
 for the precise upper and lower bounds.
 
+## A criterion for a neutral transverse direction
+
+[Data.formula_of_neutral](LedrappierYoung/NeutralTower.lean) gives a second
+way to finish a recurrent flag. It replaces the terminal contraction
+block by estimates on a transverse coordinate. This is a conditional
+result for the mixed spectrum case. The recurrent blocks and coordinates
+for the positive levels are still required.
+
+Write $P$ for the observed past, $F$ for the final fast partition and
+$t$ for the cutoff of the last positive level. The observation can be
+countable with uniformly bounded branching. The new hypothesis
+`NeutralSections` asks for a fixed $f>\max(0,t)$ and, for arbitrarily
+narrow bands $[-\varepsilon,\varepsilon]$ around zero, a bounded
+measurable coordinate $\pi$ with values in a fixed finite dimension.
+For a pair in a common past put $D=d(\pi x,\pi y)$ and
+$d_k=d(T^{-k}x,T^{-k}y)$. On sets of arbitrarily large measure the
+required bounds are
+
+$$
+\begin{aligned}
+d_k &\le C(e^{\varepsilon k}d_0+e^{-fk}),\\
+d_k &\le C(e^{\varepsilon k}D+e^{-fk}),\\
+D &\le Ce^{\varepsilon k}(d_k+e^{-fk}).
+\end{aligned}
+$$
+
+The proof has three parts.
+
+1. If $D=0$, the second bound gives fast backward convergence.
+   A summable choice of exceptional measures gives a common conull
+   set on which $P$ and $\pi$ together determine $F$.
+2. [Comparing the two endpoint chords](LedrappierYoung/NeutralWindow.lean)
+   at time $-n$ bounds the tracking error at times $j\le n$ by a
+   constant times $e^{(3\varepsilon-p)n}+e^{(2\varepsilon-f)n}$
+   for initial precision $e^{-pn}$ and matching pasts at time $j$.
+   Given any $p>0$, choose $3\varepsilon<p$ and $2\varepsilon<f$.
+3. [Entropy recovery](LedrappierYoung/NeutralRecovery.lean) works even
+   when the coarse past does not generate. Adjoin the cell memberships
+   of any finite test partition to the finite encoding of the past.
+   The same transverse code still works after this refinement. If the
+   code costs $c$ per step, the test has entropy rate at most $h(F)+c$.
+   Taking $c=p\dim(\pi)$ to zero proves the
+   [endpoint equality](LedrappierYoung/NeutralEndpoint.lean).
+
 ## Remaining smooth case
 
 1. Treat positive entropy when positive, zero and negative exponents
    all occur. The first possible case has dimension three. The current
    hyperbolic proof uses a strictly negative gap to obtain exponential
    backward contraction of a terminal observed past. The zero entropy
-   argument cannot supply that step at positive entropy. The abstract
-   delayed flag works if an appropriate terminal partition with
-   contraction and full entropy is given.
+   argument cannot supply that step at positive entropy. To use the
+   [neutral criterion](#a-criterion-for-a-neutral-transverse-direction),
+   construct the neutral coordinates from the derivative estimates and
+   obtain the recurrent positive-level blocks and transverse bounds
+   with the same observation.
 2. Identify the metric disks with smooth Pesin plaques and prove tangency
    to the fast sums. Verify the local fast partition test for classical
    choices of subordinate partitions. The disk equality here is relative
