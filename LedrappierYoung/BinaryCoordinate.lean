@@ -6,12 +6,15 @@ import ShiftModel
 Each digit has weight `b⁻¹` times the preceding weight. For `b > 2`,
 the sum of all later weights is strictly smaller than the current one.
 The first differing digit thus separates any two distinct futures.
-Deleting a common first digit multiplies distances by `b`.
+Deleting a common first digit multiplies distances by `b`. Since `b > 2`,
+the coordinate is also 1-Lipschitz for the dyadic prefix metric.
 -/
 
 open InvariantGraphs.ShiftModel
 
 namespace LedrappierYoung.Fast.ShiftExample
+
+attribute [local instance] PiNat.metricSpace
 
 private theorem binary_sum_lt_one {b : ℝ} (hb : 2 < b) :
     (∑' n : ℕ, b⁻¹ ^ (n+1)) < (1 : ℝ) := by
@@ -24,12 +27,13 @@ private theorem binary_sum_lt_one {b : ℝ} (hb : 2 < b) :
   rw [tsum_geometric_of_lt_one h₀ h₁, pow_zero] at h
   linarith only [h, h₃]
 
-/-- Every base greater than two gives a bounded injective coordinate with
-controlled expansion on each first-symbol cylinder. -/
-theorem binary_coordinate {b : ℝ} (hb : 2 < b) :
+/-- Every base greater than two gives a bounded injective 1-Lipschitz coordinate
+with controlled expansion on each first-symbol cylinder. -/
+theorem binary_coordinate_lipschitz {b : ℝ} (hb : 2 < b) :
     ∃ f : (ℕ → Bool) → ℝ, Measurable f ∧ (∀ x, |f x| ≤ 1) ∧ Function.Injective f ∧
-      ∀ x y : ℕ → Bool, x 0 = y 0 →
-        dist (f (fun n => x (n+1))) (f (fun n => y (n+1))) ≤ b * dist (f x) (f y) := by
+      (∀ x y : ℕ → Bool, x 0 = y 0 →
+        dist (f (fun n => x (n+1))) (f (fun n => y (n+1))) ≤ b * dist (f x) (f y)) ∧
+      ∀ x y, dist (f x) (f y) ≤ dist x y := by
   have hb₀ : 0 < b := by linarith
   have hg : Summable (fun n : ℕ => b⁻¹ ^ (n+1)) := by
     simpa only [pow_succ] using (summable_geometric_of_lt_one
@@ -59,7 +63,7 @@ theorem binary_coordinate {b : ℝ} (hb : 2 < b) :
     all_goals
       simp only [d, hx, hy, Bool.false_eq_true, ite_false, ite_true] at he
       linarith [hf (tail x), hf (tail y)]
-  refine ⟨f, ?_, fun x => (abs_of_nonneg (hf x).1).le.trans (hf x).2.le, ?_, ?_⟩
+  refine ⟨f, ?_, fun x => (abs_of_nonneg (hf x).1).le.trans (hf x).2.le, ?_, ?_, ?_⟩
   · exact Measurable.tsum (f := fun n x => u x n) fun n =>
       ((measurable_of_countable d).comp (measurable_pi_apply n)).mul_const _
   · intro x y he
@@ -72,5 +76,30 @@ theorem binary_coordinate {b : ℝ} (hb : 2 < b) :
   · intro x y h
     change dist (f (tail x)) (f (tail y)) ≤ _
     rw [Real.dist_eq, Real.dist_eq, shift x y h, abs_mul, abs_of_pos hb₀]
+  · have hc (n : ℕ) (x y : ℕ → Bool) (hp : ∀ i < n, x i = y i) :
+        |f x - f y| ≤ (1 / 2 : ℝ) ^ n := by
+      induction n generalizing x y with
+      | zero =>
+        rw [pow_zero, abs_le]
+        constructor <;> linarith [hf x, hf y]
+      | succ n ih =>
+        have h := ih (tail x) (tail y) fun i hi => hp (i+1) (Nat.succ_lt_succ hi)
+        rw [shift x y (hp 0 (Nat.zero_lt_succ n)), abs_mul, abs_of_pos hb₀] at h
+        rw [pow_succ]
+        linarith only [h, mul_le_mul_of_nonneg_right hb.le (abs_nonneg (f x - f y))]
+    intro x y
+    rcases eq_or_ne x y with rfl | h
+    · simp
+    rw [Real.dist_eq, PiNat.dist_eq_of_ne h]
+    exact hc _ x y (PiNat.mem_cylinder_firstDiff x y)
+
+/-- Every base greater than two gives a bounded injective coordinate with
+controlled expansion on each first-symbol cylinder. -/
+theorem binary_coordinate {b : ℝ} (hb : 2 < b) :
+    ∃ f : (ℕ → Bool) → ℝ, Measurable f ∧ (∀ x, |f x| ≤ 1) ∧ Function.Injective f ∧
+      ∀ x y : ℕ → Bool, x 0 = y 0 →
+        dist (f (fun n => x (n+1))) (f (fun n => y (n+1))) ≤ b * dist (f x) (f y) := by
+  obtain ⟨f, hm, hbnd, hi, hs, _⟩ := binary_coordinate_lipschitz hb
+  exact ⟨f, hm, hbnd, hi, hs⟩
 
 end LedrappierYoung.Fast.ShiftExample

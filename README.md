@@ -6,6 +6,11 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
+[The chart criterion](#exact-dimensions-from-transverse-charts) gives the
+full finite flag formula from one-sided geometric estimates.
+[The two-speed example](LedrappierYoung/BinaryFormula.lean) proves the formula
+using the secant estimate on the first level and a chart on the second.
+
 ## Fast plaques and the first increment
 
 [Fast.exists_conformal_fast](LedrappierYoung/TangentRank.lean) constructs
@@ -79,7 +84,88 @@ assumed here.
   [CodeBound.lean](LedrappierYoung/CodeBound.lean) bounds an individual
   increment when finite transverse observations of the stated cardinality
   retain the fine conditional cylinder probability up to a subexponential
-  loss. The existence of such observations in general is still open here.
+  loss. The chart criterion below uses a direct estimate of transverse cell masses.
+
+## Exact dimensions from transverse charts
+
+[Tower.formula_of_charts](LedrappierYoung/ChartFlag.lean) treats every
+level of an ergodic fast tower on a compact metric space. Write $L_0$ for
+the partition into points and $h_0=\delta_0=0$. Under the hypotheses
+below the conditional laws on $L_i$ are almost surely exact dimensional
+with dimension $\delta_i$. For $1\le i\le q$ the theorem gives
+
+$$
+h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\qquad
+0\le\delta_i-\delta_{i-1}\le m_i,\qquad
+h_\mu(T)=h_q=\sum_{j=1}^q\chi_j(\delta_j-\delta_{j-1}).
+$$
+
+The tower supplies the common finite observation. The rates $\chi_i$ are
+positive, and `Full` is required at the last level. In addition we use
+[finite families of padded partitions](LedrappierYoung/Mesh.lean), proved
+to exist on compact doubling spaces and compact ultrametric spaces. At
+each step set $F=L_{i-1}$ and $L=L_i$.
+
+* [Outer size](LedrappierYoung/ChartCompare.lean). For each $\eta>0$,
+  almost every $x$ lies in one of countably many measurable pieces $V$
+  on which, for all large $n$, every $y\in V$ with $L(T^n y)=L(T^n x)$
+  satisfies $d(x,y)<\exp(-n(\chi_i-\eta))$. A cutoff
+  $\rho_i\le e^{-\chi_i}$ suffices even on the whole space.
+* [Transverse coordinates](LedrappierYoung/HolderBound.lean). For each
+  $r>\chi_i$ choose a chart as in the next section with $m=m_i$. It must
+  be constant on fine atoms. For some $0<\alpha\le1$ require
+  $\int\varphi\,d\mu<\alpha r$. Almost every $x$ lies in one of countably
+  many measurable pieces $K$ on which
+  $\|\pi(y)-\pi(x)\|_\infty\le C_x d(y,x)^\alpha$ for $y\in K$ in the
+  same coarse atom. The chart, exponent and pieces may vary with $r$.
+  The chart's dynamical expansion estimate still holds on its conull
+  domain. The piecewise restriction applies to the spatial Hölder bound.
+
+At the first level the chart separates points within each plaque on its
+conull domain. This route needs no conformality. Alternatively,
+[Tower.formula_of_holder](LedrappierYoung/GeometricFlag.lean) uses the
+earlier logarithmic secant estimate at level one and gives rank bounds
+for the subsequent increments. Its special case `formula_of_adapted`
+uses pointwise Lipschitz charts and outer size bounds on whole atoms.
+
+### Why the mass comparisons follow
+
+Write $A_n,B_n$ for the probabilities of the common word conditioned on
+$F,L$ respectively. A [prediction argument](LedrappierYoung/Forecast.lean)
+uses the prefix already read, a transverse cell $S_n$, and a correction
+of arbitrarily small entropy. The resulting weights of distinct words
+in one fibre [sum to at most one](LedrappierYoung/TreeWeight.lean).
+A [conditional Kraft estimate](LedrappierYoung/Kraft.lean) and Birkhoff's
+theorem give the [pointwise bound](LedrappierYoung/ChartCost.lean)
+$\mu_x^L(S_n) A_n\le e^{n\eta} B_n$ eventually for each $\eta>0$ when
+the cell resolves the transverse coordinate at the required rate.
+
+For any sequence of finite observations, [Block.density](LedrappierYoung/BlockDensity.lean)
+shows that restricting the observed cell to a fixed measurable piece
+containing the centre costs at most a factor $(n+1)^2$ eventually, almost
+surely. This applies both to words and to metric partitions. Combining
+it with [changes of conditioning](LedrappierYoung/MassRatio.lean) gives
+[both comparisons](LedrappierYoung/BallSandwich.lean). For the fine and
+coarse conditional ball masses $u,v$ at a typical centre there are
+$r_n,s_n=e^{-n\chi_i+o(n)}$ and $c_n=e^{o(n)}$ with
+
+$$
+u(r_n)B_n\le c_n v(s_n)A_n,\qquad
+v(r_n)A_n\le c_n u(s_n)B_n.
+$$
+
+[HolderBound.relative](LedrappierYoung/ChartCompare.lean) proves these
+inequalities. Applying the [rate argument](RateBridge.lean) successively
+then determines every dimension.
+
+### An ergodic joining with two speeds
+
+[ShiftExample.binary_exact](LedrappierYoung/BinaryFormula.lean) starts
+with any ergodic invariant probability for the product of the square of
+a two-sided finite-alphabet shift and a binary shift. It constructs the
+tower and proves the full two-level formula for that tower, with
+$\chi_1=\log 4$, $\chi_2=\log 2$ and $0\le\delta_2-\delta_1\le1$.
+The two factors may be dependent.
 
 ## Bounding one transverse entropy increment
 
@@ -205,15 +291,16 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-The uniform tube gap and the two-step test have yet to be replaced
-by estimates on nonuniform Pesin blocks. One also needs to connect the
-cutoffs, tangent directions and mean rates to the Oseledets splitting, and
-handle a fastest block with several directions without conformality.
-For consecutive positive levels two tasks remain. One is to construct
-the transverse coordinates on Pesin plaques with dimension equal to the
-Oseledets multiplicity and the required mean expansion and radius bounds.
-The other is to prove the relative mass comparisons needed for exact
-dimension. The entropy upper bound by itself does not give these comparisons.
+The smooth problem is to produce the hypotheses of the chart criterion
+from the dynamics. In particular, the current tower construction uses a
+uniform tube gap. We still need increasing partitions on nonuniform Pesin
+blocks, the identification of the last entropy with KS entropy in that
+setting, and outer size estimates at the Lyapunov rates. We also need
+transverse charts of the Oseledets multiplicities with the required
+separation, Hölder control, mean expansion and integrable log radii.
+The rate condition $\int\varphi\,d\mu<\alpha r$ matters here. A fixed
+Hölder exponent below one with mean log expansion $\chi_i$ does not
+suffice as $r$ decreases to $\chi_i$.
 
 ## Build and audit
 

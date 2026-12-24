@@ -1,6 +1,7 @@
 import LedrappierYoung.TransverseRecovery
 import LedrappierYoung.TransverseGrid
 import LedrappierYoung.TransverseEnvelope
+import LedrappierYoung.Slack
 
 /-!
 # An entropy bound from a local transverse Lipschitz estimate
@@ -62,13 +63,18 @@ private theorem follow (back : ∀ x y, L.l (T x) = L.l (T y) → L.l x = L.l y)
 
 variable [StandardBorelSpace X] [IsProbabilityMeasure μ]
 
-/-- Every grid with slope above both zero and the mean log expansion
-resolves the coordinate in measure over entire finite orbit segments. -/
-theorem resolves (ht : Ergodic T μ)
+omit [StandardBorelSpace X] in
+/-- On a single large set, exponentially close initial coordinates stay
+within a prescribed tolerance at every time with matching coarse labels.
+The set is independent of both the horizon and the observation time. -/
+theorem tracking (ht : Ergodic T μ)
     (back : ∀ x y, L.l (T x) = L.l (T y) → L.l x = L.l y)
-    {r : ℝ} (hr : 0 < r) (hmean : (∫ x, G.φ x ∂μ) < r) :
-    Resolves μ T L G.π (r * m) := by
-  intro d hd b hb
+    {r : ℝ} (hr : 0 < r) (hmean : (∫ x, G.φ x ∂μ) < r)
+    {d b : ℝ} (hd : 0 < d) (hb : 0 < b) :
+    ∃ V : Set X, MeasurableSet V ∧ μ.real Vᶜ < b ∧
+      ∀ᶠ n in atTop, ∀ x ∈ V, ∀ y ∈ V, dist (G.π x) (G.π y) ≤ scale (-r) n →
+        ∀ j < n, L.l (T^[j] x) = L.l (T^[j] y) →
+          dist (G.π (T^[j] x)) (G.π (T^[j] y)) < d := by
   obtain ⟨s, hs, hsr⟩ := exists_between (max_lt hr hmean)
   obtain ⟨hs₀, hsm⟩ := max_lt_iff.mp hs
   obtain ⟨U, hU, hu, C, hC⟩ := transverse_envelope ht G.expansion G.radius hsm hb
@@ -83,33 +89,46 @@ theorem resolves (ht : Ergodic T μ)
     simpa [measureReal_def, hz] using hu
   have hfull (x : X) (hx : x ∈ V) : ∀ j : ℕ, T^[j] x ∈ G.domain :=
     Classical.byContradiction fun h => hx.2 (hn h)
+  refine ⟨V, hU.inter hN.compl, hv, ?_⟩
+  obtain ⟨n₀, hn₀⟩ := exists_nat_gt ((C - min 0 (Real.log d)) / (r - s))
+  filter_upwards [eventually_ge_atTop n₀] with n hn'
+  have hn'' := (div_lt_iff₀ (sub_pos.mpr hsr)).mp
+    (hn₀.trans_le (Nat.cast_le.mpr hn'))
+  intro x hx y hy hdist j hj he
+  rw [scale, mul_neg, ← neg_mul] at hdist
+  have hbound (k : ℕ) (hk : k ≤ n) :
+      birkhoffSum T G.φ k x + |G.ψ (T^[k] x)| - n * r < min 0 (Real.log d) := by
+    have hk' := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk) hs₀.le
+    linarith only [hk', hn'', hC x hx.1 k]
+  have h := G.follow back (hfull x hx) (hfull y hy) hdist
+    (fun k hk => (lt_min_iff.mp (hbound k hk)).1) j hj.le he
+  refine h.trans_lt ?_
+  rw [← Real.exp_log hd, Real.exp_lt_exp]
+  linarith only [(lt_min_iff.mp (hbound j hj.le)).2, abs_nonneg (G.ψ (T^[j] x))]
+
+/-- Every grid with slope above both zero and the mean log expansion
+resolves the coordinate in measure over entire finite orbit segments. -/
+theorem resolves (ht : Ergodic T μ)
+    (back : ∀ x y, L.l (T x) = L.l (T y) → L.l x = L.l y)
+    {r : ℝ} (hr : 0 < r) (hmean : (∫ x, G.φ x ∂μ) < r) :
+    Resolves μ T L G.π (r * m) := by
+  intro d hd b hb
+  obtain ⟨V, hV, hv, htrack⟩ := G.tracking ht back hr hmean hd hb
   let e : X ≃ᵐ X := ⟨T, ht.toMeasurePreserving.measurable,
     GeometricBound.inverse_measurable ht.toMeasurePreserving.measurable⟩
   have hi : MeasurePreserving T.symm μ μ := MeasurePreserving.symm e ht.toMeasurePreserving
   have hleft : Function.LeftInverse T.symm T := T.symm_apply_apply
   obtain ⟨Q, hQ, hgrid⟩ := exists_transverse_grid G.measurable G.bounded hr
   refine ⟨Q, hQ, ?_⟩
-  obtain ⟨n₀, hn₀⟩ := exists_nat_gt ((C - min 0 (Real.log d)) / (r - s))
-  filter_upwards [eventually_ge_atTop n₀] with n hn'
-  have hn'' := (div_lt_iff₀ (sub_pos.mpr hsr)).mp
-    (hn₀.trans_le (Nat.cast_le.mpr hn'))
+  filter_upwards [htrack] with n hn
   intro j hj
-  have hV : MeasurableSet V := hU.inter hN.compl
   refine ⟨T.symm^[j] ⁻¹' V, (hi.iterate j).measurable hV, ?_, ?_⟩
   · rw [← preimage_compl, (hi.iterate j).measureReal_preimage hV.compl.nullMeasurableSet]
     exact hv
   · intro x y hx hy he hq
     rw [mem_preimage, hleft.iterate j x] at hx
     rw [mem_preimage, hleft.iterate j y] at hy
-    have hbound (k : ℕ) (hk : k ≤ n) :
-        birkhoffSum T G.φ k x + |G.ψ (T^[k] x)| - n * r < min 0 (Real.log d) := by
-      have hk' := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk) hs₀.le
-      linarith only [hk', hn'', hC x hx.1 k]
-    have h := G.follow back (hfull x hx) (hfull y hy) (hgrid n x y hq)
-      (fun k hk => (lt_min_iff.mp (hbound k hk)).1) j hj.le he
-    refine h.trans_lt ?_
-    rw [← Real.exp_log hd, Real.exp_lt_exp]
-    linarith only [(lt_min_iff.mp (hbound j hj.le)).2, abs_nonneg (G.ψ (T^[j] x))]
+    exact hn x hx y hy (by simpa only [scale, mul_neg, neg_mul] using hgrid n x y hq) j hj he
 
 end TransverseChart
 
