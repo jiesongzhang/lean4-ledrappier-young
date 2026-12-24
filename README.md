@@ -6,6 +6,99 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
+## Lyapunov norms and nonuniform chart radii
+
+The two main results here have different starting points. The first
+works on the varying subspaces of a matrix cocycle. The second starts
+in local coordinates in which the three bundles are already identified
+with fixed finite-dimensional real inner product spaces.
+
+### A norm on each Oseledets space
+
+[oseledets_backward_norm](LedrappierYoung/LyapunovGrowthShift.lean)
+applies the two-sided multiplicative ergodic theorem to an invertible
+matrix cocycle over an ergodic probability system, with the logarithmic
+integrability assumptions on the cocycle and its inverse. Write $P_x(k)$
+for transport by $k$ steps **backward**. On the space of forward exponent
+$\lambda_i$, put $c=-\lambda_i$ and set
+
+$$
+N_x(v)^2=\sum_{k\in\mathbb Z} e^{-2ck-2\delta |k|}
+               \|P_x(k)v\|^2 .
+$$
+
+On one conull set, for every $\delta>0$, the sum converges,
+$N_x(v)\ge\|v\|$, and
+
+$$
+e^{c-\delta}N_x(v)\le N_{T^{-1}x}(P_x(1)v)
+          \le e^{c+\delta}N_x(v).
+$$
+
+The [Gram series](LedrappierYoung/GramFrame.lean) realizes this norm by
+a linear isomorphism on the subspace. The statement about this exact
+isomorphism is pointwise.
+
+### From growth rates to local fast disks
+
+[RawCharts.local_estimates](LedrappierYoung/LocalLyapunov.lean) starts with
+an invariant conull set, measure preservation in both directions and the
+following local data.
+
+- [RawCharts](LedrappierYoung/ReferenceCharts.lean) provides measurable
+  local coordinates covering the unit ball, the backward coordinate
+  transitions and the inverse middle and slow blocks. The inverse charts
+  have a uniform Lipschitz bound. The forward chart distortion along past
+  orbits admits an arbitrarily small exponential loss.
+- [RawDerivative](LedrappierYoung/NormalizedChart.lean) gives a block
+  diagonal derivative at zero and Hölder control with a common constant
+  on the original unit balls.
+- [BlockGrowth](LedrappierYoung/BlockGrowth.lean) gives two-sided vector
+  growth on the three blocks and uniform bounds on the original
+  one-step operators and inverses. Both outer blocks may contain several
+  exponents. The middle block has a single exponent.
+
+For each choice of strict rate margins the theorem constructs an
+invariant conull set $Y$ and measurable radii $0<r(x)\le1$. Each $x\in Y$
+has a bi-Lipschitz disk $j_x$ over the fast unit ball with $j_x(0)=x$.
+For the chosen fast rate $t$ and all $n\ge0$ it satisfies
+
+$$
+d(T^{-n}x,T^{-n}j_x(s))\le B e^{-tn},\qquad
+d(s,u)\le C(x)d(j_x(s),j_x(u)),\qquad
+d(j_x(s),j_x(u))\le B d(s,u).
+$$
+
+[Atlas.disk](LedrappierYoung/FastDisks.lean) identifies its image with
+the points remaining in the prescribed tube. The graph in coordinates
+is measurable. The disk parametrization in the original space is
+asserted separately at each centre.
+
+### How the construction controls the constants
+
+1. [BlockGrowth.frames](LedrappierYoung/LyapunovFrame.lean) spends
+   half of the available exponent tolerance on the norm. A small dilation
+   and [countable approximation](LedrappierYoung/FrameSelection.lean)
+   select measurable frames with nonexpanding inverses.
+2. The [logarithmic jumps](LedrappierYoung/FrameCost.lean) of the frame
+   costs control a [common radius](LedrappierYoung/RegularScale.lean).
+   The underlying [tempering argument](LedrappierYoung/TemperedRadius.lean)
+   uses integrability of the one-step log increment and recurrence.
+   The log cost itself can have infinite integral.
+3. [Rescaling by $4/r(x)$](LedrappierYoung/ScaledFrame.lean) gives
+   [derivative control](LedrappierYoung/ScaledDerivative.lean) on a fixed
+   ball of radius four. If the log radius changes by at most $\zeta$ per
+   step, the normalized frame at time $-n$ has norm at most
+   $4r(x)^{-2} e^{2\zeta n}$.
+4. [RawCharts.construct](LedrappierYoung/ChartConstruction.lean) also
+   allows centres to use a common reference orbit. The test `Follows`
+   requires the original coordinate of the centre in the reference chart
+   at each past time to have norm at most $r(T^{-n}z)^2/4$ and to be
+   defined there. This keeps the normalized centre inside the unit ball.
+   For comparison pairs with the same reference, the construction gives
+   coverage, overlap and the three transverse estimates below, with the
+   last estimates restricted to pairs on the same coarse leaf.
+
 ## Fast graphs from local derivative estimates
 
 [PesinCharts.adaptive_formula](LedrappierYoung/PesinCharts.lean) proves the
@@ -594,13 +687,21 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-The main remaining step is to construct suitable moving charts from
-the Oseledets splitting of a smooth system. In particular, a small
-derivative error on a shrinking ball does not by itself give the shared
-time-zero chart, coverage and overlap on a fixed regular patch at every
-tolerance. It may be necessary to localize the argument further on
-recurrent blocks. The tracking radii also have to support the observation
-construction. The weighted neighbourhoods on the regular set must be
+Two main compatibility questions remain for the local construction.
+
+1. Starting with a smooth derivative cocycle, identify the varying
+   Oseledets spaces measurably with fixed model spaces and verify the
+   raw chart assumptions, including distortion from angles between
+   blocks and the nonlinear derivative bound.
+2. The constructed radii and regular set depend on the accuracy. The
+   entropy argument currently uses a fixed tracking patch at every
+   accuracy. One must show that the comparison pairs admit suitable
+   common reference charts there, or localize the entropy proof to
+   accuracy-dependent recurrent blocks. The radii must also support the
+   observation construction. A bound on their log jumps alone does not
+   give the required leafwise clearance.
+
+The weighted neighbourhoods on the regular set still have to be
 related to the ordinary topology on immersed unstable manifolds.
 
 The endpoint proof in `PesinCharts` uses a strictly negative upper

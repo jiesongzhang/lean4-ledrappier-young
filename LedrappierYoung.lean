@@ -8,6 +8,8 @@ import LedrappierYoung.ChartFormula
 import LedrappierYoung.CodeBound
 import LedrappierYoung.FastExample
 import LedrappierYoung.LocalSections
+import LedrappierYoung.LocalLyapunov
+import LedrappierYoung.LyapunovGrowthShift
 import LedrappierYoung.TangentRank
 import LedrappierYoung.Nonuniform
 import LedrappierYoung.ParabolicGraph
