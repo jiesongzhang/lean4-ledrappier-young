@@ -6,6 +6,75 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
+## From an ambient derivative to fast disks
+
+[spectral_local_estimates](LedrappierYoung/AmbientDisks.lean) starts with
+an invertible, measurable matrix cocycle $A$ over an ergodic probability
+system. Both $A$ and $A^{-1}$ have a common uniform norm bound. The
+geometric inputs are given before splitting into exponent spaces.
+
+- [AmbientCharts](LedrappierYoung/AmbientCharts.lean) gives measurable
+  charts and backward transitions. The charts are uniformly bi-Lipschitz
+  with constant $B$, their domains contain balls of a common radius
+  $u>0$, and their images contain the Euclidean ball of radius three.
+- [AmbientDerivative](LedrappierYoung/AmbientDerivative.lean) requires
+  differentiability on that coordinate ball, derivative $A(T^{-1}x)^{-1}$
+  at the origin, and a uniform bound $M\|v\|^\alpha$ for the change of the
+  derivative from the origin to $v$, with $\alpha>0$.
+
+The theorem constructs one regular splitting with decreasing exponents
+$\lambda_i$. Choose $\lambda_i>0$ and $\tau<a<\lambda_i<a'<t$ with
+all faster exponents above $t$ and all slower exponents below $\tau$.
+Either outer band may be empty. For every $\zeta>0$ the
+[conclusion](LedrappierYoung/SpectralDisks.lean) gives an invariant
+conull set and a positive measurable tracking radius satisfying
+$|\log\rho(Tx)-\log\rho(x)|\le\zeta$.
+
+At each regular centre $x$ there is a bi-Lipschitz disk over the unit
+ball in the faster directions. Its backward distance to the centre is
+at most $3B e^{-tn}$ at time $n$. If $T^{-1}$ is continuous, a smaller
+disk [tracks the centre](LedrappierYoung/DiskTracking.lean) for every
+past time and lies in every fast set with cutoff below $t$.
+
+For a measurable choice of reference $z(x)$ the metric test is
+
+$$
+d(T^{-n}z(x),T^{-n}x)\le \rho(T^{-n}z(x)) \quad(n\ge0).
+$$
+
+On measurable sets satisfying this test the theorem constructs
+measurable transverse coordinates in the selected exponent space.
+[BackwardControl](LedrappierYoung/BackwardControl.lean) holds for
+comparison pairs with the same reference on the same $\tau$-fast set.
+
+### Moving spaces and nonlinear error
+
+[regular_splitting](LedrappierYoung/RegularSplitting.lean) needs only
+logarithmic integrability in both directions. The same invariant conull
+set works for every subset of the spectrum and every angle tolerance.
+The proof chooses [measurable orthonormal bases](LedrappierYoung/MeasurableBasis.lean)
+of fixed rank. The [coordinate cocycle](LedrappierYoung/BandCocycle.lean)
+preserves the ambient norm of each transported vector at every integer
+time. [Band rates](LedrappierYoung/BandRates.lean) allow the two time
+directions to select different exponents of a sum.
+
+The [assembly map](LedrappierYoung/SpectralCoordinates.lean) $L_x$ adds
+the three vectors, so $\|L_x\|\le3$ for the product maximum norm. Its
+measurable inverse $G_x$ satisfies
+$\|G_{T^{-n}x}\|\le C_\theta(x)e^{\theta n}$ for every $\theta>0$
+by [angle control](LedrappierYoung/AngleControl.lean). Uniform separation
+between the spaces is unnecessary.
+
+With a one-step bound $K\ge1$ in both directions, the
+[logarithmic change](LedrappierYoung/DiagonalCost.lean) of
+$H(x)=\max(1,\|G_x\|)$ is at most $2\log K$. In the new coordinates
+the Hölder coefficient is bounded by $3^{1+\alpha} M H(T^{-1}x)$.
+The [normalization](LedrappierYoung/NormalBlocks.lean) multiplies the
+frame cost by $H$ before choosing $r$, giving $H(x)r(x)\le1$.
+Consequently the [metric radius](LedrappierYoung/MetricTracking.lean)
+$\rho(x)=\min(u,1)r(x)^3/(4B)$ suffices for the coordinate test below.
+The final conull set and radius can depend on the chosen rates and accuracy.
+
 ## Lyapunov norms and nonuniform chart radii
 
 The two main results here have different starting points. The first
@@ -687,19 +756,19 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-Two main compatibility questions remain for the local construction.
+The local construction now takes ambient charts as input. Two main
+compatibility questions remain.
 
-1. Starting with a smooth derivative cocycle, identify the varying
-   Oseledets spaces measurably with fixed model spaces and verify the
-   raw chart assumptions, including distortion from angles between
-   blocks and the nonlinear derivative bound.
-2. The constructed radii and regular set depend on the accuracy. The
-   entropy argument currently uses a fixed tracking patch at every
-   accuracy. One must show that the comparison pairs admit suitable
-   common reference charts there, or localize the entropy proof to
-   accuracy-dependent recurrent blocks. The radii must also support the
-   observation construction. A bound on their log jumps alone does not
-   give the required leafwise clearance.
+1. For a smooth diffeomorphism on a compact manifold, construct the
+   ambient charts with uniform domain and image sizes. Verify the
+   measurable backward transitions and identify their derivatives with
+   the matrix cocycle in the chosen tangent coordinates.
+2. The entropy argument currently uses a fixed tracking patch at every
+   accuracy. The local theorem allows its radius and regular set to vary.
+   One must construct common reference charts for the comparison pairs
+   or localize the entropy proof to accuracy-dependent recurrent blocks.
+   Tracking a smaller disk around its own centre leaves open the
+   leafwise clearance needed for the observation construction.
 
 The weighted neighbourhoods on the regular set still have to be
 related to the ordinary topology on immersed unstable manifolds.

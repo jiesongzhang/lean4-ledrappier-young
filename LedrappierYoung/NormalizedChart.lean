@@ -20,8 +20,8 @@ variable {X S W V : Type} [MeasurableSpace X] {μ : Measure X}
     {c b σ ξ χ l ν δ η ε α K M : ℝ}
 
 local notation "E" => S × W × V
-variable {d : X → Set X} {p : X → X → S × W × V} {f : X → S × W × V → S × W × V} {z : X → X} {Z : Set X}
-    {u v w : ℝ}
+variable {d : X → Set X} {p : X → X → S × W × V} {f : X → S × W × V → S × W × V}
+    {z : X → X} {Z : Set X} {u v w : ℝ}
 
 noncomputable def jointFrame (P : X → S ≃L[ℝ] S) (Q : X → W ≃L[ℝ] W)
     (R : X → V ≃L[ℝ] V) (x : X) : E ≃L[ℝ] E :=
@@ -54,8 +54,26 @@ structure RawDerivative (U : Set X) (f : X → E → E) (A : X → S ≃L[ℝ] S
   holder : ∀ x ∈ U, ∀ a ∈ closedBall (0 : E) 1,
     ‖fderiv ℝ (f x) a - fderiv ℝ (f x) 0‖ ≤ M * dist a 0 ^ α
 
-theorem RawDerivative.blocks (G : RawDerivative U f A D H M α)
+/-- The Hölder coefficient may depend on the output center of the
+backward chart map. -/
+structure VariableDerivative (T : X ≃ X) (U : Set X) (f : X → E → E) (A : X → S ≃L[ℝ] S)
+    (D : X → W ≃L[ℝ] W) (H : X → V ≃L[ℝ] V) (C : X → ℝ) (M α : ℝ) : Prop where
+  cost : ChartCost T U C
+  size : 1 ≤ M
+  exponent : 0 < α
+  diff : ∀ x ∈ U, ∀ a ∈ closedBall (0 : E) 1, DifferentiableAt ℝ (f x) a
+  linear : ∀ x ∈ U, HasFDerivAt (f x) ((A x).toContinuousLinearMap.prodMap
+    ((D x).toContinuousLinearMap.prodMap (H x).toContinuousLinearMap)) 0
+  holder : ∀ x ∈ U, ∀ a ∈ closedBall (0 : E) 1,
+    ‖fderiv ℝ (f x) a - fderiv ℝ (f x) 0‖ ≤ (M * C (T.symm x)) * dist a 0 ^ α
+
+theorem RawDerivative.toVariable (G : RawDerivative U f A D H M α) :
+    VariableDerivative T U f A D H (fun _ => 1) M α :=
+  ⟨ChartCost.unit, G.size, G.exponent, G.diff, G.linear, by simpa only [mul_one] using G.holder⟩
+
+theorem VariableDerivative.blocks {C : X → ℝ} (G : VariableDerivative T U f A D H C M α)
     (hY : Y ⊆ U) (L : RegularScale μ T Y J r M α ε η)
+    (herr : ∀ x ∈ Y, Real.exp η * J (T.symm x) * (M * C (T.symm x)) * r x ^ α ≤ ε)
     (hP : NormalBlock T Y A P J r c u) (hQ : NormalBlock T Y D Q J r (-χ) v)
     (hR : NormalBlock T Y H R J r b w)
     (hfast : c + u ≤ -l) (hmid : v ≤ δ) (hslow : -ν ≤ b - w)
@@ -75,13 +93,14 @@ theorem RawDerivative.blocks (G : RawDerivative U f A D H M α)
     have h₃ : 0 ≤ J (T.symm y) := nonneg_of_mul_nonneg_right
       ((norm_nonneg _).trans hJ) (by positivity : 0 < 4 / r (T.symm y))
     refine (mul_le_mul_of_nonneg_right
-      (prodCongr3_norm_le hJ (hQ.bound _ hy') (hR.bound _ hy')) (by positivity : 0 ≤ r y / 4)).trans ?_
+      (prodCongr3_norm_le hJ (hQ.bound _ hy') (hR.bound _ hy'))
+      (by positivity : 0 ≤ r y / 4)).trans ?_
     rw [show 4 / r (T.symm y) * J (T.symm y) * (r y / 4) =
       r y / r (T.symm y) * J (T.symm y) by field_simp]
     exact mul_le_mul_of_nonneg_right (radius_ratio L.pos L.slow y).2 h₃
   obtain ⟨hd, he⟩ := scaled_derivative (L.pos y) (L.small y) hI hO (G.diff y (hY hy))
-    (G.linear y (hY hy)) (zero_le_one.trans G.size) G.exponent (G.holder y (hY hy))
-    (L.error y hy)
+    (G.linear y (hY hy)) (mul_nonneg (zero_le_one.trans G.size)
+      (zero_le_one.trans (G.cost.one (T.symm y)))) G.exponent (G.holder y (hY hy)) (herr y hy)
   unfold jointFrame at he
   rw [framedLinear_prodMap] at he
   refine ⟨convex_closedBall _ _, hd, (adaptedStep T A P y).toContinuousLinearMap,
@@ -92,5 +111,15 @@ theorem RawDerivative.blocks (G : RawDerivative U f A D H M α)
       (by linarith only [hmid])) (norm_nonneg a)).trans (hQ.lower _ hy a)
   · exact fun a => (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hslow)
       (norm_nonneg a)).trans (hR.lower _ hy a)
+
+theorem RawDerivative.blocks (G : RawDerivative U f A D H M α)
+    (hY : Y ⊆ U) (L : RegularScale μ T Y J r M α ε η)
+    (hP : NormalBlock T Y A P J r c u) (hQ : NormalBlock T Y D Q J r (-χ) v)
+    (hR : NormalBlock T Y H R J r b w)
+    (hfast : c + u ≤ -l) (hmid : v ≤ δ) (hslow : -ν ≤ b - w)
+    (hz : MapsTo z Z Y) :
+    (normalChart T z d p f D H P Q R).DerivativeBlocks Z l χ ν δ ε := by
+  apply G.toVariable.blocks hY L _ hP hQ hR hfast hmid hslow hz
+  simpa only [mul_one] using L.error
 
 end LedrappierYoung
