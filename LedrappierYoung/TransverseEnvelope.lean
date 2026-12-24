@@ -17,7 +17,7 @@ variable {X : Type} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure �
 
 /-- Make an almost sure bound uniform by discarding a small measurable set.
 The exceptional sets need only be measurable in the completion. -/
-private theorem uniform_upper_of_ae_bddAbove {f : ℕ → X → ℝ}
+theorem uniform_upper_of_ae_bddAbove {f : ℕ → X → ℝ}
     (hf : ∀ j, AEMeasurable (f j) μ)
     (h : ∀ᵐ x ∂μ, BddAbove (range fun j => f j x)) {b : ℝ} (hb : 0 < b) :
     ∃ U : Set X, MeasurableSet U ∧ μ.real Uᶜ < b ∧ ∃ C : ℝ, ∀ x ∈ U, ∀ j, f j x ≤ C := by

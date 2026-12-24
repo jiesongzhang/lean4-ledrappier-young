@@ -28,15 +28,17 @@ variable {I : Type} {a : BinaryPair → I}
 
 /-- The mesh sees the two most recent fast symbols and the most recent slow
 symbol. Repeating the test backwards recovers both complete strict pasts. -/
-theorem strict_pasts (hf : ∀ x y, a x = a y → dist x y < 1/2) {x y : BinaryPair}
-    (h : past doubleShift a x = past doubleShift a y) :
+theorem strict_pasts_of_close {x y : BinaryPair}
+    (h : ∀ n : ℕ, dist (doubleShift.symm^[n] x) (doubleShift.symm^[n] y) < 1/2) :
     x.1.2 = y.1.2 ∧ x.2.2 = y.2.2 := by
-  have back {z w : BinaryPair} (he : past doubleShift a z = past doubleShift a w) :
-      past doubleShift a (doubleShift.symm z) = past doubleShift a (doubleShift.symm w) :=
-    funext fun n => congrFun he (n+1)
-  have digits {z w : BinaryPair} (he : past doubleShift a z = past doubleShift a w) :
+  have back {z w : BinaryPair}
+      (he : ∀ n : ℕ, dist (doubleShift.symm^[n] z) (doubleShift.symm^[n] w) < 1/2) :
+      ∀ n : ℕ, dist (doubleShift.symm^[n] (doubleShift.symm z))
+        (doubleShift.symm^[n] (doubleShift.symm w)) < 1/2 := fun n => he (n+1)
+  have digits {z w : BinaryPair}
+      (he : ∀ n : ℕ, dist (doubleShift.symm^[n] z) (doubleShift.symm^[n] w) < 1/2) :
       (∀ i ≤ 1, z.1.2 i = w.1.2 i) ∧ z.2.2 0 = w.2.2 0 := by
-    have hd := hf z w (congrFun he 0)
+    have hd : dist z w < 1 / 2 := he 0
     simp only [Prod.dist_eq, max_lt_iff] at hd
     exact ⟨fun _ hi => PiNat.apply_eq_of_dist_lt (n := 1) (by simpa only [pow_one] using hd.1.2) hi,
       PiNat.apply_eq_of_dist_lt (n := 0) (hd.2.2.trans (by norm_num)) le_rfl⟩
@@ -50,6 +52,11 @@ theorem strict_pasts (hf : ∀ x y, a x = a y → dist x y < 1/2) {x y : BinaryP
     induction n generalizing x y with
     | zero => exact (digits h).2
     | succ n ih => exact ih (back h)
+
+theorem strict_pasts (hf : ∀ x y, a x = a y → dist x y < 1/2) {x y : BinaryPair}
+    (h : past doubleShift a x = past doubleShift a y) :
+    x.1.2 = y.1.2 ∧ x.2.2 = y.2.2 :=
+  strict_pasts_of_close fun n => hf _ _ (congrFun h n)
 
 variable {μ : Measure BinaryPair} [IsProbabilityMeasure μ]
 

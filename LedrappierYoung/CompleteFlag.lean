@@ -21,7 +21,7 @@ variable {X : Type} [MetricSpace X] [MeasurableSpace X] [CompactSpace X] [BorelS
 /-- A common refinement symbol, geometric estimates on measurable pieces,
 and the terminal entropy identity yield the complete formula, including
 the bound by the transverse rank at every positive level. -/
-theorem complete_flag (ht : Ergodic T μ) (hq : 1 ≤ q) (h0 : L 0 = Fast.points X)
+theorem complete_flag_of_windows (ht : Ergodic T μ) (hq : 1 ≤ q) (h0 : L 0 = Fast.points X)
     (hend : (PartialEntropy.value (L q).alg μ T : EReal) = ksEntropy μ T)
     (hg : ∀ i, 1 ≤ i → i ≤ q → ∃ V : Set X, MeasurableSet V ∧ (∀ᵐ x ∂μ, x ∈ V) ∧
       Set.InjOn (fun x (n : ℕ) => (L i).l (T^[n] x)) V)
@@ -29,7 +29,7 @@ theorem complete_flag (ht : Ergodic T μ) (hq : 1 ≤ q) (h0 : L 0 = Fast.points
     (hp : ∀ i, i ≤ q → RefinesBy T (L i) P)
     (hc : ∀ i, i < q → 0 < χ (i + 1))
     (hs : ∀ i, i < q → ShrinksOnPieces μ T (L (i + 1)) (χ (i + 1)))
-    (hb : ∀ i, i < q → HolderBound μ T (L (i + 1)) (L i) (rank (i + 1)) (χ (i + 1)))
+    (hb : ∀ i, i < q → WindowBound μ T (L (i + 1)) (L i) (rank (i + 1)) (χ (i + 1)))
     (hmesh : HasMesh X) :
     ∃ δ : ℕ → ℝ, FlagFormula μ T L q χ δ ∧
       ∀ i, i < q → δ (i + 1) - δ i ≤ (rank (i + 1) : ℝ) := by
@@ -47,7 +47,7 @@ theorem complete_flag (ht : Ergodic T μ) (hq : 1 ≤ q) (h0 : L 0 = Fast.points
   have hd : ∀ᵐ x ∂μ, HasLocalDimension ((L 0).law μ x) x 0 := by
     rw [h0]
     exact points_dimension
-  have hr := partial_flag L χ rank ht hmesh hd hn
+  have hr := partial_flag_of_windows L χ rank ht hmesh hd hn
     (fun i hi => ⟨P, hp i hi.le, hp (i + 1) hi⟩) hc hs hb
   rw [heq] at hr
   obtain ⟨hbnd, htotal, hex⟩ := hr
@@ -84,5 +84,21 @@ theorem complete_flag (ht : Ergodic T μ) (hq : 1 ≤ q) (h0 : L 0 = Fast.points
       (obs i hi hiq.le) (obs (i + 1) (Nat.succ_pos _) hiq)
     rw [← sub_pos, step i hiq]
     exact mul_pos (hc i hiq) (sub_pos.mpr hlt)
+
+/-- Original one-step criterion, using the same proof. -/
+theorem complete_flag (ht : Ergodic T μ) (hq : 1 ≤ q) (h0 : L 0 = Fast.points X)
+    (hend : (PartialEntropy.value (L q).alg μ T : EReal) = ksEntropy μ T)
+    (hg : ∀ i, 1 ≤ i → i ≤ q → ∃ V : Set X, MeasurableSet V ∧ (∀ᵐ x ∂μ, x ∈ V) ∧
+      Set.InjOn (fun x (n : ℕ) => (L i).l (T^[n] x)) V)
+    (hn : ∀ i, i < q → (L (i + 1)).alg ≤ (L i).alg)
+    (hp : ∀ i, i ≤ q → RefinesBy T (L i) P)
+    (hc : ∀ i, i < q → 0 < χ (i + 1))
+    (hs : ∀ i, i < q → ShrinksOnPieces μ T (L (i + 1)) (χ (i + 1)))
+    (hb : ∀ i, i < q → HolderBound μ T (L (i + 1)) (L i) (rank (i + 1)) (χ (i + 1)))
+    (hmesh : HasMesh X) :
+    ∃ δ : ℕ → ℝ, FlagFormula μ T L q χ δ ∧
+      ∀ i, i < q → δ (i + 1) - δ i ≤ (rank (i + 1) : ℝ) := by
+  refine complete_flag_of_windows ht hq h0 hend hg hn hp hc hs ?_ hmesh
+  exact fun i hi => (hb i hi).windows ht (fun x y h => ((hp _ hi x y).mp h).2) (hc i hi)
 
 end LedrappierYoung

@@ -42,6 +42,43 @@ def Realized (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ X) (a : X →
     ∃ δ, FlagFormula μ T L q χ δ ∧
       ∀ i, i < q → δ (i+1) - δ i ≤ (rank (i+1) : ℝ)
 
+/-- Attach the relative neighbourhoods to any complete recurrent formula. -/
+theorem Tower.realized {a : X → I} {E : Set X} {L : ℕ → Label X}
+    (H : Tower μ T a U q τ χ E L) (ht : Ergodic T μ) (hi : Continuous T.symm)
+    (hclear : ClearPast μ T a U s) (hd : ∃ δ, FlagFormula μ T L q χ δ ∧
+      ∀ i, i < q → δ (i+1) - δ i ≤ (rank (i+1) : ℝ)) :
+    Realized μ T a U q τ χ rank s := by
+  let f : X ≃ᵐ X := ⟨T, ht.measurable, hi.measurable⟩
+  have hi' : Ergodic T.symm μ := Ergodic.symm (e := f) ht
+  exact ⟨E, L, H, fun i hi hiq _ hb hb' => H.subordinate hi' i hi hiq
+    (le_max_right _ _ |>.trans hb) hb' (hclear.mono ((le_max_left _ _).trans hb)), hd⟩
+
+omit [CompactSpace X] in
+/-- Construct the observation before specifying any transversal. A
+transverse coordinate may then depend measurably on the past. -/
+theorem adaptive_observation (hinv : ∀ x, T x ∈ U ↔ x ∈ U)
+    (ht : Ergodic T μ) (hi : Continuous T.symm)
+    {m : ℕ} {π : X → Fin m → ℝ} {K J L : ℝ≥0}
+    (hT : LipschitzWith L T) (hπ : LipschitzWith K π) (hj : AntilipschitzWith J π)
+    (hs : 0 < s) {c ψ : X → ℝ} (hc : Measurable c) (hn : ∀ x, 0 ≤ c x)
+    (hd : ∃ D : ℝ, ∀ x, |c (T x) - c x| ≤ D) (hψ : Integrable ψ μ)
+    (hlip : ∀ᵐ x ∂μ, ∀ y ∈ U, y ∈ leaf T s x →
+      |c x - c y| ≤ Real.exp (ψ x) * dist x y)
+    (hρ : ∀ x, (J:ℝ) / 2 ^ ⌊c x⌋₊ ≤ ρ x) :
+    ∃ a : X → ℕ × (Fin m → ℤ), Measurable a ∧ BoundedBranches T a ∧
+      (∀ x y, a x = a y → dist x y ≤ ρ x) ∧ ClearPast μ T a U s := by
+  let f : X ≃ᵐ X := ⟨T, ht.measurable, hi.measurable⟩
+  have hi' : Ergodic T.symm μ := Ergodic.symm (e := f) ht
+  obtain ⟨k, d, hk, hkc, hkd, hkl⟩ := clear_levels hi'.toMeasurePreserving
+    hinv hs hc hn hd hψ hlip
+  obtain ⟨a, ha, hbr, hf, hclear⟩ := exists_adaptive hi' hs hk hkd hkl hT hπ hj
+  have hsmall (x y) (h : a x = a y) : dist x y ≤ ρ x := by
+    have hle : ⌊c x⌋₊ ≤ k x := Nat.cast_le (α := ℝ) |>.mp
+      ((Nat.floor_le (hn x)).trans (hkc x).1)
+    exact (hf _ _ h).trans ((div_le_div_of_nonneg_left J.coe_nonneg (by positivity)
+      (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hle)).trans (hρ x))
+  exact ⟨a, ha, hbr, hsmall, hclear⟩
+
 namespace Geometry
 
 variable (G : Geometry μ T U ρ q τ χ rank)
@@ -54,10 +91,7 @@ theorem realize [MeasurableSpace I] [StandardBorelSpace I] [Countable I] {a : X 
     Realized μ T a U q τ χ rank s := by
   obtain ⟨E, L, H, hd⟩ := (G.data hf).formula ht hi ha hbr G.nonempty (G.terminal_block hf)
     hmesh (G.observed_coordinates hf)
-  let f : X ≃ᵐ X := ⟨T, ht.measurable, hi.measurable⟩
-  have hi' : Ergodic T.symm μ := Ergodic.symm (e := f) ht
-  exact ⟨E, L, H, fun i hi hiq _ hb hb' => H.subordinate hi' i hi hiq
-    (le_max_right _ _ |>.trans hb) hb' (hclear.mono ((le_max_left _ _).trans hb)), hd⟩
+  exact H.realized ht hi hclear hd
 
 /-- The observation can be finite if the local radii are bounded below.
 The contraction bounds on the recurrent blocks can still be nonuniform. -/
@@ -84,17 +118,9 @@ theorem adaptive_formula (ht : Ergodic T μ) (hi : Continuous T.symm)
     (hρ : ∀ x, (J:ℝ) / 2 ^ ⌊c x⌋₊ ≤ ρ x) :
     ∃ a : X → ℕ × (Fin m → ℤ), Measurable a ∧ BoundedBranches T a ∧
       (∀ x y, a x = a y → dist x y ≤ ρ x) ∧ Realized μ T a U q τ χ rank s := by
-  let f : X ≃ᵐ X := ⟨T, ht.measurable, hi.measurable⟩
-  have hi' : Ergodic T.symm μ := Ergodic.symm (e := f) ht
-  obtain ⟨k, d, hk, hkc, hkd, hkl⟩ := clear_levels hi'.toMeasurePreserving
-    G.invariant hs hc hn hd hψ hlip
-  obtain ⟨a, ha, hbr, hf, hclear⟩ := exists_adaptive hi' hs hk hkd hkl hT hπ hj
+  obtain ⟨a, ha, hbr, hsmall, hclear⟩ :=
+    adaptive_observation G.invariant ht hi hT hπ hj hs hc hn hd hψ hlip hρ
   have hmesh := HasMesh.of_bilipschitz hπ hj (isCompact_range hπ.continuous).isBounded
-  have hsmall (x y) (h : a x = a y) : dist x y ≤ ρ x := by
-    have hle : ⌊c x⌋₊ ≤ k x := Nat.cast_le (α := ℝ) |>.mp
-      ((Nat.floor_le (hn x)).trans (hkc x).1)
-    exact (hf _ _ h).trans ((div_le_div_of_nonneg_left J.coe_nonneg (by positivity)
-      (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hle)).trans (hρ x))
   exact ⟨a, ha, hbr, hsmall, G.realize ht hi hmesh ha hbr hsmall hclear⟩
 
 end Geometry

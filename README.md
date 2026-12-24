@@ -6,10 +6,95 @@
 diffeomorphisms. The results below cover metric models and reductions with
 explicit geometric hypotheses. The general smooth theorem is open in this project.
 
+## Transverse regularity from backward distances
+
+[LocalSections.adaptive_formula](LedrappierYoung/LocalSections.lean)
+constructs the observation and the flag from local estimates. It proves the
+[entropy identities and rank bounds](FiniteFlag.lean) below as well as
+relative subordination. Its hypotheses include no spatial Hölder exponent
+or expansion law for a transition between transverse coordinates.
+`LocalSections.finite_formula` covers radii bounded away from zero.
+
+### Local estimates
+
+Use the compact ergodic system, invariant conull set $U$, backward tracking
+radii and mesh assumptions described below. Choose interlacing cutoffs
+$\max(0,\tau_i)<\chi_i<\tau_{i-1}$ for $1\le i\le q$, with $e^{\tau_0}$
+bounding the forward Lipschitz constant. At step $i$, fix a fast error
+rate $f>\tau_{i-1}$. For every $0<a<\chi_i<b<\tau_{i-1}$ and each
+regular centre $z$, use a bounded measurable coordinate $\pi$ in
+$[-1,1]^{m_i}$ and a finite measurable prefactor $C(x)\ge1$.
+The choices can depend on $a,b,z$.
+
+Compare regular points $x,y$ in the closed ball of radius $\rho(z)$
+about $z$ when $y\in W_{\tau_i}(x)$ and the backward orbits track within
+$\rho(T^{-n}x)$ for all $n$. Put $d_n=d(T^{-n}x,T^{-n}y)$ and
+$D=\|\pi(x)-\pi(y)\|_\infty$. The [three inequalities](LedrappierYoung/BackwardControl.lean)
+required for every $n\ge0$ are
+
+$$
+\begin{aligned}
+d_n&\le C(x)(e^{-an}d_0+e^{-fn}),\\
+d_n&\le C(x)(e^{-an}D+e^{-fn}),\\
+D&\le C(x)e^{bn}(d_n+e^{-fn}).
+\end{aligned}
+$$
+
+[RateBand.of_cones](LedrappierYoung/Bands.lean) gives a sufficient
+one-step criterion. Slide the endpoints to a common section along fast
+leaves. Use [moving charts](LedrappierYoung/SectionBounds.lean) on the
+original chord, the two displacements and the section chord. A
+[slow cone estimate](LedrappierYoung/SectionCone.lean) on the last chord
+gives the lower bound. The existence of these representatives and
+estimates is a geometric input.
+
+### How the backward estimates are used
+
+* One representative centre for each occupied symbol suffices to
+  [assemble the charts](LedrappierYoung/LocalSections.lean). The
+  choices on overlaps need no transition rules. Within a common coarse
+  past the estimates [identify the fine classes](LedrappierYoung/FastDistinction.lean)
+  by $D=0$ and give the contraction blocks for the measurable flag.
+* For the distance at time $j<n$, compare the two coordinate readings
+  through the [same ambient chord](LedrappierYoung/BackwardWindow.lean)
+  at time $-k$. At time zero use the upper bound with $k$ backward
+  steps. At time $j$ use the lower bound with $j+k$ backward steps.
+  For any $r>\chi_i$ one can [choose](LedrappierYoung/Balance.lean)
+  $\chi_i<p\le r$, $k=\lfloor tn\rfloor$ and a narrow enough band
+  so that $b+(b-a)t<p<(f-b)t$ and $2p-b\le r$.
+  This controls the whole coding horizon for matching coarse histories,
+  with only the two endpoint pairs required in a large set.
+* The same comparison at time zero puts a ball of radius $e^{-rn}$
+  inside a padded transverse cell at scale $e^{-pn}$.
+  [BackwardCharts.holder](LedrappierYoung/NearLipschitz.lean) also
+  yields, for every $0<\alpha<1$, a coordinate that is uniformly
+  $\alpha$-Hölder on arbitrarily large measurable sets along coarse
+  classes. The coordinate can depend on $\alpha$ and stays fixed as the
+  exceptional measure decreases. Lipschitz regularity does not follow
+  from this statement.
+* [WindowChart.cell_cost](LedrappierYoung/WindowChart.lean) records
+  corrections at bad endpoints. This permits the same
+  [mass comparison](LedrappierYoung/ChartCompare.lean) even when the
+  intermediate iterates leave the good set.
+
+For an observation already chosen, use
+[BackwardFlag.formula](LedrappierYoung/BackwardFlag.lean).
+[Data.formula_of_mixed](LedrappierYoung/RecurrentFormula.lean)
+allows different criteria at different steps. `Tower.partial_of_mixed`
+requires no terminal block. For the full formula the terminal block or
+its local tracking version is still needed.
+
+[ShiftExample.backward_binary](LedrappierYoung/BinaryCharts.lean)
+verifies the local criterion for every ergodic joining in the two-speed
+example below. The [exact backward distances](LedrappierYoung/ShiftDistances.lean)
+and a [finite precision estimate](LedrappierYoung/DigitBounds.lean)
+supply both transverse coordinates. The proof uses cutoffs $\log 5$,
+$\log 3$, and $-1$, with fast error rates $\log 8$ and $\log 4$.
+
 ## Flags from recurrent blocks
 
-[Recurrent.Data.formula](LedrappierYoung/RecurrentFormula.lean) constructs
-a nested family of increasing measurable partitions and proves the
+The original one-step route, [Recurrent.Data.formula](LedrappierYoung/RecurrentFormula.lean),
+constructs a nested family of increasing measurable partitions and proves the
 [finite flag formula](FiniteFlag.lean). For the partial entropies $h_i$
 and almost surely exact conditional dimensions $\delta_i$, it gives
 
@@ -264,7 +349,7 @@ uses the prefix already read, a transverse cell $S_n$, and a correction
 of arbitrarily small entropy. The resulting weights of distinct words
 in one fibre [sum to at most one](LedrappierYoung/TreeWeight.lean).
 A [conditional Kraft estimate](LedrappierYoung/Kraft.lean) and Birkhoff's
-theorem give the [pointwise bound](LedrappierYoung/ChartCost.lean)
+theorem give the [pointwise bound](LedrappierYoung/WindowChart.lean)
 $\mu_x^L(S_n) A_n\le e^{n\eta} B_n$ eventually for each $\eta>0$ when
 the cell resolves the transverse coordinate at the required rate.
 
@@ -419,20 +504,21 @@ for the precise upper and lower bounds.
 
 ## Remaining smooth case
 
-The recurrence argument constructs the labels and handles the entropy
-endpoint under the geometric conditions above. To apply it to a general
-smooth diffeomorphism, one still has to derive those conditions from the
-Oseledets splitting and Pesin charts. This includes the moving chord
-estimates at the Lyapunov rates, the existence of suitable local radii
-and transverse coordinates with the right multiplicities, and a proof of
-the terminal condition when it is needed. The weighted neighbourhoods on
-the regular set must also be related to the usual local unstable manifolds.
-A separate treatment may be needed when neutral directions prevent the
-past of a single observation from describing the last plaque.
+For a general smooth diffeomorphism, the local estimates still have to
+be proved from the Oseledets splitting and Pesin charts. In particular
+the construction needs local transversal representatives, measurable
+coordinates of the correct rank, the chord and slow cone estimates at
+arbitrarily small rate tolerances, and admissible chart radii. The
+weighted neighbourhoods on the regular set must be related to the
+ordinary topology on immersed unstable manifolds. Neutral directions
+may require a separate entropy endpoint argument if agreement of the
+past fails to determine the last plaque.
 
-The transverse rate condition $\int\varphi\,d\mu<\alpha r$ matters here.
-A fixed Hölder exponent below one with mean log expansion $\chi_i$ does
-not suffice as $r$ decreases to $\chi_i$.
+A fixed Hölder exponent below one with mean log expansion $\chi_i$
+does not suffice for the one-step test
+$\int\varphi\,d\mu<\alpha r$ as $r$ decreases to $\chi_i$.
+The backward argument avoids this test but still needs the geometric
+control of the transverse chord described above.
 
 ## Build and audit
 

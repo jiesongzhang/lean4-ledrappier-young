@@ -3,7 +3,7 @@ import LedrappierYoung.FastPartition
 import LedrappierYoung.Mesh
 import LedrappierYoung.BallSandwich
 import LedrappierYoung.BlockDensity
-import LedrappierYoung.HolderBound
+import LedrappierYoung.WindowBound
 
 /-!
 # From transverse coordinates to both relative mass inequalities
@@ -62,19 +62,12 @@ theorem Shrinks.onPieces (H : Shrinks μ T L χ) : ShrinksOnPieces μ T L χ := 
   filter_upwards [H ε he] with x hx
   exact ⟨0, mem_univ _, hx.mono fun _ h y _ => h y⟩
 
-private theorem mul_scale_lt {a b C : ℝ} (hc : 0 < C) (hab : a < b) :
-    ∀ᶠ n in atTop, C * scale a n < scale b n := by
-  obtain ⟨c, ha, hb⟩ := exists_between hab
-  filter_upwards [rate_le_scale ((hasRate_const hc).mul (scale_rate a))
-    (by simpa using ha : 0 + a < c), eventually_gt_atTop 0] with n hn hn'
-  exact hn.trans_lt (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hb (Nat.cast_pos.mpr hn')))
-
 variable [StandardBorelSpace X] [IsProbabilityMeasure μ]
 
 /-- A geometric criterion for the relative mass comparison. The only
 information rate used as input is that of the common word given F. -/
-theorem HolderBound.relative (H : HolderBound μ T L F m χ) (ht : Ergodic T μ)
-    (hχ : 0 < χ) (hmesh : HasMesh X) (hsh : ShrinksOnPieces μ T L χ) (hlf : L.alg ≤ F.alg)
+theorem WindowBound.relative (H : WindowBound μ T L F m χ) (ht : Ergodic T μ)
+    (hmesh : HasMesh X) (hsh : ShrinksOnPieces μ T L χ) (hlf : L.alg ≤ F.alg)
     (P : Block X) (hstep : ∀ x y, L.l (T x) = L.l (T y) ↔ P.read x = P.read y ∧ L.l x = L.l y)
     (hf : ∀ᵐ x ∂μ, HasRate (fun n => (names ht.measurable P n).mass F.l μ x)
       (-condEntropy μ F.alg (symbolPartition μ P.meas).cells)) :
@@ -86,16 +79,14 @@ theorem HolderBound.relative (H : HolderBound μ T L F m χ) (ht : Ergodic T μ)
   intro ε hε
   let W := names ht.measurable P
   let a := -χ + ε / 2
-  let r := χ + ε / 2
   let b := -χ - 3 * ε / 4
-  obtain ⟨G, α, K, hα, _, hmean, hg, hK, hadapt⟩ := H r (by unfold r; linarith)
+  obtain ⟨p, _, _, G, K, hg, hK, hadapt⟩ := H (-b) (by unfold b; linarith)
   obtain ⟨V, hV, hshr⟩ := hsh _ (half_pos hε)
-  have hp : 0 < α * r := by unfold r; positivity
   obtain ⟨C, hc, k, hd⟩ := hmesh
   obtain ⟨D, hD, hball⟩ := hd (scale a) (scale_pos a)
   obtain ⟨J, hJ, hinner⟩ := hd (scale (-χ - ε)) (scale_pos _)
   obtain ⟨S, hS, hpad, hconst⟩ :=
-    padded_grid G.measurable G.bounded (scale_pos (-(α * r)))
+    padded_grid G.measurable G.bounded (scale_pos (-p))
   have hs (i n) : (S i n).info L.l ≤ F.alg := by
     rw [Block.info_eq]
     exact sup_le hlf (Fast.algebra_le (S i n).meas F.meas
@@ -104,7 +95,7 @@ theorem HolderBound.relative (H : HolderBound μ T L F m χ) (ht : Ergodic T μ)
   have hhi := ae_all_iff.mpr fun i => ae_all_iff.mpr fun j =>
     Block.upper_ratio (μ := μ) (D i) (S j) (hs j)
   have hw := ae_all_iff.mpr fun j =>
-    G.cell_cost ht P hstep hf hp hmean (S j) (hS j) (half_pos hε)
+    G.cell_cost ht P hstep hf (S j) (hS j) (half_pos hε)
   have hwV := ae_all_iff.mpr fun i => ae_all_iff.mpr fun j =>
     Block.density (μ := μ) L W ((hV i).inter (hK j))
   have hjV := ae_all_iff.mpr fun i => ae_all_iff.mpr fun j => ae_all_iff.mpr fun t =>
@@ -115,20 +106,16 @@ theorem HolderBound.relative (H : HolderBound μ T L F m χ) (ht : Ergodic T μ)
   filter_upwards [hlo, hhi, hw, hwV, hjV, hshr, hadapt, ae_same_label (μ := μ) L.meas]
     with x hlow hhigh hweight hwd hjd hsmall hx hl
   obtain ⟨u, hu, htube⟩ := hsmall
-  obtain ⟨v, hv, B, hb, hπ⟩ := hx
+  obtain ⟨v, hv, hπ⟩ := hx
   have hmem : x ∈ V u ∩ K v := ⟨hu, hv⟩
-  have h1 := mul_scale_lt hc (show a < -χ + ε by unfold a; linarith)
-  have h2 := mul_scale_lt (show (0:ℝ) < 8 * B by positivity)
-    (show b * α < -(α * r) by
-      have h := mul_lt_mul_of_pos_right (show b < -r by unfold b r; linarith) hα
-      rwa [neg_mul, mul_comm r] at h)
-  have h3 := mul_scale_lt hc (show -χ - ε < b by unfold b; linarith)
+  have h1 := eventually_mul_scale_lt hc (show a < -χ + ε by unfold a; linarith)
+  have h3 := eventually_mul_scale_lt hc (show -χ - ε < b by unfold b; linarith)
   have h4 := rate_le_scale (scale_rate b) (show b < a by unfold b a; linarith)
   filter_upwards [eventually_all.mpr hlow, eventually_all.mpr fun i =>
-    eventually_all.mpr (hhigh i), eventually_all.mpr hweight, htube, h1, h2, h3, h4,
+    eventually_all.mpr (hhigh i), eventually_all.mpr hweight, htube, h1, hπ, h3, h4,
     rate_le_scale hpoly (show 0 + 0 < ε by simpa), hcost, hwd u v hmem,
     eventually_all.mpr fun t => hjd u v t hmem]
-    with n hn hn' hn'' htn hd₁ hd₂ hd₃ hd₄ hc₁ hc₂ hw' hj'
+    with n hn hn' hn'' htn hd₁ hπn hd₃ hd₄ hc₁ hc₂ hw' hj'
   obtain ⟨i, hi⟩ := hball n x
   obtain ⟨j, hj⟩ := hpad n x
   obtain ⟨t, ht'⟩ := hinner n x
@@ -142,11 +129,18 @@ theorem HolderBound.relative (H : HolderBound μ T L F m χ) (ht : Ergodic T μ)
   · exact fun y hy h hy' => hi y (htn y hy'.1 ((names_iff ht.measurable P hstep hy n).mp h))
   · intro y hy h hy'
     apply hj
-    apply (hπ y hy'.2 hy).trans_lt
-    rw [lt_div_iff₀' (by norm_num : (0:ℝ) < 8), ← mul_assoc]
-    have hpow : dist y x ^ α ≤ scale (b * α) n := by
-      rw [scale, ← mul_assoc, Real.exp_mul]
-      exact Real.rpow_le_rpow dist_nonneg (hJ' y h).le hα.le
-    exact (mul_le_mul_of_nonneg_left hpow (by positivity)).trans_lt hd₂
+    exact hπn y hy'.2 hy (by rw [neg_neg]; exact (hJ' y h).le)
+
+/-- The one-step Hölder criterion as a special case. -/
+theorem HolderBound.relative (H : HolderBound μ T L F m χ) (ht : Ergodic T μ)
+    (hχ : 0 < χ) (hmesh : HasMesh X) (hsh : ShrinksOnPieces μ T L χ) (hlf : L.alg ≤ F.alg)
+    (P : Block X) (hstep : ∀ x y, L.l (T x) = L.l (T y) ↔ P.read x = P.read y ∧ L.l x = L.l y)
+    (hf : ∀ᵐ x ∂μ, HasRate (fun n => (names ht.measurable P n).mass F.l μ x)
+      (-condEntropy μ F.alg (symbolPartition μ P.meas).cells)) :
+    ∀ᵐ x ∂μ, Relative χ (fun t => (law μ F.l x).real (ball x t))
+      (fun t => (law μ L.l x).real (ball x t))
+      (fun n => (names ht.measurable P n).mass F.l μ x)
+      (fun n => (names ht.measurable P n).mass L.l μ x) := by
+  exact (H.windows ht (fun x y h => ((hstep x y).mp h).2) hχ).relative ht hmesh hsh hlf P hstep hf
 
 end LedrappierYoung

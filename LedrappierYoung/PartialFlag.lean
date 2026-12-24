@@ -23,7 +23,7 @@ variable {X : Type} [MetricSpace X] [MeasurableSpace X] [StandardBorelSpace X]
 
 /-- One step at a positive rate. All entropies here are suprema over
 finite observations, even when neither partition is generating. -/
-theorem HolderBound.increment (H : HolderBound μ T L F m χ)
+theorem WindowBound.increment (H : WindowBound μ T L F m χ)
     (ht : Ergodic T μ) (hχ : 0 < χ) (hmesh : HasMesh X)
     (hsh : ShrinksOnPieces μ T L χ) (hlf : L.alg ≤ F.alg)
     (hl : RefinesBy T L P) (hf : RefinesBy T F P)
@@ -34,14 +34,24 @@ theorem HolderBound.increment (H : HolderBound μ T L F m χ)
   constructor
   · refine ⟨div_nonneg (sub_nonneg.mpr (condEntropy_mono_of_le hlf F.le _)) hχ.le, ?_⟩
     apply (div_le_iff₀' hχ).mpr
-    apply (H.bound hχ).entropy_gap ht hχ.le (symbol μ P.meas)
+    apply H.entropy_gap ht (symbol μ P.meas)
     rw [symbol_alg, sup_comm, hl.refinement ht.measurable]
   · have hf' := hf.word_rate ht
-    have hr := H.relative ht hχ hmesh hsh hlf P hl hf'
+    have hr := H.relative ht hmesh hsh hlf P hl hf'
     filter_upwards [hd, hr, hf', hl.word_rate ht] with x hx h ha hb
     have hv : Monotone (fun r => (law μ L.l x).real (ball x r)) :=
       fun _ _ he => measureReal_mono (ball_subset_ball he)
     exact h.next hχ hx hv ha hb
+
+/-- Apply the finite-window argument to a one-step chart. -/
+theorem HolderBound.increment (H : HolderBound μ T L F m χ)
+    (ht : Ergodic T μ) (hχ : 0 < χ) (hmesh : HasMesh X)
+    (hsh : ShrinksOnPieces μ T L χ) (hlf : L.alg ≤ F.alg)
+    (hl : RefinesBy T L P) (hf : RefinesBy T F P)
+    (hd : ∀ᵐ x ∂μ, HasLocalDimension (F.law μ x) x d) :
+    let γ := (PartialEntropy.value L.alg μ T - PartialEntropy.value F.alg μ T) / χ
+    (0 ≤ γ ∧ γ ≤ (m : ℝ)) ∧ ∀ᵐ x ∂μ, HasLocalDimension (L.law μ x) x (d + γ) := by
+  exact (H.windows ht (fun x y h => ((hl x y).mp h).2) hχ).increment ht hχ hmesh hsh hlf hl hf hd
 
 omit [MetricSpace X] in
 /-- For an invertible system any symbol is compatible with point atoms. -/
@@ -67,14 +77,14 @@ variable [BorelSpace X] [SecondCountableTopology X]
 /-- Start at dimension d and add the normalized partial entropy increments.
 The common symbol may vary from step to step. The endpoint is a partial
 entropy, so the conclusion also applies to proper subflags. -/
-theorem partial_flag {q : ℕ} (A : ℕ → Label X) (χ : ℕ → ℝ) (rank : ℕ → ℕ)
+theorem partial_flag_of_windows {q : ℕ} (A : ℕ → Label X) (χ : ℕ → ℝ) (rank : ℕ → ℕ)
     (ht : Ergodic T μ) (hmesh : HasMesh X)
     (hd : ∀ᵐ x ∂μ, HasLocalDimension ((A 0).law μ x) x d)
     (hn : ∀ i, i < q → (A (i+1)).alg ≤ (A i).alg)
     (hp : ∀ i, i < q → ∃ P, RefinesBy T (A i) P ∧ RefinesBy T (A (i+1)) P)
     (hc : ∀ i, i < q → 0 < χ (i+1))
     (hs : ∀ i, i < q → ShrinksOnPieces μ T (A (i+1)) (χ (i+1)))
-    (hb : ∀ i, i < q → HolderBound μ T (A (i+1)) (A i) (rank (i+1)) (χ (i+1))) :
+    (hb : ∀ i, i < q → WindowBound μ T (A (i+1)) (A i) (rank (i+1)) (χ (i+1))) :
     let h := fun i => PartialEntropy.value (A i).alg μ T
     let γ := fun i => (h (i+1) - h i) / χ (i+1)
     (∀ i, i < q → 0 ≤ γ i ∧ γ i ≤ (rank (i+1) : ℝ)) ∧
@@ -102,6 +112,25 @@ theorem partial_flag {q : ℕ} (A : ℕ → Label X) (χ : ℕ → ℝ) (rank : 
         exact (mul_div_cancel₀ _ (hc i (Finset.mem_range.mp hi)).ne').symm
   · refine ae_all_iff.mpr fun i => ae_all_iff.mpr fun hi => ?_
     exact exact_on_plaques (A i).meas (dim i hi)
+
+/-- Partial formula under the one-step chart criterion. -/
+theorem partial_flag {q : ℕ} (A : ℕ → Label X) (χ : ℕ → ℝ) (rank : ℕ → ℕ)
+    (ht : Ergodic T μ) (hmesh : HasMesh X)
+    (hd : ∀ᵐ x ∂μ, HasLocalDimension ((A 0).law μ x) x d)
+    (hn : ∀ i, i < q → (A (i+1)).alg ≤ (A i).alg)
+    (hp : ∀ i, i < q → ∃ P, RefinesBy T (A i) P ∧ RefinesBy T (A (i+1)) P)
+    (hc : ∀ i, i < q → 0 < χ (i+1))
+    (hs : ∀ i, i < q → ShrinksOnPieces μ T (A (i+1)) (χ (i+1)))
+    (hb : ∀ i, i < q → HolderBound μ T (A (i+1)) (A i) (rank (i+1)) (χ (i+1))) :
+    let h := fun i => PartialEntropy.value (A i).alg μ T
+    let γ := fun i => (h (i+1) - h i) / χ (i+1)
+    (∀ i, i < q → 0 ≤ γ i ∧ γ i ≤ (rank (i+1) : ℝ)) ∧
+    h q - h 0 = ∑ i ∈ Finset.range q, χ (i+1) * γ i ∧
+    ∀ᵐ x ∂μ, ∀ i, i ≤ q → Exact ((A i).law μ x) (d + ∑ j ∈ Finset.range i, γ j) := by
+  apply partial_flag_of_windows A χ rank ht hmesh hd hn hp hc hs
+  intro i hi
+  obtain ⟨_, _, hl⟩ := hp i hi
+  exact (hb i hi).windows ht (fun x y h => ((hl x y).mp h).2) (hc i hi)
 
 namespace Fast.Tower
 
