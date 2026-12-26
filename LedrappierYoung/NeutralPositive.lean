@@ -60,6 +60,30 @@ theorem ControlAt.decaying_refinement
     have hm' : mark (T.symm^[n] x) = mark (T.symm^[n] y) := by simp [mark, hx', hy']
     exact Prod.ext (congrFun hp n) (Prod.ext hπ hm')
 
+omit [MeasurableSpace I] in
+/-- A refinement preserving pairs in the terminal fast leaf preserves the
+comparison estimates for every finer level of the flag. -/
+theorem BackwardFlag.of_refinement {J : Type} {v : X → J}
+    (G : BackwardFlag μ T v U q τ χ m)
+    (hagree : ∀ x ∈ U, ∀ y ∈ U, past T w x = past T w y → y ∈ leaf T (τ q) x →
+      past T v x = past T v y) :
+    BackwardFlag μ T w U q τ χ m := by
+  have order (i j : ℕ) (hij : i ≤ j) (hj : j ≤ q) : τ j ≤ τ i := by
+    induction j, hij using Nat.le_induction with
+    | base => exact le_rfl
+    | succ j _ ih =>
+      exact (G.interlace j hj).le.trans (ih (Nat.le_of_succ_le hj))
+  refine ⟨G.measurable, G.full, G.invariant, G.top, G.gap, ?_⟩
+  intro i hq
+  obtain ⟨hχ, g, hg, hband⟩ := G.bands i hq
+  refine ⟨hχ, g, hg, ?_⟩
+  intro u z hu₀ hu' hz hz'
+  obtain ⟨π, C, hm, hp, hC, hc₁, h⟩ := hband u z hu₀ hu' hz hz'
+  refine ⟨π, C, hm, hp, hC, hc₁, ?_⟩
+  intro x hx y hy hxy
+  exact h x hx y hy ⟨hagree x hx y hy hxy.1
+    (leaf_antitone (order (i+1) q hq le_rfl) hxy.2), hxy.2⟩
+
 variable [CompactSpace X] [BorelSpace X] [StandardBorelSpace I] [IsProbabilityMeasure μ]
 
 /-- Recover the whole positive flag over the original observation. The
@@ -75,21 +99,6 @@ theorem DelayedFlag.on_neutral (H : DelayedFlag μ T q τ χ f m ζ)
     ∃ V : Set X, V ⊆ U ∧ BackwardFlag μ T w V q τ χ m := by
   obtain ⟨v, hv, hd, hagree⟩ := hc.decaying_refinement hw hu hf hinv hcut hfast
   obtain ⟨V, hsub, G⟩ := H.on_past ht hb hi hv hd hs hu hf
-  have order (i j : ℕ) (hij : i ≤ j) (hj : j ≤ q) : τ j ≤ τ i := by
-    induction j, hij using Nat.le_induction with
-    | base => exact le_rfl
-    | succ j _ ih =>
-      have hstep := (max_lt_iff.mp (H.gap j hj)).2.trans (H.above j hj)
-      exact hstep.le.trans (ih (Nat.le_of_succ_le hj))
-  refine ⟨V, hsub, G.measurable, G.full, G.invariant, G.top, G.gap, ?_⟩
-  intro i hq
-  obtain ⟨hχ, g, hg, hband⟩ := G.bands i hq
-  refine ⟨hχ, g, hg, ?_⟩
-  intro u z hu₀ hu' hz hz'
-  obtain ⟨π, C, hm, hp, hC, hc₁, h⟩ := hband u z hu₀ hu' hz hz'
-  refine ⟨π, C, hm, hp, hC, hc₁, ?_⟩
-  intro x hx y hy hxy
-  exact h x hx y hy ⟨hagree x (hsub hx) y (hsub hy) hxy.1
-    (leaf_antitone (order (i+1) q hq le_rfl) hxy.2), hxy.2⟩
+  exact ⟨V, hsub, G.of_refinement fun x hx y hy => hagree x (hsub hx) y (hsub hy)⟩
 
 end LedrappierYoung.Recurrent

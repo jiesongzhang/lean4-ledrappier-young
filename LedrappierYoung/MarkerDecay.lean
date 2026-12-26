@@ -20,7 +20,7 @@ namespace LedrappierYoung.Recurrent
 
 /-- The gap length `g` only has to pay for a window of radius
 `N + 1 + g`. The initial fixed length is absorbed into the mesh. -/
-private theorem marker_budget {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (N : ℕ) (L : ℝ≥0) :
+theorem marker_budget {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (N : ℕ) (L : ℝ≥0) :
     ∃ ε D : ℝ, 0 < ε ∧ 0 < D ∧ ε ≤ r/2 ∧
       ∀ g i : ℕ, i + 1 ≤ 2 * (N + 1 + g) →
         (L : ℝ)^i * (ε * scale (-D) g) ≤ (r/2) * scale (-t) (i+1) := by
@@ -50,8 +50,7 @@ variable {X : Type} [MetricSpace X] {T : X ≃ X} {K G : Set X}
 
 /-- Choose the last available marker before time `n-(N+1)`.
 The distance at the marker itself uses only the fixed mesh. -/
-private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
-    (H : TubeWindows T K r t a N)
+theorem marker_shadow (hr : 0 < r) (hlip : LipschitzWith L T.symm)
     (htube : ∀ x ∈ G, ∃ z ∈ K, ∀ n : ℕ,
       dist (T.symm^[n] z) (T.symm^[n] x) ≤ (r/2) * scale (-t) n)
     (hε : ε ≤ r/2)
@@ -61,10 +60,11 @@ private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
     (hd : ∀ m n : ℕ, (∀ i : ℕ, i < n → T.symm^[i] (T.symm^[m] x) ∉ G) →
       dist (T.symm^[m] x) (T.symm^[m] y) ≤ ε * scale (-D) n)
     (n : ℕ) (hn : N + 1 ≤ n) :
-    ∃ l : ℕ, 0 < l ∧ l ≤ n ∧
-      dist (T.symm^[n] x) (T.symm^[n] y) ≤ scale (-a) l *
-        max (dist (T.symm^[n-l] x) (T.symm^[n-l] y))
-          (dist (T.symm^[n+l] x) (T.symm^[n+l] y)) := by
+    ∃ l m : ℕ, 0 < l ∧ N ≤ l ∧ l + m = n ∧ ∃ z ∈ K,
+      (∀ i : ℕ, i ≤ 2*l →
+        dist (T.symm^[i] z) (T.symm^[i] (T.symm^[m] x)) ≤ r * scale (-t) i) ∧
+      (∀ i : ℕ, i ≤ 2*l →
+        dist (T.symm^[i] z) (T.symm^[i] (T.symm^[m] y)) ≤ r * scale (-t) i) := by
   classical
   let P (j : ℕ) := T.symm^[j] x ∈ G
   let m := Nat.findGreatest P (n - (N+1))
@@ -94,13 +94,31 @@ private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
       exact (mul_le_mul_of_nonneg_left (hd (m+1) g hgap) (by positivity)).trans
         (hbudget g i (by omega))
   obtain ⟨z, hz, hz'⟩ := htube _ hmem
-  have h := H z hz (T.symm^[m] x) (T.symm^[m] y) l (by omega)
-    (fun i _ => (hz' i).trans (mul_le_mul_of_nonneg_right
-      (half_le_self hr.le) (scale_pos _ _).le))
-    (fun i hi => (dist_triangle _ (T.symm^[i] (T.symm^[m] x)) _).trans
-      ((add_le_add (hz' i) (hsmall i hi)).trans_eq (by ring)))
-  refine ⟨l, by omega, by unfold l; omega, ?_⟩
-  have h₁ : l + m = n := by unfold l; omega
+  refine ⟨l, m, by omega, by omega, by unfold l; omega, z, hz, ?_, ?_⟩
+  · exact fun i _ => (hz' i).trans (mul_le_mul_of_nonneg_right
+      (half_le_self hr.le) (scale_pos _ _).le)
+  · exact fun i hi => (dist_triangle _ (T.symm^[i] (T.symm^[m] x)) _).trans
+      ((add_le_add (hz' i) (hsmall i hi)).trans_eq (by ring))
+
+private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
+    (H : TubeWindows T K r t a N)
+    (htube : ∀ x ∈ G, ∃ z ∈ K, ∀ n : ℕ,
+      dist (T.symm^[n] z) (T.symm^[n] x) ≤ (r/2) * scale (-t) n)
+    (hε : ε ≤ r/2)
+    (hbudget : ∀ g i : ℕ, i + 1 ≤ 2 * (N + 1 + g) →
+      (L : ℝ)^i * (ε * scale (-D) g) ≤ (r/2) * scale (-t) (i+1))
+    {x y : X} (hx : x ∈ G)
+    (hd : ∀ m n : ℕ, (∀ i : ℕ, i < n → T.symm^[i] (T.symm^[m] x) ∉ G) →
+      dist (T.symm^[m] x) (T.symm^[m] y) ≤ ε * scale (-D) n)
+    (n : ℕ) (hn : N + 1 ≤ n) :
+    ∃ l : ℕ, 0 < l ∧ l ≤ n ∧
+      dist (T.symm^[n] x) (T.symm^[n] y) ≤ scale (-a) l *
+        max (dist (T.symm^[n-l] x) (T.symm^[n-l] y))
+          (dist (T.symm^[n+l] x) (T.symm^[n+l] y)) := by
+  obtain ⟨l, m, hl, hN, h₁, z, hz, hzx, hzy⟩ :=
+    marker_shadow hr hlip htube hε hbudget hx hd n hn
+  have h := H z hz (T.symm^[m] x) (T.symm^[m] y) l hN hzx hzy
+  refine ⟨l, hl, by omega, ?_⟩
   have h₂ : 2*l + m = n+l := by omega
   rw [show n - l = m by omega]
   simpa only [← Function.iterate_add_apply, h₁, h₂] using h

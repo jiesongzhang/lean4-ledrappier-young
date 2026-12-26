@@ -73,11 +73,17 @@ def ObservedFormula (d : ℕ) {X : Type} [MetricSpace X] [MeasurableSpace X]
     (q : ℕ) (L : ℕ → Label X) (δ : ℕ → ℝ),
     TangentSpectrum μ T U lam W ∧ ObservedUnstableFlag μ T U lam W q L δ
 
-theorem RegularSplitting.observed_tangent_flag
+/-- Keep the tower and its labels fixed so that disk estimates for
+those very atoms can be added to the measured conclusion. -/
+theorem RegularSplitting.observed_of_tower
     (R : RegularSplitting μ T (gen a T) U k lam E rank)
-    (ht : Ergodic T μ) (G : ObservedFlag μ T.toEquiv U lam rank) :
-    ∃ q L δ, ObservedUnstableFlag μ T U lam (fun x i => tangentBand a x (E i x)) q L δ := by
-  obtain ⟨q, τ, χ, t, idx, _, H, m, w, V, Y, A', δ, hw, hbr, hV, hL, hδ, hr⟩ := G
+    (ht : Ergodic T μ) {q m : ℕ} {τ χ t : ℕ → ℝ} {idx : ℕ → Fin k} {ℓ : ℝ}
+    {w : X → ℕ × (Fin m → ℤ)} {V Y : Set X} {A' : ℕ → Label X} {δ : ℕ → ℝ}
+    (H : PositiveCuts lam q τ χ t idx ℓ) (hw : Measurable w)
+    (hbr : BoundedBranches T.toEquiv w) (hV : V ⊆ U)
+    (hL : Tower μ T.toEquiv w V q τ χ Y A') (hδ : FlagFormula μ T.toEquiv A' q χ δ)
+    (hr : ∀ i, i < q → δ (i+1) - δ i ≤ (rank {idx i} : ℝ)) :
+    ObservedUnstableFlag μ T U lam (fun x i => tangentBand a x (E i x)) q A' δ := by
   have hr' : ∀ i, i < q → δ (i+1) - δ i ≤ (levelRank rank idx (i+1) : ℝ) :=
     fun i hi => by simpa only [levelRank_succ] using hr i hi
   have hR := entropy_bound_of_flag hδ hr' fun i hi => (max_lt_iff.mp (H.gap i hi)).1
@@ -92,7 +98,7 @@ theorem RegularSplitting.observed_tangent_flag
   have hqk : q ≤ k := by
     by_contra! hk
     exact (idx k).isLt.ne (H.indices k hk)
-  refine ⟨q, A', δ, H.positives, hqk, hδ.zero, hL.nested, hδ.observations,
+  refine ⟨H.positives, hqk, hδ.zero, hL.nested, hδ.observations,
     hδ.endpoint, ?_, ?_, hδ.exact, ?_, ?_, ?_⟩
   · refine ⟨m, w, Y, τ, hw, hbr, hL.measurable, hL.full, hL.subset.trans hV, hL.invariant, ?_⟩
     intro j hj
@@ -129,6 +135,13 @@ theorem RegularSplitting.observed_tangent_flag
     rw [R.tangent_rank x hx S, ← (R.band S).rank x hx, R.dimension_sum hx S, Nat.cast_sum]
     simp_rw [← R.singleton_rank hx]
     exact hR
+
+theorem RegularSplitting.observed_tangent_flag
+    (R : RegularSplitting μ T (gen a T) U k lam E rank)
+    (ht : Ergodic T μ) (G : ObservedFlag μ T.toEquiv U lam rank) :
+    ∃ q L δ, ObservedUnstableFlag μ T U lam (fun x i => tangentBand a x (E i x)) q L δ := by
+  obtain ⟨q, τ, χ, t, idx, _, H, m, w, V, Y, A', δ, hw, hbr, hV, hL, hδ, hr⟩ := G
+  exact ⟨q, A', δ, R.observed_of_tower ht H hw hbr hV hL hδ hr⟩
 
 theorem RegularSplitting.observed_manifold
     (R : RegularSplitting μ T (gen a T) U k lam E rank)
