@@ -9,15 +9,15 @@ import LedrappierYoung.ChartFlag
 import LedrappierYoung.ChartFormula
 import LedrappierYoung.CodeBound
 import LedrappierYoung.FastExample
+import LedrappierYoung.GeneralFormula
 import LedrappierYoung.IntrinsicDimension
 import LedrappierYoung.LocalSections
 import LedrappierYoung.LocalLyapunov
 import LedrappierYoung.LyapunovGrowthShift
 import LedrappierYoung.TangentRank
-import LedrappierYoung.ObservedManifold
-import LedrappierYoung.GeneralFormula
 import LedrappierYoung.NeutralTower
 import LedrappierYoung.Nonuniform
+import LedrappierYoung.ObservedManifold
 import LedrappierYoung.ParabolicGraph
 import LedrappierYoung.PartialFlag
 import LedrappierYoung.PesinCharts

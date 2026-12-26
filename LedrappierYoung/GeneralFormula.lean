@@ -40,7 +40,7 @@ theorem RegularSplitting.neutral_manifold
   obtain ⟨D, p, g, L₀, M, u, hP, hF, hu, hball⟩ := Atlas.manifold_atlas P hi hg
   obtain ⟨K, hK⟩ := generator_bound a hf hi
   rw [← inverse_generator a hf hi] at hF
-  obtain ⟨L, N, m, π, J, J', hL, hN, hπ, hj, hk, P', F'⟩ :=
+  obtain ⟨L, N, m, emb, J, J', hL, hN, hπ, hj, hk, P', F'⟩ :=
     R.ambient_data hf.continuous hi.continuous hK hP hF hu hball
   have hb (x : X) (_ : x ∈ U) : closedBall x (min u 1) ⊆ D x :=
     (closedBall_subset_closedBall (min_le_left _ _)).trans (hball x)

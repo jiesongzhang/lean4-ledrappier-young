@@ -5,30 +5,27 @@
 ## Entropy and conditional dimensions in every dimension
 
 For a C² diffeomorphism of a compact Riemannian manifold without boundary
-and **any ergodic invariant probability**, including positive entropy with
-positive, zero and negative exponents, use
-[ledrappier_young_observed_C2](LedrappierYoung/ObservedManifold.lean).
+and **any ergodic invariant probability**, use
+[ledrappier_young_general_C2](LedrappierYoung/GeneralFormula.lean).
 For a C¹ diffeomorphism with locally Hölder derivative use
-[ledrappier_young_observed](LedrappierYoung/ObservedManifold.lean).
+[ledrappier_young_general](LedrappierYoung/GeneralFormula.lean).
+Both allow zero exponents at positive entropy.
 
 ```lean
 import LedrappierYoung
 
-#check LedrappierYoung.ledrappier_young_observed_C2
-#check LedrappierYoung.ledrappier_young_observed
-#print LedrappierYoung.ObservedUnstableFlag
+#check LedrappierYoung.ledrappier_young_general_C2
+#check LedrappierYoung.ledrappier_young_general
+#print LedrappierYoung.TwoSidedFormula
+#print LedrappierYoung.UnstableFlag
 ```
 
-The [conclusion](LedrappierYoung/ObservedFormula.lean) gives the tangent
-spectrum and nested increasing partitions in both time directions. For
-each direction there is a countable observation $w$ with bounded branching.
-On one invariant conull set the atom at level $i$ is exactly the intersection
-of the observed past with the fast set at a cutoff between $\chi_i$ and
-the next slower rate. All points in a typical atom converge backwards
-at every rate strictly below $\chi_i$. The positive exponents are ordered
-$\chi_1>\cdots>\chi_q>0$. Write $h_i$ for the partial entropies and $\delta_i$
-for the almost sure exact dimensions of the conditional probabilities on
-these atoms. Starting with $h_0=\delta_0=0$, the theorem proves
+[TwoSidedFormula](LedrappierYoung/NeutralFormula.lean) gives the tangent
+spectrum and an [increasing flag](LedrappierYoung/RiemannianFormula.lean)
+for the map and its inverse. In each direction let $\chi_1>\cdots>\chi_q>0$
+be the distinct positive exponents. Write $h_i$ for the partial entropies
+and $\delta_i$ for the almost sure exact dimensions of the conditional
+probabilities. Starting with $h_0=\delta_0=0$, the theorem proves
 
 $$
 h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\qquad
@@ -36,31 +33,56 @@ h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\qquad
 h_\mu(f)=h_q=\sum_{i=1}^q\chi_i(\delta_i-\delta_{i-1}).
 $$
 
-This includes Ruelle's inequality and its equality criterion in terms of
-$\delta_q$. The dimensions refer to **the constructed partitions**.
-The [stronger local disk conclusion](#local-disk-formula) includes
-leafwise interior and transfer to other fast partitions. That conclusion
-still has restrictions in the mixed case.
+This includes Ruelle's inequality, with equality exactly when $\delta_q$
+equals the dimension of the positive tangent sum. The inverse flag gives
+the same total entropy. If there are no positive exponents the flag is
+empty and the entropy vanishes.
 
-### Why a zero exponent costs no extra entropy
+At each positive level the atoms locally coincide with bi-Lipschitz
+[disks](#local-disk-formula) relative to a common invariant conull set.
+The [partition comparison](#changing-the-partition) transfers $\delta_i$
+to any other label satisfying the fast partition test at $\chi_i$.
+Identifying the disks with differentiable Pesin plaques
+[remains open here](#remaining-smooth-case).
 
-1. [Zero-band estimates](LedrappierYoung/NeutralBands.lean) from the
-   derivative give a measurable transverse coordinate on an
-   [adaptive grid](LedrappierYoung/NeutralGrid.lean). Fix one such grid
-   and an error rate strictly above the last positive cutoff.
-2. [Temporarily record the coordinate](LedrappierYoung/NeutralPositive.lean).
-   Its fibres inside the past contract exponentially. On each positive
-   fast set the additional record is redundant, so the positive levels
-   use the original countable observation.
-3. Keep these labels fixed. For each $p>0$, [adjoin another grid](LedrappierYoung/NeutralCoding.lean)
-   at a precision adapted to the narrower neutral band. The joint
-   observation still has bounded branching. Resolving the new coordinate
-   costs at most $p\dim E^0$ per iterate. Thus
-   $h_\mu(f)\le h_q+p\dim E^0$. The [limit](LedrappierYoung/NeutralEndpoint.lean)
-   keeps $h_q$ fixed even though the auxiliary grids vary.
-4. [Combine the positive levels and the entropy endpoint](LedrappierYoung/ObservedFlag.lean)
-   for the same regular splitting. With no positive exponents the entropy
-   is zero and the flag is empty.
+For an explicit description by a countable observation, use
+[ledrappier_young_observed_C2 or ledrappier_young_observed](LedrappierYoung/ObservedManifold.lean).
+In this [formulation](LedrappierYoung/ObservedFormula.lean) each atom is
+the intersection of the observed past and a fast set, on a common
+invariant conull set. All levels in one direction use the same observation.
+
+### Why the mixed spectrum works
+
+Suppose a zero exponent occurs below the last positive exponent $\chi_q$.
+The original past can include pairs that fail to converge exponentially.
+We only need a uniform estimate on pairs in the same terminal fast set.
+
+1. Choose $0<b<\chi_q$. For two points in the same $b$-fast set, the
+   weighted distance $D_n=e^{bn}d(f^{-n}x,f^{-n}y)$ tends to zero.
+   [Weighted midpoint estimates](LedrappierYoung/WeightedSpectral.lean)
+   on a compact block give $D_l\le e^{-al}\max(D_0,D_{2l})$ for long
+   windows in a shrinking tube, with $a>0$.
+2. [Mark returns to the tube](LedrappierYoung/WeightedMarker.lean) and
+   choose a countable observation with bounded branching. It has
+   clearance along fast sets. For pairs with the same past in the
+   same terminal fast set a [maximum principle](LedrappierYoung/WeightedWindows.lean)
+   improves the distance bound to $C(x)e^{-(b+a)n}$.
+3. [Temporarily record the terminal fast class](LedrappierYoung/FastDecay.lean).
+   This gives contraction on each refined past fibre. On every positive
+   level the extra record is redundant. The [same flag](LedrappierYoung/NeutralDisks.lean)
+   therefore supports both the entropy computation and the local disk
+   description.
+4. Keep the flag fixed. For each $p>0$, the [zero exponent](LedrappierYoung/NeutralBands.lean)
+   gives a transverse coordinate on an [auxiliary grid](LedrappierYoung/NeutralGrid.lean).
+   The [cost of coding](LedrappierYoung/NeutralCoding.lean) this coordinate
+   is at most $p\dim E^0$ per iterate. Thus $h_\mu(f)\le h_q+p\dim E^0$.
+   The [limit](LedrappierYoung/NeutralEndpoint.lean) keeps $h_q$ fixed
+   even though the auxiliary grids vary.
+
+The [observed version](LedrappierYoung/ObservedFlag.lean) can also be
+proved by [temporarily recording a single transverse coordinate](LedrappierYoung/NeutralPositive.lean)
+at fixed precision. This gives a shorter proof when only the explicit
+coding and conditional dimension conclusions are needed.
 
 ## Compact surfaces, including zero exponents
 
@@ -98,7 +120,7 @@ Every partition satisfying the corresponding local fast partition
 test gives the same exact dimension. At zero entropy every such
 conditional probability is almost surely a point mass.
 
-### When the local disk conclusion holds
+### Special cases with independent proofs
 
 - [ledrappier_young_zero_entropy](LedrappierYoung/NeutralFormula.lean)
   allows any combination of positive, zero and negative exponents.
@@ -222,7 +244,9 @@ the ambient dimension of $\mu$ is needed.
 
 ## Local disk formula
 
-The ambient chart version is
+For a mixed spectrum, [neutral_disk_tower](LedrappierYoung/NeutralDisks.lean)
+constructs the disks and the entropy formula on the same labels. In the
+hyperbolic case, the ambient chart version is
 [RegularSplitting.subordinate_entropy_dimension](LedrappierYoung/SubordinateFormula.lean).
 The theorem without the namespace prefix also constructs the splitting.
 [DiskFormula](LedrappierYoung/DiskFormula.lean) gives a single invariant
@@ -247,6 +271,9 @@ assert smoothness of the parametrizations or their measurable dependence
 on the centre.
 
 ### Why the observation has leafwise interior
+
+The following argument gives the hyperbolic case. The [mixed case](#why-the-mixed-spectrum-works)
+uses the weighted distance in steps 1 and 4.
 
 1. On a [compact block](LedrappierYoung/SpectralWindows.lean) of positive
    measure we prove a finite test. If two orbits shadow the same reference
@@ -1182,16 +1209,15 @@ The proof has three parts.
 
 ## Remaining smooth case
 
-1. In the positive-entropy mixed case, prove that the atoms can be
-   chosen with local leafwise interior, and transfer their dimensions
-   to every partition passing the fast partition test. The neutral
-   grids above control the size of a cell. Their radii are measurable
-   and this alone does not establish boundary clearance along fast leaves.
-2. Identify the metric disks with smooth Pesin plaques and prove tangency
-   to the fast sums. Verify the local fast partition test for classical
-   choices of subordinate partitions. The disk equality here is relative
-   to a common set of full measure. Absolute continuity with respect to
-   Riemannian leaf volume would require a separate argument.
+1. Identify the metric disks with differentiable Pesin plaques and prove
+   tangency to the fast sums.
+2. Verify the local fast partition test for classical choices of
+   subordinate partitions. The disk equality here is relative to a
+   common set of full measure.
+
+The equality criterion in Ruelle's inequality concerns dimension.
+Absolute continuity with respect to Riemannian leaf volume requires
+a separate argument.
 
 ## Build and audit
 
