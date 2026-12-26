@@ -34,6 +34,7 @@ structure DelayedFlag (μ : Measure X) (T : X ≃ X) (q : ℕ)
 variable [CompactSpace X] [BorelSpace X] [MeasurableSpace I] [StandardBorelSpace I]
     [Countable I] [IsProbabilityMeasure μ]
 
+omit [Countable I] in
 theorem DelayedFlag.on_past (H : DelayedFlag μ T q τ χ f m ζ)
     (ht : Ergodic T μ) (hb : Continuous T.symm)
     (hi : ∃ M : ℝ, 0 < M ∧ ∀ x y, dist (T.symm x) (T.symm y) ≤ M * dist x y)

@@ -51,7 +51,7 @@ theorem common_band (hg : max 0 τ < χ)
   exact ⟨π,L,hπ,hp,hL,hl,fun x hx y hy => hc' x (mem_iInter.mp hx j) y (mem_iInter.mp hy j)⟩
 
 variable [CompactSpace X] [BorelSpace X] [MeasurableSpace I] [StandardBorelSpace I]
-    [Countable I] [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure μ]
 
 theorem PastDecay.band (D : PastDecay μ T w s)
     (ht : Measurable T) (hbwd : Measurable T.symm)

@@ -10,7 +10,7 @@ import LedrappierYoung.LocalLyapunov
 /-!
 # Fast disks and transverse coordinates from the ambient derivative
 
-Choose one positive exponent. All faster directions form the disk
+Choose one nonnegative exponent. All faster directions form the disk
 domain and the selected exponent space supplies transverse coordinates.
 No invariant splitting is needed in the original charts.
 -/
@@ -115,24 +115,24 @@ theorem split_charts
     F.transfer hcost hL hd⟩
 
 include R in
-/-- The test for a common reference uses only the original distance.
-Both the full set and the radius may depend on the rates and tolerance. -/
-theorem local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
+/-- Metric tracking at a positive or zero exponent. At zero, take a negative
+cutoff below the lower tolerance. The disk still follows the faster directions. -/
+theorem local_estimates_nonneg [IsProbabilityMeasure μ] (ht : Ergodic T μ)
     (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
     (P : AmbientCharts T.toEquiv U D p f B)
     (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
     (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
-    (i : Fin k) (hχ : 0 < lam i)
+    (i : Fin k) (hχ : 0 ≤ lam i)
     (hfast : ∀ j < i, t < lam j) (hslow : ∀ j > i, lam j < τ)
     (ha : τ < a) (ha' : a < lam i) (hb : lam i < a') (hb' : a' < t) (hζ : 0 < ζ) :
     LocalEstimates μ T U rank i B u τ a a' t ζ := by
   obtain ⟨c, σ, l, b, ξ, ν, G, ⟨GS⟩, ⟨GW⟩, ⟨GV⟩, hf, hl, hsl, hν, hc, hder⟩ :=
     R.split_charts hk hK P F i hfast hslow
   let w := min ζ (t / 2)
-  have htpos := hχ.trans (hb.trans hb')
+  have htpos := hχ.trans_lt (hb.trans hb')
   have hw : 0 < w := lt_min hζ (half_pos htpos)
   obtain ⟨Y, r, C, hY, h₁, h₂, h₃, hr, hp, hsmall, hbound, hj, hC, hjets, hcoord⟩ :=
-    RawCharts.local_estimates_variable hc hder ht.toMeasurePreserving
+    RawCharts.local_estimates_variable_nonneg hc hder ht.toMeasurePreserving
       (ht.toMeasurePreserving.symm T) R.set R.full R.inv GS GW GV hf hsl hν ha ha' hχ hb hb' hl
       (show 0 < w / 3 by positivity)
   obtain ⟨hmρ, hpρ, huρ, hjρ⟩ := metricRadius_bounds P.size hu hr hp hsmall hj
@@ -149,5 +149,19 @@ theorem local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
   intro Z z pairs hZ hz hmap htrack
   exact hcoord Z z pairs hZ hz hmap (fun x hx => P.follows_of_tracks hball hs hY h₃ hp
     hbound huρ (hmap hx) (htrack x hx))
+
+include R in
+/-- The test for a common reference uses only the original distance.
+Both the full set and the radius may depend on the rates and tolerance. -/
+theorem local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
+    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv U D p f B)
+    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
+    (i : Fin k) (hχ : 0 < lam i)
+    (hfast : ∀ j < i, t < lam j) (hslow : ∀ j > i, lam j < τ)
+    (ha : τ < a) (ha' : a < lam i) (hb : lam i < a') (hb' : a' < t) (hζ : 0 < ζ) :
+    LocalEstimates μ T U rank i B u τ a a' t ζ :=
+  R.local_estimates_nonneg ht hk hK P F hu hs hball i hχ.le hfast hslow ha ha' hb hb' hζ
 
 end LedrappierYoung.RegularSplitting

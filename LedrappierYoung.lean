@@ -14,6 +14,9 @@ import LedrappierYoung.LocalSections
 import LedrappierYoung.LocalLyapunov
 import LedrappierYoung.LyapunovGrowthShift
 import LedrappierYoung.TangentRank
+import LedrappierYoung.NeutralGrid
+import LedrappierYoung.NeutralPositive
+import LedrappierYoung.NeutralBands
 import LedrappierYoung.NeutralTower
 import LedrappierYoung.Nonuniform
 import LedrappierYoung.ParabolicGraph

@@ -46,22 +46,25 @@ private theorem neutral_balance {ε p f A d : ℝ} (hε : 0 < ε)
     simp only [scale, Nat.cast_add, ← Real.exp_add, Real.exp_le_exp] <;>
     linarith only [hjε]
 
-/-- Any positive slope gives arbitrarily accurate tracking on large sets. -/
-theorem NeutralCharts.window (H : NeutralCharts μ T L F m)
+/-- One band is enough for a given coding slope. The coarse label and
+the chart can both depend on that slope. -/
+theorem window_of_neutral_band {ε f p : ℝ}
     (hback : ∀ x y, L.l (T x) = L.l (T y) → L.l x = L.l y)
-    {p : ℝ} (hp : 0 < p) : Nonempty (WindowChart μ T L F m p) := by
-  obtain ⟨f, hf, h⟩ := H
-  obtain ⟨ε, hε, he⟩ := exists_between (lt_min (show 0 < p / 3 by positivity)
-    (show 0 < f / 2 by positivity))
-  obtain ⟨he₁, he₂⟩ := lt_min_iff.mp he
-  obtain ⟨π, U, hm, hb, hu, hs, hV⟩ := h ε hε (he₂.trans (half_lt_self hf))
+    (hε : 0 < ε) (h₁ : 3 * ε < p) (h₂ : 2 * ε < f)
+    {π : X → Fin m → ℝ} {U : Set X} (hm : Measurable π) (hb : ∀ x, ‖π x‖ ≤ 1)
+    (hu : ∀ᵐ x ∂μ, x ∈ U)
+    (hs : ∀ x ∈ U, ∀ y ∈ U, L.l x = L.l y → π x = π y → F.l x = F.l y)
+    (hV : ∀ β > (0 : ℝ), ∃ (V : Set X) (C : ℝ), MeasurableSet V ∧ μ.real Vᶜ < β ∧
+      1 ≤ C ∧ ∀ x ∈ V, ∀ y ∈ V, L.l x = L.l y →
+        BackwardControl T x y (dist (π x) (π y)) (-ε) ε f C) :
+    Nonempty (WindowChart μ T L F m p) := by
+  have hf : 0 < f := by linarith only [hε, h₂]
   refine ⟨π, hm, hb, U, hu, hs, ?_⟩
   intro d hd β hβ
   obtain ⟨V, C, hmv, hv, hc, hpair⟩ := hV β hβ
   have hc' : 0 < C := zero_lt_one.trans_le hc
   refine ⟨V, hmv, hv, ?_⟩
-  filter_upwards [neutral_balance hε (show 3 * ε < p by linarith only [he₁])
-    (show 2 * ε < f by linarith only [he₂]) (show 0 ≤ C * (C+1) by positivity) hd]
+  filter_upwards [neutral_balance hε h₁ h₂ (show 0 ≤ C * (C+1) by positivity) hd]
     with n hn x hx y hy hπ j hj hx' hy' hl
   have hl' : L.l x = L.l y := by
     clear hx' hy' hj
@@ -72,5 +75,17 @@ theorem NeutralCharts.window (H : NeutralCharts μ T L F m)
       exact ih (hback _ _ hl)
   exact ((hpair x hx y hy hl').transport hc hf n (hpair _ hx' _ hy' hl) hπ).trans_lt
     (hn j hj.le)
+
+/-- Any positive slope gives arbitrarily accurate tracking on large sets. -/
+theorem NeutralCharts.window (H : NeutralCharts μ T L F m)
+    (hback : ∀ x y, L.l (T x) = L.l (T y) → L.l x = L.l y)
+    {p : ℝ} (hp : 0 < p) : Nonempty (WindowChart μ T L F m p) := by
+  obtain ⟨f, hf, h⟩ := H
+  obtain ⟨ε, hε, he⟩ := exists_between (lt_min (show 0 < p / 3 by positivity)
+    (show 0 < f / 2 by positivity))
+  obtain ⟨he₁, he₂⟩ := lt_min_iff.mp he
+  obtain ⟨π, U, hm, hb, hu, hs, hV⟩ := h ε hε (he₂.trans (half_lt_self hf))
+  exact window_of_neutral_band hback hε (by linarith only [he₁])
+    (show 2 * ε < f by linarith only [he₂]) hm hb hu hs hV
 
 end LedrappierYoung

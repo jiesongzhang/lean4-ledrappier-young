@@ -61,7 +61,7 @@ theorem ControlAt.pullback {N : X → ℕ}
     rw [hinv x, hinv y]
     exact hxy
 
-variable [BorelSpace X] [MeasurableSpace I] [StandardBorelSpace I] [Countable I]
+variable [BorelSpace X] [MeasurableSpace I] [StandardBorelSpace I]
     [IsProbabilityMeasure μ]
 
 /-- A single precision needs no regularity of the tracking radius across

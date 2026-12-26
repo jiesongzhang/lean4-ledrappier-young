@@ -102,7 +102,7 @@ theorem ae_section {X Y : Type} [mX : MeasurableSpace X] [StandardBorelSpace X]
 /-- The choice is constant on every common past. It realizes that past
 and belongs to the regular set at almost every point. -/
 theorem past_representative {X I : Type} [MetricSpace X] [CompactSpace X] [MeasurableSpace X]
-    [BorelSpace X] [MeasurableSpace I] [StandardBorelSpace I] [Countable I]
+    [BorelSpace X] [MeasurableSpace I] [StandardBorelSpace I]
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ X} {w : X → I} {U : Set X}
     (ht : Measurable T.symm) (hw : Measurable w) (hu : MeasurableSet U)
     (hf : ∀ᵐ x ∂μ, x ∈ U) :

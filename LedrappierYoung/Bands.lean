@@ -75,7 +75,7 @@ variable [IsProbabilityMeasure μ]
 
 omit [MetricSpace X] in
 /-- The prefactor is finite and measurable, with no integrability assumption. -/
-private theorem bounded_piece {c : X → ℝ} (hm : Measurable c) {β : ℝ} (hβ : 0 < β) :
+theorem bounded_piece {c : X → ℝ} (hm : Measurable c) {β : ℝ} (hβ : 0 < β) :
     ∃ (K : Set X) (M : ℝ), MeasurableSet K ∧ μ.real Kᶜ < β ∧ 1 ≤ M ∧ ∀ x ∈ K, c x ≤ M := by
   obtain ⟨K, hK, hk, M, h⟩ := uniform_upper_of_ae_bddAbove (μ := μ)
     (f := fun _ => c) (fun _ => hm.aemeasurable)
