@@ -119,7 +119,8 @@ theorem RegularSplitting.observed_tangent_flag
     refine ⟨hδ.nonneg _ h, fun x hx => ?_, h₂⟩
     rw [rank_tangentBand, ← R.singleton_rank hx]
     exact h₁
-  · rw [hδ.total, hsum]
+  · rw [← hsum]
+    exact hδ.total
   · intro x hx
     dsimp only at hR ⊢
     rw [hbound, hdim] at hR

@@ -54,7 +54,6 @@ theorem ledrappier_young_observed (f : Diffeomorph I(d) I(d) X X 1)
   observed_both (T := f.toHomeomorph.toMeasurableEquiv) ht
     f.contMDiff f.symm.contMDiff hh
 
-
 end
 
 variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]

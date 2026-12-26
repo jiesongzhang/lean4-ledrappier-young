@@ -174,6 +174,7 @@ run_cmd do
     `LedrappierYoung.ObservedFlag,
     `LedrappierYoung.ObservedFormula,
     `LedrappierYoung.ObservedManifold,
+    `LedrappierYoung.WeightedWindows,
     `LedrappierYoung.NeutralEndpoint,
     `LedrappierYoung.NeutralFormula,
     `LedrappierYoung.NeutralRecovery,
