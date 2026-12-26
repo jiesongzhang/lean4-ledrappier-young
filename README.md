@@ -2,6 +2,66 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
+## Entropy and conditional dimensions in every dimension
+
+For a C² diffeomorphism of a compact Riemannian manifold without boundary
+and **any ergodic invariant probability**, including positive entropy with
+positive, zero and negative exponents, use
+[ledrappier_young_observed_C2](LedrappierYoung/ObservedManifold.lean).
+For a C¹ diffeomorphism with locally Hölder derivative use
+[ledrappier_young_observed](LedrappierYoung/ObservedManifold.lean).
+
+```lean
+import LedrappierYoung
+
+#check LedrappierYoung.ledrappier_young_observed_C2
+#check LedrappierYoung.ledrappier_young_observed
+#print LedrappierYoung.ObservedUnstableFlag
+```
+
+The [conclusion](LedrappierYoung/ObservedFormula.lean) gives the tangent
+spectrum and nested increasing partitions in both time directions. For
+each direction there is a countable observation $w$ with bounded branching.
+On one invariant conull set the atom at level $i$ is exactly the intersection
+of the observed past with the fast set at a cutoff between $\chi_i$ and
+the next slower rate. All points in a typical atom converge backwards
+at every rate strictly below $\chi_i$. The positive exponents are ordered
+$\chi_1>\cdots>\chi_q>0$. Write $h_i$ for the partial entropies and $\delta_i$
+for the almost sure exact dimensions of the conditional probabilities on
+these atoms. Starting with $h_0=\delta_0=0$, the theorem proves
+
+$$
+h_i-h_{i-1}=\chi_i(\delta_i-\delta_{i-1}),\qquad
+0\le\delta_i-\delta_{i-1}\le\dim E_i,\qquad
+h_\mu(f)=h_q=\sum_{i=1}^q\chi_i(\delta_i-\delta_{i-1}).
+$$
+
+This includes Ruelle's inequality and its equality criterion in terms of
+$\delta_q$. The dimensions refer to **the constructed partitions**.
+The [stronger local disk conclusion](#local-disk-formula) includes
+leafwise interior and transfer to other fast partitions. That conclusion
+still has restrictions in the mixed case.
+
+### Why a zero exponent costs no extra entropy
+
+1. [Zero-band estimates](LedrappierYoung/NeutralBands.lean) from the
+   derivative give a measurable transverse coordinate on an
+   [adaptive grid](LedrappierYoung/NeutralGrid.lean). Fix one such grid
+   and an error rate strictly above the last positive cutoff.
+2. [Temporarily record the coordinate](LedrappierYoung/NeutralPositive.lean).
+   Its fibres inside the past contract exponentially. On each positive
+   fast set the additional record is redundant, so the positive levels
+   use the original countable observation.
+3. Keep these labels fixed. For each $p>0$, [adjoin another grid](LedrappierYoung/NeutralCoding.lean)
+   at a precision adapted to the narrower neutral band. The joint
+   observation still has bounded branching. Resolving the new coordinate
+   costs at most $p\dim E^0$ per iterate. Thus
+   $h_\mu(f)\le h_q+p\dim E^0$. The [limit](LedrappierYoung/NeutralEndpoint.lean)
+   keeps $h_q$ fixed even though the auxiliary grids vary.
+4. [Combine the positive levels and the entropy endpoint](LedrappierYoung/ObservedFlag.lean)
+   for the same regular splitting. With no positive exponents the entropy
+   is zero and the flag is empty.
+
 ## Compact surfaces, including zero exponents
 
 For a C² diffeomorphism of a compact Riemannian surface without boundary,
@@ -38,7 +98,7 @@ Every partition satisfying the corresponding local fast partition
 test gives the same exact dimension. At zero entropy every such
 conditional probability is almost surely a point mass.
 
-### What works in arbitrary dimension
+### When the local disk conclusion holds
 
 - [ledrappier_young_zero_entropy](LedrappierYoung/NeutralFormula.lean)
   allows any combination of positive, zero and negative exponents.
@@ -1080,9 +1140,9 @@ for the precise upper and lower bounds.
 
 [Data.formula_of_neutral](LedrappierYoung/NeutralTower.lean) gives a second
 way to finish a recurrent flag. It replaces the terminal contraction
-block by estimates on a transverse coordinate. This is a conditional
-result for the mixed spectrum case. The recurrent blocks and coordinates
-for the positive levels are still required.
+block by estimates on a transverse coordinate. This earlier criterion uses a fixed
+observed past at all precisions. The general construction above instead
+uses an auxiliary observation for each precision.
 
 Write $P$ for the observed past, $F$ for the final fast partition and
 $t$ for the cutoff of the last positive level. The observation can be
@@ -1122,15 +1182,11 @@ The proof has three parts.
 
 ## Remaining smooth case
 
-1. Treat positive entropy when positive, zero and negative exponents
-   all occur. The first possible case has dimension three. The current
-   hyperbolic proof uses a strictly negative gap to obtain exponential
-   backward contraction of a terminal observed past. The zero entropy
-   argument cannot supply that step at positive entropy. To use the
-   [neutral criterion](#a-criterion-for-a-neutral-transverse-direction),
-   construct the neutral coordinates from the derivative estimates and
-   obtain the recurrent positive-level blocks and transverse bounds
-   with the same observation.
+1. In the positive-entropy mixed case, prove that the atoms can be
+   chosen with local leafwise interior, and transfer their dimensions
+   to every partition passing the fast partition test. The neutral
+   grids above control the size of a cell. Their radii are measurable
+   and this alone does not establish boundary clearance along fast leaves.
 2. Identify the metric disks with smooth Pesin plaques and prove tangency
    to the fast sums. Verify the local fast partition test for classical
    choices of subordinate partitions. The disk equality here is relative

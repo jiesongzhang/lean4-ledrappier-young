@@ -14,7 +14,7 @@ import LedrappierYoung.LocalSections
 import LedrappierYoung.LocalLyapunov
 import LedrappierYoung.LyapunovGrowthShift
 import LedrappierYoung.TangentRank
-import LedrappierYoung.ObservedFlag
+import LedrappierYoung.ObservedManifold
 import LedrappierYoung.NeutralTower
 import LedrappierYoung.Nonuniform
 import LedrappierYoung.ParabolicGraph

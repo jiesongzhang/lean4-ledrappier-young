@@ -172,6 +172,8 @@ run_cmd do
     `LedrappierYoung.NeutralBands,
     `LedrappierYoung.NeutralCoding,
     `LedrappierYoung.ObservedFlag,
+    `LedrappierYoung.ObservedFormula,
+    `LedrappierYoung.ObservedManifold,
     `LedrappierYoung.NeutralEndpoint,
     `LedrappierYoung.NeutralFormula,
     `LedrappierYoung.NeutralRecovery,
