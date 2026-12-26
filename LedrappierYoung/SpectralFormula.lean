@@ -27,7 +27,7 @@ local notation "mat" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
 
 open SmoothDynamics.FastLeaves SmoothDynamics.Subordinate
 
-theorem SpectralCuts.sum_positive {ℓ : ℝ} (H : SpectralCuts lam q τ χ t idx ℓ)
+theorem PositiveCuts.sum_positive {ℓ : ℝ} (H : PositiveCuts lam q τ χ t idx ℓ)
     {g : ℕ → ℝ} {h : Fin k → ℝ} (he : ∀ i, i < q → g i = h (idx i)) :
     ∑ i ∈ Finset.range q, g i = ∑ j : Fin k with 0 < lam j, h j := by
   apply Finset.sum_bij (fun i _ => idx i)
@@ -40,6 +40,11 @@ theorem SpectralCuts.sum_positive {ℓ : ℝ} (H : SpectralCuts lam q τ χ t id
     have h := (H.positives j).mp (Finset.mem_filter.mp hj).2
     exact ⟨j.val, Finset.mem_range.mpr h, Fin.ext (H.indices _ h)⟩
   · exact fun i hi => he i (Finset.mem_range.mp hi)
+
+theorem SpectralCuts.sum_positive {ℓ : ℝ} (H : SpectralCuts lam q τ χ t idx ℓ)
+    {g : ℕ → ℝ} {h : Fin k → ℝ} (he : ∀ i, i < q → g i = h (idx i)) :
+    ∑ i ∈ Finset.range q, g i = ∑ j : Fin k with 0 < lam j, h j :=
+  H.toPositiveCuts.sum_positive he
 
 variable [CompactSpace X] [BorelSpace X] [IsProbabilityMeasure μ]
 
