@@ -15,9 +15,7 @@ import LedrappierYoung.LocalLyapunov
 import LedrappierYoung.LyapunovGrowthShift
 import LedrappierYoung.TangentRank
 import LedrappierYoung.ObservedManifold
-import LedrappierYoung.WeightedSpectral
-import LedrappierYoung.WeightedMarker
-import LedrappierYoung.FastDecay
+import LedrappierYoung.GeneralFormula
 import LedrappierYoung.NeutralTower
 import LedrappierYoung.Nonuniform
 import LedrappierYoung.ParabolicGraph

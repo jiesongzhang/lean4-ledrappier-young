@@ -59,15 +59,17 @@ theorem DelayedFlag.on_fast (H : DelayedFlag μ T q τ χ f m ζ)
   obtain ⟨E, hE, he, hsub, hinv⟩ := invariant_core (T := T) ht.toMeasurePreserving
     hr.toMeasurePreserving (hu.inter (hA.inter hW)) (hf.and (ha.and hwf))
   have : Nonempty X := ⟨he.exists.choose⟩
-  obtain ⟨L, hL⟩ := restrict_code hc hE (fun x hx y hy =>
+  obtain ⟨L, hL⟩ := restrict_code (T := T) (a := w) (τ := τ q) hc hE (fun x hx y hy =>
     hcode x (hsub hx).2.2 y (hsub hy).2.2)
   have hp : PastDecay μ T L.l s := by
     refine ⟨E, C, hE, he, hC, hc₁, ?_⟩
     intro x hx y hxy
     have heq : L.l x = L.l y := congrFun hxy 0
-    rcases (hL x y).mp heq with rfl | ⟨_, _, ho, hl⟩
-    · exact hdec x (hsub hx).2.1 x rfl (mem_self ..)
-    · exact hdec x (hsub hx).2.1 y ho hl
+    have hpair : past T w x = past T w y ∧ y ∈ leaf T (τ q) x := by
+      rcases (hL x y).mp heq with rfl | ⟨_, _, ho, hl⟩
+      · exact ⟨rfl, mem_self ..⟩
+      · exact ⟨ho, hl⟩
+    exact hdec x (hsub hx).2.1 y hpair.1 hpair.2
   obtain ⟨V, hv, G⟩ := H.on_past ht hb hi L.meas hp hs hE he
   refine ⟨V, fun _ hx => (hsub (hv hx)).1, G.of_refinement ?_⟩
   intro x hx y hy ho hl

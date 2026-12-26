@@ -178,6 +178,8 @@ run_cmd do
     `LedrappierYoung.WeightedSpectral,
     `LedrappierYoung.WeightedMarker,
     `LedrappierYoung.FastDecay,
+    `LedrappierYoung.NeutralDisks,
+    `LedrappierYoung.GeneralFormula,
     `LedrappierYoung.NeutralEndpoint,
     `LedrappierYoung.NeutralFormula,
     `LedrappierYoung.NeutralRecovery,
