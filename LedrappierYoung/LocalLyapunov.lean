@@ -38,7 +38,7 @@ theorem RawCharts.local_estimates_variable [IsFiniteMeasure μ] {τ a a' t ζ : 
     (hu : MeasurableSet U) (hf : ∀ᵐ x ∂μ, x ∈ U) (hv : ∀ x, T x ∈ U ↔ x ∈ U)
     (GS : BlockGrowth T U A c σ K) (GW : BlockGrowth T U D (-χ) 0 K)
     (GV : BlockGrowth T U H b ξ K) (hfast : c + σ < -l) (hslow : -ν < b - ξ)
-    (hν : ν < τ) (ha : τ < a) (hχ : a < χ) (hχ₀ : 0 < χ)
+    (hν : ν < τ) (ha : τ < a) (hχ : a < χ) (hχ₀ : 0 ≤ χ)
     (hb : χ < a') (ht' : a' < t) (hl : t < l) (hζ : 0 < ζ) :
     ∃ (Y : Set X) (r C : X → ℝ), Y ⊆ U ∧ MeasurableSet Y ∧ (∀ᵐ x ∂μ, x ∈ Y) ∧
       (∀ x, T x ∈ Y ↔ x ∈ Y) ∧ Measurable r ∧ (∀ x, 0 < r x) ∧ (∀ x, r x ≤ 1) ∧
@@ -107,7 +107,7 @@ theorem RawCharts.local_estimates [IsFiniteMeasure μ] {τ a a' t : ℝ}
             BackwardControl T x y (dist (π x) (π y)) a a' t (L x) := by
   obtain ⟨Y, r, C, hY, h₁, h₂, h₃, hr, hp, hs, _, _, hrest⟩ :=
     RawCharts.local_estimates_variable G F.toVariable ht hi hu hf hv GS GW GV hfast hslow
-      hν ha hχ hχ₀ hb ht' hl zero_lt_one
+      hν ha hχ hχ₀.le hb ht' hl zero_lt_one
   exact ⟨Y, r, C, hY, h₁, h₂, h₃, hr, hp, hs, hrest⟩
 
 end LedrappierYoung

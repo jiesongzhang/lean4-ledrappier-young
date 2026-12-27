@@ -1,18 +1,18 @@
 import LedrappierYoung.SpectralIntervals
 
 /-!
-# Cutoffs for a finite hyperbolic spectrum
+# Cutoffs for the positive part of a finite spectrum
 
-The positive exponents form an initial segment. Each inner cutoff lies
-between consecutive exponents, and the terminal cutoff lies strictly
-below zero and above every negative exponent.
+The positive exponents form an initial segment. When zero occurs,
+the last cutoff separates it from the smallest positive exponent.
+For a hyperbolic spectrum we can choose the last cutoff below zero.
 -/
 
 namespace LedrappierYoung
 
 /-- The index of a spectral block starts at zero, while the corresponding
 flag level starts at one. The first cutoff also controls the ambient rate. -/
-structure SpectralCuts {k : ℕ} (lam : Fin k → ℝ) (q : ℕ)
+structure PositiveCuts {k : ℕ} (lam : Fin k → ℝ) (q : ℕ)
     (τ χ f : ℕ → ℝ) (idx : ℕ → Fin k) (L : ℝ) : Prop where
   count : 1 ≤ q
   top : L ≤ τ 0
@@ -24,12 +24,49 @@ structure SpectralCuts {k : ℕ} (lam : Fin k → ℝ) (q : ℕ)
   margin : ∀ i, i < q → τ i < f i
   faster : ∀ i, i < q → ∀ j < idx i, f i < lam j
   slower : ∀ i, i < q → ∀ j > idx i, lam j < τ (i + 1)
+
+/-- For a hyperbolic spectrum the last cutoff can have negative sign. -/
+structure SpectralCuts {k : ℕ} (lam : Fin k → ℝ) (q : ℕ)
+    (τ χ f : ℕ → ℝ) (idx : ℕ → Fin k) (L : ℝ) : Prop
+    extends PositiveCuts lam q τ χ f idx L where
   last : τ q < 0
 
-/-- Choose all cutoff rates, including when either outer band is empty. -/
-theorem spectral_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
-    (hp : ∃ i, 0 < lam i) (hn : ∀ i, lam i ≠ 0) (L : ℝ) :
-    ∃ q τ χ f idx, SpectralCuts lam q τ χ f idx L := by
+namespace PositiveCuts
+
+variable {k q : ℕ} {lam : Fin k → ℝ} {τ χ t : ℕ → ℝ} {idx : ℕ → Fin k} {L : ℝ}
+
+/-- A neutral exponent is the first exponent after the positive levels. -/
+theorem zero_index (H : PositiveCuts lam q τ χ t idx L) (hd : StrictAnti lam)
+    {i : Fin k} (hi : lam i = 0) : i.val = q := by
+  apply le_antisymm
+  · by_contra! h
+    let j : Fin k := ⟨q, h.trans i.isLt⟩
+    have hj : 0 < lam j := hi ▸ hd (show j < i from h)
+    exact (lt_irrefl q) ((H.positives j).mp hj)
+  · exact le_of_not_gt fun h => (ne_of_gt ((H.positives i).mpr h)) hi
+
+/-- The last cutoff separates the neutral space from all positive spaces. -/
+theorem neutral_gap (H : PositiveCuts lam q τ χ t idx L) (hd : StrictAnti lam)
+    {i : Fin k} (hi : lam i = 0) : 0 < τ q ∧ ∀ j < i, τ q < lam j := by
+  obtain ⟨n, hn⟩ : ∃ n, n + 1 = q := ⟨q - 1, by have := H.count; omega⟩
+  have hnq : n < q := hn ▸ Nat.lt_succ_self _
+  have hz := H.zero_index hd hi
+  have hind := H.indices n hnq
+  rw [← hn]
+  constructor
+  · rw [← hi]
+    exact H.slower n hnq i (Fin.lt_def.mpr (by omega))
+  · intro j hj
+    have hj' := Fin.lt_def.mp hj
+    have hgap := (max_lt_iff.mp (H.gap n hnq)).2
+    rw [H.rates n hnq] at hgap
+    exact hgap.trans_le (hd.antitone (Fin.le_def.mpr (by omega)))
+
+end PositiveCuts
+
+private theorem choose_positive_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
+    (hp : ∃ i, 0 < lam i) (L : ℝ) :
+    ∃ q τ χ f idx, PositiveCuts lam q τ χ f idx L ∧ ((∀ i, lam i ≠ 0) → τ q < 0) := by
   classical
   let s := Finset.univ.filter fun j => 0 < lam j
   have hs : s.Nonempty := by
@@ -47,16 +84,18 @@ theorem spectral_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
     simp only [idx, dite_eq_left (hi.trans_le (Nat.succ_le_of_lt a.isLt))]
   have hχ (i : ℕ) (hi : i < q) : 0 < lam (idx i) :=
     (hpos _).mpr (by rwa [hidx i hi])
-  let cap (i : ℕ) := if i = a.val then 0 else lam (idx i)
+  let cap (i : ℕ) := if i = a.val ∧ (∀ j, lam j ≠ 0) then 0 else lam (idx i)
   have hcap (i : ℕ) (j : Fin k) (hj : j > idx i) : lam j < cap i := by
-    by_cases hi : i = a.val
-    · subst i
-      rw [show cap a.val = 0 by simp [cap]]
+    unfold cap
+    split
+    · rename_i hlast
+      obtain ⟨hi, hn⟩ := hlast
+      subst i
       have hj' := Fin.lt_def.mp hj
       rw [hidx a.val (Nat.lt_succ_self _)] at hj'
       exact lt_of_le_of_ne (le_of_not_gt fun h' =>
         (Nat.not_lt_of_ge (Nat.succ_le_of_lt hj')) ((hpos j).mp h')) (hn j)
-    · simpa only [cap, ite_eq_right hi] using h hj
+    · exact h hj
   choose b ξ ν _ hband hlow hhigh using fun i => slower_interval (hcap i)
   let τ : ℕ → ℝ
     | 0 => max L (lam (idx 0) + 1)
@@ -87,9 +126,9 @@ theorem spectral_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
         linarith only [hl, (hc j (Finset.mem_Iio.mpr hj)).1]⟩⟩
     · exact ⟨0, fun h' => (hi h').elim⟩
   choose f hf using hfast
-  refine ⟨q, τ, fun n => lam (idx (n - 1)), f, idx, Nat.succ_pos _, le_max_left _ _, hidx,
+  refine ⟨q, τ, fun n => lam (idx (n - 1)), f, idx, ⟨Nat.succ_pos _, le_max_left _ _, hidx,
     fun _ _ => rfl, hpos, hgap, ?_, fun i hi => (hf i hi).1, fun i hi => (hf i hi).2,
-    fun i _ => hslow i, ?_⟩
+    fun i _ => hslow i⟩, ?_⟩
   · intro i hi
     change lam (idx i) < τ i
     cases i with
@@ -99,7 +138,23 @@ theorem spectral_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
       apply Fin.lt_def.mpr
       rw [hidx i (Nat.lt_of_succ_lt hi), hidx _ hi]
       exact Nat.lt_succ_self _
-  · change ν a.val < 0
-    simpa only [cap, ite_eq_left rfl] using hhigh a.val
+  · intro hn
+    change ν a.val < 0
+    simpa only [cap, ite_eq_left (show a.val = a.val ∧ ∀ j, lam j ≠ 0 from ⟨rfl, hn⟩)]
+      using hhigh a.val
+
+/-- Choose cutoffs around every positive exponent, allowing a neutral space. -/
+theorem positive_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
+    (hp : ∃ i, 0 < lam i) (L : ℝ) :
+    ∃ q τ χ f idx, PositiveCuts lam q τ χ f idx L := by
+  obtain ⟨q, τ, χ, f, idx, H, _⟩ := choose_positive_cuts h hp L
+  exact ⟨q, τ, χ, f, idx, H⟩
+
+/-- Choose all cutoff rates, including when either outer band is empty. -/
+theorem spectral_cuts {k : ℕ} {lam : Fin k → ℝ} (h : StrictAnti lam)
+    (hp : ∃ i, 0 < lam i) (hn : ∀ i, lam i ≠ 0) (L : ℝ) :
+    ∃ q τ χ f idx, SpectralCuts lam q τ χ f idx L := by
+  obtain ⟨q, τ, χ, f, idx, H, hlast⟩ := choose_positive_cuts h hp L
+  exact ⟨q, τ, χ, f, idx, H, hlast hn⟩
 
 end LedrappierYoung

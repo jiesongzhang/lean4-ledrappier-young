@@ -50,6 +50,6 @@ theorem spectral_local_estimates [IsProbabilityMeasure μ] (ht : Ergodic T μ)
   intro i hχ τ a a' t ζ
   exact R.local_estimates ht (le_max_left _ _) hk P' F' (lt_min hu zero_lt_one)
     (min_le_right _ _) (fun x _ => (closedBall_subset_closedBall (min_le_left _ _)).trans
-      (hball x)) i hχ
+      (hball x)) i hχ.le
 
 end LedrappierYoung

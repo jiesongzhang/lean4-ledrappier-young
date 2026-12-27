@@ -89,3 +89,11 @@ moreLeanArgs = ["-DwarningAsError=true"]
 [[lean_lib]]
 name = "FiniteFlag"
 moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "TauCeti"
+srcDir = "Vendor"
+
+[[lean_lib]]
+name = "PaperLib"
+srcDir = "Vendor"

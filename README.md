@@ -2,6 +2,98 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
+## All tangent spectra in every finite dimension
+
+Let $f$ be a C² diffeomorphism of a compact Riemannian manifold without
+boundary. The two entry points below impose no restriction on the
+Lyapunov spectrum or entropy.
+
+| Invariant probability | Theorem | Conclusion |
+| --- | --- | --- |
+| Ergodic | [ledrappier_young_ergodic_C2](LedrappierYoung/AllSpectra.lean) | [TwoSidedFormula](LedrappierYoung/NeutralFormula.lean) |
+| Arbitrary | [ledrappier_young_integrated_C2](LedrappierYoung/AllMeasures.lean) | [IntegratedFormula](LedrappierYoung/ComponentFormula.lean) |
+
+For C¹ diffeomorphisms with locally Hölder derivative in charts, use
+[ledrappier_young_all_spectra](LedrappierYoung/AllSpectra.lean) and
+[ledrappier_young_integrated](LedrappierYoung/AllMeasures.lean).
+
+```lean
+import LedrappierYoung
+
+#check LedrappierYoung.ledrappier_young_ergodic_C2
+#check LedrappierYoung.ledrappier_young_integrated_C2
+#check LedrappierYoung.ksEntropy_eq_lintegral_components
+```
+
+For an ergodic measure, the proof constructs the tangent spectrum and an
+[unstable flag](LedrappierYoung/RiemannianFormula.lean) in each time
+direction. Write $\chi_1>\cdots>\chi_q>0$ for the distinct positive rates.
+The conditional laws have exact dimensions $\delta_i$. With
+$h_0=\delta_0=0$, the partial entropies satisfy
+
+$$
+\begin{aligned}
+h_i-h_{i-1} &= \chi_i(\delta_i-\delta_{i-1}), &
+0 &\le \delta_i-\delta_{i-1}\le \dim E_i, \\
+h_\mu(f) &= \sum_{i=1}^q \chi_i(\delta_i-\delta_{i-1}).
+\end{aligned}
+$$
+
+The disk assertions use bi-Lipschitz charts on local disks and compare
+atoms relative to a common invariant set of full measure. The
+[remaining geometric questions](#remaining-smooth-case) concern smooth
+Pesin plaques, tangency and absolute continuity.
+
+### The last positive level in the presence of a zero exponent
+
+The positive-entropy case with all three signs requires two estimates.
+
+1. Choose a cutoff $0<\tau<\chi_q$. For points on the same fast leaf
+   with a common observed past, the sequence
+   $e^{\tau n}d(f^{-n}x,f^{-n}y)$ tends to zero. Its boundedness and
+   the [finite window comparison](LedrappierYoung/VariableWindow.lean)
+   give a [uniform contraction estimate](LedrappierYoung/WeightedTube.lean)
+   on a block of positive measure. [Contracting slices](LedrappierYoung/NeutralFlag.lean)
+   let the positive levels use this estimate without requiring the
+   entire observed past to contract.
+2. Keep the last fast partition fixed. For each coding slope $p>0$,
+   choose an [auxiliary grid](LedrappierYoung/NeutralSpectral.lean) for a
+   band of width $\varepsilon$ around zero with $3\varepsilon<p$ and
+   $2\varepsilon$ below the fast error rate. The extra coding cost per
+   iterate is at most $p\dim E^0$. Sending $p$ to zero proves
+   [equality with KS entropy](LedrappierYoung/NeutralGrid.lean).
+
+[RegularSplitting.mixed_disks](LedrappierYoung/MixedDisks.lean)
+combines the two arguments and retains the local disk conclusion.
+
+### Invariant probabilities and PaperLib
+
+For an invariant probability $\mu$ let $\mu_x$ be the ergodic component
+at $x$. There is an invariant integrable function $H$ such that
+
+$$
+h_\mu(f)=\int H(x)\,d\mu(x),\qquad
+H(x)=h_{\mu_x}(f)=
+\sum_{i=1}^{q(x)}\chi_i(x)(\delta_i(x)-\delta_{i-1}(x))
+\quad\text{for almost every }x.
+$$
+
+The inverse sum on the same component has the same value. A
+[uniform bound](LedrappierYoung/EntropyBound.lean) on component entropy
+gives a finite real integral. The flags and dimensions are chosen within
+each component. The theorem proves integrability of their weighted sum
+and makes no joint measurability assertion for the individual choices.
+
+The [pinned sources](Vendor/README.md) from Google DeepMind's PaperLib
+supply the ergodic component kernel, invariance, disintegration of the
+measure and almost sure ergodicity. The proof of
+[KS entropy disintegration](LedrappierYoung/EntropyDecomposition.lean)
+works on any standard Borel probability space, even at infinite entropy.
+It uses the [component factor](LedrappierYoung/InvariantFactor.lean)
+with identity dynamics, dominated convergence for
+[finite partition rates](LedrappierYoung/ComponentRates.lean) and
+monotone convergence along a [common generating sequence](LedrappierYoung/GeneratingSequence.lean).
+
 ## Compact surfaces, including zero exponents
 
 For a C² diffeomorphism of a compact Riemannian surface without boundary,
@@ -38,7 +130,7 @@ Every partition satisfying the corresponding local fast partition
 test gives the same exact dimension. At zero entropy every such
 conditional probability is almost surely a point mass.
 
-### What works in arbitrary dimension
+### Earlier special cases
 
 - [ledrappier_young_zero_entropy](LedrappierYoung/NeutralFormula.lean)
   allows any combination of positive, zero and negative exponents.
@@ -1082,7 +1174,9 @@ for the precise upper and lower bounds.
 way to finish a recurrent flag. It replaces the terminal contraction
 block by estimates on a transverse coordinate. This is a conditional
 result for the mixed spectrum case. The recurrent blocks and coordinates
-for the positive levels are still required.
+for the positive levels are still required. The argument for
+[all spectra](#the-last-positive-level-in-the-presence-of-a-zero-exponent)
+allows the auxiliary observation to vary with the coding slope.
 
 Write $P$ for the observed past, $F$ for the final fast partition and
 $t$ for the cutoff of the last positive level. The observation can be
@@ -1122,20 +1216,11 @@ The proof has three parts.
 
 ## Remaining smooth case
 
-1. Treat positive entropy when positive, zero and negative exponents
-   all occur. The first possible case has dimension three. The current
-   hyperbolic proof uses a strictly negative gap to obtain exponential
-   backward contraction of a terminal observed past. The zero entropy
-   argument cannot supply that step at positive entropy. To use the
-   [neutral criterion](#a-criterion-for-a-neutral-transverse-direction),
-   construct the neutral coordinates from the derivative estimates and
-   obtain the recurrent positive-level blocks and transverse bounds
-   with the same observation.
-2. Identify the metric disks with smooth Pesin plaques and prove tangency
-   to the fast sums. Verify the local fast partition test for classical
-   choices of subordinate partitions. The disk equality here is relative
-   to a common set of full measure. Absolute continuity with respect to
-   Riemannian leaf volume would require a separate argument.
+The metric formulation leaves open the identification of the constructed
+disks with smooth Pesin plaques and the proof of tangency to the fast
+sums. It also remains to verify the local fast partition test for
+classical choices of subordinate partitions. Absolute continuity with
+respect to Riemannian leaf volume requires a separate argument.
 
 ## Build and audit
 
@@ -1144,13 +1229,14 @@ Use Lean 4.36.0 through elan. The manifest pins mathlib,
 and [lean4-smooth-dynamics](https://github.com/jiesongzhang/lean4-smooth-dynamics).
 
 ```sh
+(cd Vendor && sha256sum -c SHA256SUMS)
 lake exe cache get
 lake build
 lake env lean -DwarningAsError=true test/Axioms.lean
 ```
 
 Import `LedrappierYoung` for all results. The audit checks the dependencies
-of project declarations against `propext`, `Classical.choice` and `Quot.sound`.
+of project declarations and the 19 vendored modules against `propext`, `Classical.choice` and `Quot.sound`.
 The reused partition and entropy modules retain the `InvariantGraphs` namespace.
 
 ## Reference and provenance

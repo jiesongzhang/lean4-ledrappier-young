@@ -27,7 +27,7 @@ variable {X : Type} [MeasurableSpace X] [MetricSpace X] {μ : Measure X}
 
 local notation "mat" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
 
-theorem SpectralCuts.clearance_rate {ℓ : ℝ} (H : SpectralCuts lam q τ χ t idx ℓ) :
+theorem PositiveCuts.clearance_rate {ℓ : ℝ} (H : PositiveCuts lam q τ χ t idx ℓ) :
     ∃ β : ℝ, 0 < β ∧ ∀ i, i < q → β < χ (i+1) := by
   let S := Finset.range q
   obtain ⟨i, hi, hmin⟩ := S.exists_min_image (fun i => χ (i+1))
@@ -35,6 +35,10 @@ theorem SpectralCuts.clearance_rate {ℓ : ℝ} (H : SpectralCuts lam q τ χ t 
   have hpos := (max_lt_iff.mp (H.gap _ (Finset.mem_range.mp hi))).1
   exact ⟨_, half_pos hpos, fun j hj =>
     (half_lt_self hpos).trans_le (hmin _ (Finset.mem_range.mpr hj))⟩
+
+theorem SpectralCuts.clearance_rate {ℓ : ℝ} (H : SpectralCuts lam q τ χ t idx ℓ) :
+    ∃ β : ℝ, 0 < β ∧ ∀ i, i < q → β < χ (i+1) :=
+  H.toPositiveCuts.clearance_rate
 
 variable [IsProbabilityMeasure μ] [CompactSpace X] [BorelSpace X]
 

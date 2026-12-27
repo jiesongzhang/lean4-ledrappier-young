@@ -20,7 +20,7 @@ namespace LedrappierYoung.Recurrent
 
 /-- The gap length `g` only has to pay for a window of radius
 `N + 1 + g`. The initial fixed length is absorbed into the mesh. -/
-private theorem marker_budget {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (N : ℕ) (L : ℝ≥0) :
+theorem marker_budget {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (N : ℕ) (L : ℝ≥0) :
     ∃ ε D : ℝ, 0 < ε ∧ 0 < D ∧ ε ≤ r/2 ∧
       ∀ g i : ℕ, i + 1 ≤ 2 * (N + 1 + g) →
         (L : ℝ)^i * (ε * scale (-D) g) ≤ (r/2) * scale (-t) (i+1) := by
@@ -50,8 +50,8 @@ variable {X : Type} [MetricSpace X] {T : X ≃ X} {K G : Set X}
 
 /-- Choose the last available marker before time `n-(N+1)`.
 The distance at the marker itself uses only the fixed mesh. -/
-private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
-    (H : TubeWindows T K r t a N)
+theorem weighted_marker_window {ω : ℝ} (hr : 0 < r) (hlip : LipschitzWith L T.symm)
+    (H : WeightedTubeWindows T K r t a ω N)
     (htube : ∀ x ∈ G, ∃ z ∈ K, ∀ n : ℕ,
       dist (T.symm^[n] z) (T.symm^[n] x) ≤ (r/2) * scale (-t) n)
     (hε : ε ≤ r/2)
@@ -62,9 +62,9 @@ private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
       dist (T.symm^[m] x) (T.symm^[m] y) ≤ ε * scale (-D) n)
     (n : ℕ) (hn : N + 1 ≤ n) :
     ∃ l : ℕ, 0 < l ∧ l ≤ n ∧
-      dist (T.symm^[n] x) (T.symm^[n] y) ≤ scale (-a) l *
-        max (dist (T.symm^[n-l] x) (T.symm^[n-l] y))
-          (dist (T.symm^[n+l] x) (T.symm^[n+l] y)) := by
+      scale ω n * dist (T.symm^[n] x) (T.symm^[n] y) ≤ scale (-a) l *
+        max (scale ω (n-l) * dist (T.symm^[n-l] x) (T.symm^[n-l] y))
+          (scale ω (n+l) * dist (T.symm^[n+l] x) (T.symm^[n+l] y)) := by
   classical
   let P (j : ℕ) := T.symm^[j] x ∈ G
   let m := Nat.findGreatest P (n - (N+1))
@@ -103,7 +103,13 @@ private theorem marker_window (hr : 0 < r) (hlip : LipschitzWith L T.symm)
   have h₁ : l + m = n := by unfold l; omega
   have h₂ : 2*l + m = n+l := by omega
   rw [show n - l = m by omega]
-  simpa only [← Function.iterate_add_apply, h₁, h₂] using h
+  have hw (j : ℕ) : scale ω m * scale ω j = scale ω (j+m) := by
+    rw [scale, scale, scale, ← Real.exp_add, Nat.cast_add, add_mul, add_comm]
+  have hh := mul_le_mul_of_nonneg_left h (scale_pos ω m).le
+  rw [mul_left_comm _ (scale (-a) l), mul_max_of_nonneg _ _ (scale_pos ω m).le,
+    ← mul_assoc (scale ω m) (scale ω l), ← mul_assoc (scale ω m) (scale ω (2*l)),
+    hw, hw] at hh
+  simpa only [← Function.iterate_add_apply, h₁, h₂] using hh
 
 variable [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ]
@@ -135,8 +141,10 @@ theorem marker_decay (hi : Ergodic T.symm μ) (hlip : LipschitzWith L T.symm)
     apply variable_window_decay_endpoints ha hc
     · exact fun _ => (dist_le_diam_of_mem isCompact_univ.isBounded
         (mem_univ _) (mem_univ _)).trans (le_max_right _ _)
-    · exact marker_window hr hlip H htube hε hbudget hx.1
-        (fun m n hn => hh m n hn _ (congrFun hp m))
+    · intro i hi'
+      simpa only [scale, mul_zero, Real.exp_zero, one_mul] using
+        weighted_marker_window hr hlip (weightedTubeWindows_zero.mpr H) htube hε hbudget hx.1
+          (y := y) (fun m n hn => hh m n hn _ (congrFun hp m)) i hi'
   obtain ⟨B, hb, hB⟩ := return_envelope (T := T) (R := fun x y => past T w x = past T w y)
     hi (fun _ _ hp => funext fun i => congrFun hp (i+1)) (hm.inter hUm.compl) hg'
     ha (mul_pos hc (scale_pos _ _)) hblock

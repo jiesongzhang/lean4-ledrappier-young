@@ -13,11 +13,11 @@ namespace LedrappierYoung
 
 variable {d : ℕ → ℝ} {a C : ℝ} {N : ℕ}
 
-/-- The depth `h` measures distance to a boundary. A comparison step of
-length `k` may reduce the depth by at most `k`. The bound propagates
-even when the comparison steps never reach the boundary. -/
-theorem variable_window_depth {h : ℕ → ℕ} (ha : 0 < a) (hc : 0 < C)
-    (hd : ∀ i, d i ≤ C)
+/-- A comparison step of length `k` may reduce the depth by at most `k`.
+The quantitative bound is needed only at the boundary. Boundedness of
+the whole sequence rules out an infinite chain of increasing violations. -/
+theorem variable_window_depth_bdd {h : ℕ → ℕ} (ha : 0 < a) (hc : 0 < C)
+    (h_bdd : BddAbove (Set.range d)) (h_init : ∀ i, h i < N → d i ≤ C)
     (hw : ∀ i, N ≤ h i → ∃ j k : ℕ, 0 < k ∧ h i ≤ h j + k ∧
       d i ≤ scale (-a) k * d j) :
     ∀ i, d i ≤ (C * scale a N) * scale (-a) (h i) := by
@@ -26,7 +26,7 @@ theorem variable_window_depth {h : ℕ → ℕ} (ha : 0 < a) (hc : 0 < C)
   have inner (i : ℕ) (hi : B i < d i) : N ≤ h i := by
     by_contra! hsmall
     apply hi.not_ge
-    refine (hd i).trans ?_
+    refine (h_init i hsmall).trans ?_
     unfold B scale
     rw [mul_assoc, ← Real.exp_add, mul_neg, ← sub_eq_add_neg, ← sub_mul]
     exact le_mul_of_one_le_right hc.le (Real.one_le_exp_iff.mpr
@@ -43,10 +43,9 @@ theorem variable_window_depth {h : ℕ → ℕ} (ha : 0 < a) (hc : 0 < C)
   by_contra! hi
   let S := {v : ℝ | ∃ j, B j < d j ∧ d j = v}
   have hiS : d i ∈ S := ⟨i, hi, rfl⟩
-  have hb : BddAbove S := by
-    refine ⟨C, ?_⟩
+  have hb : BddAbove S := h_bdd.mono (by
     rintro _ ⟨j, _, rfl⟩
-    exact hd j
+    exact ⟨j, rfl⟩)
   have hs : 0 < sSup S := ((hp i).trans hi).trans_le (le_csSup hb hiS)
   -- A violation would propagate to another violation larger by at least exp(a).
   apply (mul_lt_of_lt_one_left hs (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha))).not_ge
@@ -64,6 +63,14 @@ theorem variable_window_depth {h : ℕ → ℕ} (ha : 0 < a) (hc : 0 < C)
   exact hbound.trans (mul_le_mul ht (le_csSup hb (show d l ∈ S from ⟨l, hl, rfl⟩))
     ((hp l).trans hl).le (Real.exp_pos _).le)
 
+/-- The depth bound when the boundary constant bounds the entire sequence. -/
+theorem variable_window_depth {h : ℕ → ℕ} (ha : 0 < a) (hc : 0 < C)
+    (hd : ∀ i, d i ≤ C)
+    (hw : ∀ i, N ≤ h i → ∃ j k : ℕ, 0 < k ∧ h i ≤ h j + k ∧
+      d i ≤ scale (-a) k * d j) :
+    ∀ i, d i ≤ (C * scale a N) * scale (-a) (h i) :=
+  variable_window_depth_bdd ha hc ⟨C, Set.forall_mem_range.mpr hd⟩ (fun i _ => hd i) hw
+
 /-- A bounded one-sided sequence decays at the comparison rate. The
 witness may be on either side of the centre at any positive distance. -/
 theorem variable_window_decay (ha : 0 < a) (hc : 0 < C) (hd : ∀ i, d i ≤ C)
@@ -74,18 +81,28 @@ theorem variable_window_decay (ha : 0 < a) (hc : 0 < C) (hd : ∀ i, d i ≤ C)
   obtain ⟨j, hj, hij⟩ := hw i hi
   exact ⟨j, Nat.dist i j, Nat.dist_pos_of_ne hj.symm, Nat.dist_tri_right' i j, hij⟩
 
-/-- Symmetric windows in the one-sided sequence. Their radii may vary
-arbitrarily between one and the time of the centre. -/
-theorem variable_window_decay_endpoints (ha : 0 < a) (hc : 0 < C) (hd : ∀ i, d i ≤ C)
+/-- For a bounded sequence the first `N` terms alone determine the
+prefactor in the decay estimate for symmetric windows. -/
+theorem variable_window_decay_bdd_endpoints (ha : 0 < a) (hc : 0 < C)
+    (h_bdd : BddAbove (Set.range d)) (h_init : ∀ i < N, d i ≤ C)
     (hw : ∀ i : ℕ, N ≤ i → ∃ k : ℕ, 0 < k ∧ k ≤ i ∧
       d i ≤ scale (-a) k * max (d (i - k)) (d (i + k))) :
     ∀ i : ℕ, d i ≤ (C * scale a N) * scale (-a) i := by
-  refine variable_window_depth (h := id) ha hc hd ?_
+  refine variable_window_depth_bdd (h := id) ha hc h_bdd h_init ?_
   intro i hi
   obtain ⟨k, hk, hki, hbound⟩ := hw i hi
   rcases max_choice (d (i - k)) (d (i + k)) with he | he <;> rw [he] at hbound
   · exact ⟨i - k, k, hk, (Nat.sub_add_cancel hki).ge, hbound⟩
   · exact ⟨i + k, k, hk, show i ≤ i + k + k by omega, hbound⟩
+
+/-- Symmetric windows in the one-sided sequence. Their radii may vary
+arbitrarily between one and the time of the centre. -/
+theorem variable_window_decay_endpoints (ha : 0 < a) (hc : 0 < C) (hd : ∀ i, d i ≤ C)
+    (hw : ∀ i : ℕ, N ≤ i → ∃ k : ℕ, 0 < k ∧ k ≤ i ∧
+      d i ≤ scale (-a) k * max (d (i - k)) (d (i + k))) :
+    ∀ i : ℕ, d i ≤ (C * scale a N) * scale (-a) i :=
+  variable_window_decay_bdd_endpoints ha hc ⟨C, Set.forall_mem_range.mpr hd⟩
+    (fun i _ => hd i) hw
 
 /-- On a finite orbit segment the same argument gives exponential
 decay in the distance from the nearer endpoint. -/

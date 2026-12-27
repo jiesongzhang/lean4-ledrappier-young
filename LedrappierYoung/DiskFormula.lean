@@ -35,13 +35,14 @@ variable [IsProbabilityMeasure μ] [CompactSpace X] [BorelSpace X]
 /-- At every exponent, the admissible disk rates form a nonempty interval.
 The dimension of the parameter space is the rank of the whole fast sum
 through that exponent. The disk and its local radius can depend on the
-chosen rate and base point. -/
-def DiskFormula (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ X)
+chosen rate and base point. The predicate `last` records any available
+information on the terminal cutoff. -/
+def DiskFormulaAt (last : ℝ → Prop) (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ X)
     (U : Set X) (lam : Fin k → ℝ)
     (E : Fin k → X → Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (rank : Finset (Fin k) → ℕ) (w : X → I) : Prop :=
   ∃ (q : ℕ) (τ : ℕ → ℝ) (β : ℝ) (W : Set X) (L : ℕ → Label X) (δ : ℕ → ℝ),
-      (∀ j, 0 < lam j ↔ j.val < q) ∧ (τ q < 0 ∧ q ≤ k) ∧ 0 < β ∧
+      (∀ j, 0 < lam j ↔ j.val < q) ∧ (last (τ q) ∧ q ≤ k) ∧ 0 < β ∧
       (∀ j, 0 < lam j → max β (τ (j.val+1)) < lam j ∧ ∀ l > j, lam l < τ (j.val+1)) ∧
       Measurable w ∧ MeasurableSet W ∧ (∀ᵐ x ∂μ, x ∈ W) ∧ W ⊆ U ∧
       (∀ x, T x ∈ W ↔ x ∈ W) ∧ (∀ i, i < q → (L (i+1)).alg ≤ (L i).alg) ∧
@@ -69,26 +70,31 @@ def DiskFormula (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ X)
         (ksEntropy μ T = (bound : EReal) ↔ δ q =
           Module.finrank ℝ (⨆ j ∈ S, E j x : Submodule ℝ (EuclideanSpace ℝ (Fin d))))
 
+/-- The hyperbolic version records a strictly negative terminal cutoff. -/
+abbrev DiskFormula (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ X)
+    (U : Set X) (lam : Fin k → ℝ)
+    (E : Fin k → X → Submodule ℝ (EuclideanSpace ℝ (Fin d)))
+    (rank : Finset (Fin k) → ℕ) (w : X → I) : Prop :=
+  DiskFormulaAt (· < 0) μ T U lam E rank w
+
 namespace RegularSplitting
 
 variable (R : RegularSplitting μ T A U k lam E rank)
 
 include R in
-theorem disk_formula [StandardBorelSpace I] [Countable I]
-    {L N : ℝ≥0} (ht : Ergodic T μ)
-    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
-    (P : AmbientCharts T.toEquiv U D p f B)
-    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
-    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
-    (hT : LipschitzWith L T) (hi : LipschitzWith N T.symm) (hmesh : HasMesh X)
-    (H : SpectralCuts lam q τ χ t idx (Real.log (max 1 (L:ℝ))))
-    {β s : ℝ} (hβ : 0 < β)
-    {w : X → I} (hw : Measurable w) (hbr : BoundedBranches T.toEquiv w)
-    (hc : ClearPast μ T.toEquiv w univ β) (hs₀ : 0 < s) (hd : PastDecay μ T.toEquiv w s)
-    (hsmall : ∀ i, i < q → β < χ (i+1)) :
-    DiskFormula μ T.toEquiv U lam E rank w := by
-  obtain ⟨V, W, A', δ, hV, hL, hδ, hr, hdisc⟩ :=
-    R.disk_flag ht hk hK P F hu hs hball hT hi hmesh H hβ hw hbr hc hs₀ hd
+/-- Transfer a tower and its local disks to the positive spectral indices.
+The flag supplies its own entropy endpoint for either sign of the cutoff. -/
+theorem disk_formula_of_tower {ℓ β : ℝ} {w : X → I} {V W : Set X}
+    {A' : ℕ → Label X} {δ : ℕ → ℝ} {last : ℝ → Prop}
+    (H : PositiveCuts lam q τ χ t idx ℓ) (hlast : last (τ q)) (hβ : 0 < β)
+    (hw : Measurable w) (hsmall : ∀ i, i < q → β < χ (i+1)) (hV : V ⊆ U)
+    (hL : Tower μ T.toEquiv w V q τ χ W A') (hδ : FlagFormula μ T.toEquiv A' q χ δ)
+    (hr : ∀ i, i < q → δ (i+1) - δ i ≤ (rank {idx i} : ℝ))
+    (hdisc : ∀ i, i < q → ∀ u, max β (τ (i+1)) < u → u < χ (i+1) →
+      SubordinateAt μ T.toEquiv W (A' (i+1)) u ∧
+      ∀ᵐ x ∂μ, AtomDisk T.toEquiv W (A' (i+1)) u
+        (EuclideanSpace ℝ (Fin (rank (Finset.Iic (idx i))))) x) :
+    DiskFormulaAt last μ T.toEquiv U lam E rank w := by
   have hr' : ∀ i, i < q → δ (i+1) - δ i ≤ (levelRank rank idx (i+1) : ℝ) :=
     fun i hi => by simpa only [levelRank_succ] using hr i hi
   have hR := entropy_bound_of_flag hδ hr' fun i hi => (max_lt_iff.mp (H.gap i hi)).1
@@ -103,7 +109,7 @@ theorem disk_formula [StandardBorelSpace I] [Countable I]
   have hqk : q ≤ k := by
     by_contra! hk
     exact (idx k).isLt.ne (H.indices k hk)
-  refine ⟨q, τ, β, W, A', δ, H.positives, ⟨H.last, hqk⟩, hβ, ?_, hw, hL.measurable,
+  refine ⟨q, τ, β, W, A', δ, H.positives, ⟨hlast, hqk⟩, hβ, ?_, hw, hL.measurable,
     hL.full, hL.subset.trans hV, hL.invariant, hL.nested, hδ.observations,
     hδ.endpoint, ?_, ?_, hδ.zero, hδ.exact, ?_, ?_⟩
   · intro j hj
@@ -138,6 +144,25 @@ theorem disk_formula [StandardBorelSpace I] [Countable I]
     rw [R.dimension_sum hx, Nat.cast_sum]
     simp_rw [← R.singleton_rank hx]
     exact hR
+
+include R in
+theorem disk_formula [StandardBorelSpace I] [Countable I]
+    {L N : ℝ≥0} (ht : Ergodic T μ)
+    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv U D p f B)
+    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
+    (hT : LipschitzWith L T) (hi : LipschitzWith N T.symm) (hmesh : HasMesh X)
+    (H : SpectralCuts lam q τ χ t idx (Real.log (max 1 (L:ℝ))))
+    {β s : ℝ} (hβ : 0 < β)
+    {w : X → I} (hw : Measurable w) (hbr : BoundedBranches T.toEquiv w)
+    (hc : ClearPast μ T.toEquiv w univ β) (hs₀ : 0 < s) (hd : PastDecay μ T.toEquiv w s)
+    (hsmall : ∀ i, i < q → β < χ (i+1)) :
+    DiskFormula μ T.toEquiv U lam E rank w := by
+  obtain ⟨V, W, A', δ, hV, hL, hδ, hr, hdisc⟩ :=
+    R.disk_flag ht hk hK P F hu hs hball hT hi hmesh H hβ hw hbr hc hs₀ hd
+  exact R.disk_formula_of_tower (last := (· < 0)) H.toPositiveCuts H.last hβ hw hsmall hV hL hδ
+    hr hdisc
 
 end RegularSplitting
 end LedrappierYoung

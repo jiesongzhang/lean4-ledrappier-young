@@ -6,9 +6,9 @@ import LedrappierYoung.RadiusGrid
 /-!
 # Using the final positive band to fix the observation
 
-The last cutoff is negative. Its charts give contraction of the entire
-past fibre of a dyadic observation at one precision. All comparisons for
-the remaining proof may start later on that same past.
+The delayed chart estimates use the gaps at positive levels. When the
+last cutoff is negative, its charts also give contraction of the entire
+past fibre of a dyadic observation at one precision.
 -/
 
 open MeasureTheory Set Filter ErgodicTheory Metric
@@ -50,12 +50,13 @@ variable [IsProbabilityMeasure μ] (R : RegularSplitting μ T A U k lam E rank)
     {L N J K' : ℝ≥0} {m : ℕ} {π : X → Fin m → ℝ}
 
 include R in
-theorem delayed_flag (ht : Ergodic T μ)
+/-- Local controls at all positive levels allow an arbitrary terminal cutoff. -/
+theorem positive_delayed_flag (ht : Ergodic T μ)
     (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
     (P : AmbientCharts T.toEquiv U D p f B)
     (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
     (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
-    (hT : LipschitzWith L T) (H : SpectralCuts lam q τ χ t idx (Real.log (max 1 (L:ℝ))))
+    (hT : LipschitzWith L T) (H : PositiveCuts lam q τ χ t idx (Real.log (max 1 (L:ℝ))))
     (hζ : 0 < ζ) :
     DelayedFlag μ T.toEquiv q τ χ t (levelRank rank idx) ζ := by
   have htop : (L : ℝ) ≤ Real.exp (τ 0) := (le_max_right _ _).trans
@@ -66,8 +67,19 @@ theorem delayed_flag (ht : Ergodic T μ)
   rw [levelRank_succ]
   have hχ := (max_lt_iff.mp (H.gap i hi)).1
   rw [H.rates i hi] at hχ ha' hb
-  exact (R.local_estimates ht hk hK P F hu hs hball (idx i) hχ (H.faster i hi)
+  exact (R.local_estimates ht hk hK P F hu hs hball (idx i) hχ.le (H.faster i hi)
     (H.slower i hi) (max_lt_iff.mp ha).2 ha' hb (hb'.trans (H.margin i hi)) hζ).control
+
+include R in
+theorem delayed_flag (ht : Ergodic T μ)
+    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv U D p f B)
+    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
+    (hT : LipschitzWith L T) (H : SpectralCuts lam q τ χ t idx (Real.log (max 1 (L:ℝ))))
+    (hζ : 0 < ζ) :
+    DelayedFlag μ T.toEquiv q τ χ t (levelRank rank idx) ζ :=
+  R.positive_delayed_flag ht hk hK P F hu hs hball hT H.toPositiveCuts hζ
 
 variable [CompactSpace X] [BorelSpace X]
 

@@ -36,9 +36,12 @@ theorem RegularSplitting.tangent_spectrum (R : RegularSplitting μ T (gen a T) U
   ⟨R.set, R.full, R.inv, R.strict, R.tangent_rates hT hi, R.tangent_equiv,
     fun x hx y hy S => (R.tangent_rank x hx S).trans (R.tangent_rank y hy S).symm⟩
 
-theorem RegularSplitting.tangent_flag (R : RegularSplitting μ T (gen a T) U k lam E rank)
+/-- The tangent statement only needs the local geometry at positive
+rates. It applies to either sign of the terminal cutoff. -/
+theorem RegularSplitting.tangent_flag_at {last : ℝ → Prop}
+    (R : RegularSplitting μ T (gen a T) U k lam E rank)
     {I : Type} [MeasurableSpace I] {w : X → I} (hi : Continuous T.symm)
-    (H : DiskFormula μ T.toEquiv U lam E rank w) :
+    (H : DiskFormulaAt last μ T.toEquiv U lam E rank w) :
     ∃ q L δ, UnstableFlag μ T U lam (fun x i => tangentBand a x (E i x)) q L δ := by
   obtain ⟨q, τ, β, Y, L, δ, hq, hqk, hβ, hcut, _, hm, hY, hs, hy, hn, ho, ht, _, hg,
     hzero, he, hsum, hb⟩ := H
@@ -67,5 +70,11 @@ theorem RegularSplitting.tangent_flag (R : RegularSplitting μ T (gen a T) U k l
     let S := Finset.univ.filter (fun j => 0 < lam j)
     rw [R.tangent_rank x hx S, (R.band S).rank x hx |>.symm]
     exact (hb x hx).2.2
+
+theorem RegularSplitting.tangent_flag (R : RegularSplitting μ T (gen a T) U k lam E rank)
+    {I : Type} [MeasurableSpace I] {w : X → I} (hi : Continuous T.symm)
+    (H : DiskFormula μ T.toEquiv U lam E rank w) :
+    ∃ q L δ, UnstableFlag μ T U lam (fun x i => tangentBand a x (E i x)) q L δ :=
+  R.tangent_flag_at (last := (· < 0)) hi H
 
 end LedrappierYoung

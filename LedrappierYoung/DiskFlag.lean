@@ -65,6 +65,37 @@ theorem clear_observation (ht : Ergodic T μ)
   exact ⟨w, a, ha, hw', hbr, hc, hd⟩
 
 include R in
+/-- Clearance and the tower description give the same disks for either
+sign of the terminal cutoff. -/
+theorem disks_of_tower {I : Type} {w : X → I}
+    (ht : Ergodic T μ)
+    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv U D p f B)
+    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
+    (hi : Continuous T.symm) {ℓ : ℝ} (H : PositiveCuts lam q τ χ t idx ℓ)
+    {β : ℝ} (hβ : 0 < β) (hc : ClearPast μ T.toEquiv w univ β)
+    {V W : Set X} {A' : ℕ → Label X} (hW : Tower μ T.toEquiv w V q τ χ W A') :
+    ∀ i, i < q → ∀ u, max β (τ (i+1)) < u → u < χ (i+1) →
+      SubordinateAt μ T.toEquiv W (A' (i+1)) u ∧
+      ∀ᵐ x ∂μ, AtomDisk T.toEquiv W (A' (i+1)) u
+        (EuclideanSpace ℝ (Fin (rank (Finset.Iic (idx i))))) x := by
+  intro i hiq f₀ hf hf'
+  obtain ⟨v, hfv, hv⟩ := exists_between hf'
+  have hei : Ergodic T.toEquiv.symm μ := Ergodic.symm (e := T) ht
+  have hbc : ClearPast μ T.toEquiv w V f₀ := by
+    filter_upwards [hc.mono (max_lt_iff.mp hf).1.le] with x hx
+    obtain ⟨r, hr, he⟩ := hx
+    exact ⟨r, hr, fun y _ => he y trivial⟩
+  refine ⟨hW.subordinate hei _ (Nat.succ_pos i) hiq (max_lt_iff.mp hf).2.le hf' hbc, ?_⟩
+  have hv' := hv
+  rw [H.rates i hiq] at hv'
+  have hD := R.inclusive_disk ht hk hK P F hu hs hball hi (idx i)
+    (H.slower i hiq) (max_lt (hβ.trans (max_lt_iff.mp hf).1) (max_lt_iff.mp hf).2) hfv hv'
+  exact hW.atom_disk hei hi hc hβ _ (Nat.succ_pos i) hiq hf hfv hv
+    (mul_pos (by norm_num) (zero_lt_one.trans_le P.size)) hD
+
+include R in
 /-- The levels can be read from any countable observation with these two
 metric properties. This also covers a finite observation when the map
 contracts all sufficiently close backward orbit pairs. -/
@@ -93,20 +124,7 @@ theorem disk_flag {I : Type} [MeasurableSpace I] [StandardBorelSpace I] [Countab
   obtain ⟨V,W,A',hsub,hW,δ,hδ,hr⟩ := hflag.formula ht hi.continuous hi' hw hbr hd
     (half_lt_self hs₀) R.set R.full H.count (H.last.trans hs₀) hmesh
   refine ⟨V,W,A',δ,hsub,hW,hδ,fun i hi => by simpa only [levelRank_succ] using hr i hi, ?_⟩
-  intro i hiq f₀ hf hf'
-  obtain ⟨v, hfv, hv⟩ := exists_between hf'
-  have hei : Ergodic T.toEquiv.symm μ := Ergodic.symm (e := T) ht
-  have hbc : ClearPast μ T.toEquiv w V f₀ := by
-    filter_upwards [hc.mono (max_lt_iff.mp hf).1.le] with x hx
-    obtain ⟨r, hr, he⟩ := hx
-    exact ⟨r, hr, fun y _ => he y trivial⟩
-  refine ⟨hW.subordinate hei _ (Nat.succ_pos i) hiq (max_lt_iff.mp hf).2.le hf' hbc, ?_⟩
-  have hv' := hv
-  rw [H.rates i hiq] at hv'
-  have hD := R.inclusive_disk ht hk hK P F hu hs hball hi.continuous (idx i)
-    (H.slower i hiq) (max_lt (hβ.trans (max_lt_iff.mp hf).1) (max_lt_iff.mp hf).2) hfv hv'
-  exact hW.atom_disk hei hi.continuous hc hβ _ (Nat.succ_pos i) hiq hf hfv hv
-    (mul_pos (by norm_num) (zero_lt_one.trans_le P.size)) hD
+  exact R.disks_of_tower ht hk hK P F hu hs hball hi.continuous H.toPositiveCuts hβ hc hW
 
 end RegularSplitting
 end LedrappierYoung
