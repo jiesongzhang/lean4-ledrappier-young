@@ -25,35 +25,34 @@ theorem select_increasing_label {X : Type} [MeasurableSpace X] [Nonempty X]
     Measurable.ite (measurableSet_eq_fun hf measurable_const) (L i).meas measurable_const
   let p (x : X) := (f x, g x)
   refine ⟨⟨ℕ × (∀ i, (L i).Y), inferInstance, inferInstance, p, hf.prodMk hg⟩, ?_, ?_⟩
-  · change MeasurableSpace.comap p inferInstance ≤
-      MeasurableSpace.comap T (MeasurableSpace.comap p inferInstance)
-    rw [MeasurableSpace.comap_comp]
-    let σ (_ : Unit) := MeasurableSpace.comap (p ∘ T) inferInstance
-    have hn : Measurable[σ ()] (p ∘ T) := comap_measurable _
-    have hf' : Measurable[σ ()] f := by
-      have h : Measurable[σ ()] (fun x => f (T x)) := hn.fst
-      rwa [show (fun x => f (T x)) = f from funext hi] at h
-    apply Measurable.comap_le
-    change Measurable[σ ()] (fun x => (f x, g x))
-    apply hf'.prodMk
-    apply Measurable.of_eval
-    intro i
-    have : Nonempty (L i).Y := ⟨(L i).l z⟩
-    have hh : Measurable[MeasurableSpace.comap T (L i).alg] (L i).l :=
-      measurable_iff_comap_le.mpr (hL i)
-    unfold Label.alg at hh
-    rw [MeasurableSpace.comap_comp] at hh
-    obtain ⟨d, hd, he⟩ := hh.exists_eq_measurable_comp
-    have hgi : Measurable[σ ()] (fun x => g (T x) i) := hn.snd.eval (a := i)
-    have heq : (fun x => g x i) =
-        (fun x => if f x = i then d (g (T x) i) else (L i).l z) := by
-      funext x
+  · have hfac (i : ℕ) : ∃ d : (L i).Y → (L i).Y, Measurable d ∧
+        (L i).l = d ∘ ((L i).l ∘ T) := by
+      let : Nonempty (L i).Y := ⟨(L i).l z⟩
+      have hh : Measurable[MeasurableSpace.comap T (L i).alg] (L i).l :=
+        measurable_iff_comap_le.mpr (hL i)
+      unfold Label.alg at hh
+      rw [MeasurableSpace.comap_comp] at hh
+      exact hh.exists_eq_measurable_comp
+    choose d hd he using hfac
+    let tail (u : ℕ × (∀ i, (L i).Y)) (i : ℕ) :=
+      if u.1 = i then d i (u.2 i) else (L i).l z
+    have ht : Measurable tail := Measurable.of_eval fun i =>
+      Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
+        ((hd i).comp ((measurable_pi_apply i).comp measurable_snd)) measurable_const
+    let R (u : ℕ × (∀ i, (L i).Y)) := (u.1, tail u)
+    have hm : Measurable R := measurable_fst.prodMk ht
+    have hr (x : X) : R (p (T x)) = p x := by
+      refine Prod.ext (hi x) ?_
+      change tail (p (T x)) = g x
+      funext i
       by_cases hx : f x = i
-      · simpa [g, hi, hx] using congrFun he x
-      · simp [g, hx]
-    rw [heq]
-    exact Measurable.ite (measurableSet_eq_fun hf' measurable_const)
-      (hd.comp hgi) measurable_const
+      · simpa [tail, p, g, hi, hx] using (congrFun (he i) x).symm
+      · simp [tail, p, g, hi, hx]
+    rintro _ ⟨S, hS, rfl⟩
+    refine ⟨p ⁻¹' (R ⁻¹' S), ⟨_, hm hS, rfl⟩, ?_⟩
+    ext x
+    change R (p (T x)) ∈ S ↔ p x ∈ S
+    rw [hr]
   · intro x y
     change (f x, g x) = (f y, g y) ↔ _
     rw [Prod.mk.injEq]

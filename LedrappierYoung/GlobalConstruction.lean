@@ -34,6 +34,7 @@ variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [ChartedSpace V(d) X] [IsManifold I(d) 1 X] [RiemannianBundle TX(d,X)]
     [IsContinuousRiemannianBundle V(d) TX(d,X)] [IsRiemannianManifold I(d) X]
 
+set_option maxHeartbeats 800000 in
 theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
     (hf : ContMDiff I(d) I(d) 1 T) (hi : ContMDiff I(d) I(d) 1 T.symm)
     {α : ℝ} (hh : ChartHolder d T α) :
