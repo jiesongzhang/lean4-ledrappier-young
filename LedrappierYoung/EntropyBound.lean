@@ -49,19 +49,20 @@ variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [IsContinuousRiemannianBundle V(d) TX(d,X)] [IsRiemannianManifold I(d) X]
     {T : X ≃ᵐ X}
 
-/-- The same finite constant bounds the entropy of every probability
-measure for which the entropy and dimension formula holds. -/
-theorem exists_uniform_entropy_bound (hf : ContMDiff I(d) I(d) 1 T)
+/-- The derivative bound controls the positive Lyapunov sum with
+full multiplicities, uniformly over the invariant probabilities. -/
+theorem exists_uniform_spectrum_bound (hf : ContMDiff I(d) I(d) 1 T)
     (hi : ContMDiff I(d) I(d) 1 T.symm) :
-    ∃ C : ℝ, ∀ (ν : Measure X) [IsProbabilityMeasure ν],
-      EntropyDimensionFormula d ν T → ksEntropy ν T ≤ (C : EReal) := by
+    ∃ C : ℝ, ∀ (ν : Measure X) [IsProbabilityMeasure ν] {k : ℕ} {U : Set X} {lam : Fin k → ℝ}
+      {W : ∀ x : X, Fin k → Submodule ℝ (TangentSpace I(d) x)},
+      TangentSpectrum ν T U lam W → ∀ x ∈ U,
+        (∑ j : Fin k with 0 < lam j, lam j * Module.finrank ℝ (W x j)) ≤ C := by
   obtain ⟨a, _, _, _⟩ := choose_metric_patches (d := d) (X := X)
   obtain ⟨K, hK⟩ := generator_bound a hf hi
   let B := max 1 K
   have hB : 1 ≤ B := le_max_left _ _
   refine ⟨Real.log B * d, ?_⟩
-  rintro ν _ ⟨k, lam, U, W, q, L, δ, S, F⟩
-  obtain ⟨x, hx⟩ := S.full.exists
+  intro ν _ k U lam W S x hx
   have R := S.rates x hx
   have hrate (j : Fin k) : lam j ≤ Real.log B := by
     obtain ⟨v, hv, hr, _⟩ := R.realized j
@@ -75,7 +76,6 @@ theorem exists_uniform_entropy_bound (hf : ContMDiff I(d) I(d) 1 T)
     have e := LinearEquiv.ofBijective (DirectSum.coeLinearMap (W x)) h
     rw [← Module.finrank_directSum, e.finrank_eq, (a.e x).toLinearEquiv.finrank_eq,
       finrank_euclideanSpace_fin]
-  refine (F.ruelle x hx).1.trans (EReal.coe_le_coe_iff.mpr ?_)
   calc
     _ ≤ ∑ j : Fin k with 0 < lam j, Real.log B * Module.finrank ℝ (W x j) :=
       Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hrate j) (by positivity)
@@ -84,5 +84,17 @@ theorem exists_uniform_entropy_bound (hf : ContMDiff I(d) I(d) 1 T)
       apply mul_le_mul_of_nonneg_left _ (Real.log_nonneg hB)
       exact Nat.cast_le.mpr ((Finset.sum_le_sum_of_subset_of_nonneg
         (Finset.subset_univ _) (fun _ _ _ => Nat.zero_le _)).trans hdim.le)
+
+/-- The same finite constant bounds the entropy of every probability
+measure for which the entropy and dimension formula holds. -/
+theorem exists_uniform_entropy_bound (hf : ContMDiff I(d) I(d) 1 T)
+    (hi : ContMDiff I(d) I(d) 1 T.symm) :
+    ∃ C : ℝ, ∀ (ν : Measure X) [IsProbabilityMeasure ν],
+      EntropyDimensionFormula d ν T → ksEntropy ν T ≤ (C : EReal) := by
+  obtain ⟨C, hC⟩ := exists_uniform_spectrum_bound (T := T) hf hi
+  refine ⟨C, ?_⟩
+  rintro ν _ ⟨k, lam, U, W, q, L, δ, S, F⟩
+  obtain ⟨x, hx⟩ := S.full.exists
+  exact (F.ruelle x hx).1.trans (EReal.coe_le_coe_iff.mpr (hC ν S x hx))
 
 end LedrappierYoung

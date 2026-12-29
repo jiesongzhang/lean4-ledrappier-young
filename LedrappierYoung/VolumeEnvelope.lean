@@ -18,24 +18,24 @@ namespace LedrappierYoung
 
 local notation "V(" d ")" => EuclideanSpace ℝ (Fin d)
 local notation "EndV(" d ")" => (V(d) →L[ℝ] V(d))
-local notation "Tests(" d ")" => {p : EndV(d) × EndV(d) // ‖p.1‖ ≤ 2 ∧ ‖p.2‖ ≤ 2}
+private abbrev VolumeTests (d : ℕ) := {p : EndV(d) × EndV(d) // ‖p.1‖ ≤ 2 ∧ ‖p.2‖ ≤ 2}
 
 variable {d : ℕ}
 
 /-- The largest determinant magnitude obtained by bounded linear tests. -/
 noncomputable def volumeEnvelope (A : EndV(d)) : ℝ :=
-  ⨆ p : Tests(d), |LinearMap.det ((p.val.1.comp A) + p.val.2).toLinearMap|
+  ⨆ p : (VolumeTests d), |LinearMap.det ((p.val.1.comp A) + p.val.2).toLinearMap|
 
 theorem volumeEnvelope_le (A : EndV(d)) (b : ℝ)
     (h : ∀ B C : EndV(d), ‖B‖ ≤ 2 → ‖C‖ ≤ 2 →
       |LinearMap.det ((B.comp A) + C).toLinearMap| ≤ b) :
     volumeEnvelope A ≤ b := by
-  letI : Nonempty Tests(d) := ⟨⟨(0, 0), by simp⟩⟩
+  let : Nonempty (VolumeTests d) := ⟨⟨(0, 0), by simp⟩⟩
   unfold volumeEnvelope
   exact ciSup_le fun p => h p.val.1 p.val.2 p.property.1 p.property.2
 
 private theorem tests_bddAbove (A : EndV(d)) :
-    BddAbove (Set.range fun p : Tests(d) =>
+    BddAbove (Set.range fun p : (VolumeTests d) =>
       |LinearMap.det ((p.val.1.comp A) + p.val.2).toLinearMap|) := by
   obtain ⟨K, hK, hdet⟩ := abs_det_le d
   refine ⟨K * (2 * ‖A‖ + 2) ^ d, ?_⟩
@@ -83,7 +83,7 @@ private theorem continuous_test_det (B C : EndV(d)) :
 
 /-- Even the uncountable supremum is lower semicontinuous. -/
 theorem lowerSemicontinuous_volumeEnvelope : LowerSemicontinuous (volumeEnvelope (d := d)) :=
-  lowerSemicontinuous_ciSup (f := fun (p : Tests(d)) (A : EndV(d)) =>
+  lowerSemicontinuous_ciSup (f := fun (p : (VolumeTests d)) (A : EndV(d)) =>
     |LinearMap.det ((p.val.1.comp A) + p.val.2).toLinearMap|) tests_bddAbove
       fun p => (continuous_test_det p.val.1 p.val.2).lowerSemicontinuous
 

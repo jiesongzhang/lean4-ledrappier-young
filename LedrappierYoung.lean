@@ -65,6 +65,9 @@ import LedrappierYoung.VolumeEnvelope
 import LedrappierYoung.EnvelopeUpper
 import LedrappierYoung.BandCompression
 import LedrappierYoung.EnvelopeStatistic
+import LedrappierYoung.PositiveSum
+import LedrappierYoung.UnstableAC
+import LedrappierYoung.SpectrumUnique
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
