@@ -80,6 +80,15 @@ parameter domains. The restriction to $Y$ concerns the atom comparison.
    pass to the invariant core. This also gives local smooth representatives
    for any individual label passing the fast partition test.
 
+[Comparing two local plaque descriptions](LedrappierYoung/PlaqueComparison.lean)
+uses only their tracking and capture estimates. For each disk with rate
+$t$, some $t<v<\chi_i$ works as follows. For each $C>0$, every sufficiently
+nearby $y$ with $d(f^{-n}x,f^{-n}y)\le C e^{-vn}$ for all $n$ belongs to
+the disk. Thus a sufficiently fast disk for the other partition lies
+locally in the first one. Reversing the roles gives equality of the
+local traces. `SmoothAtom.exact_dimension` transfers exact dimension to
+the second partition without a common coding or an increasing hypothesis.
+
 ### The last positive level in the presence of a zero exponent
 
 The positive-entropy case with all three signs requires two estimates.

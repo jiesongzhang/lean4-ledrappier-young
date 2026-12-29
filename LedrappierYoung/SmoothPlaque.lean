@@ -130,13 +130,13 @@ theorem smooth_inclusive_disk (R : RegularSplitting μ T (gen a T) U k lam E ran
     have hfr := hframe _ j (hcont _ h0) (hpj _ h0)
     apply R.horizontal_range I J N (hY hx) (hi _ (hY hx)) he hβ.ne' (mfderiv I(rank I) I(d) j 0)
     intro s
-    rw [← hfr]
     have hcomp := e.toContinuousLinearMap.hasFDerivAt.comp (0 : Mdl I)
       ((G (j 0)).hasFDerivAt.comp _ ((hpj _ h0).differentiableAt one_ne_zero).hasFDerivAt)
     have heq := hcomp.congr_of_eventuallyEq
       (Eventually.of_forall (fun u => hread (j u)) :
         (fun u => L.read (j 0) 0 (j u)) =ᶠ[𝓝 0] e ∘ G (j 0) ∘ (fun w => p (j 0) (j w)))
-    exact DFunLike.congr_fun (heq.unique hdj) s
+    exact (congrArg (fun z : V(d) => e (G (j 0) z)) (hfr s).symm).trans
+      (DFunLike.congr_fun (heq.unique hdj) s)
   · intro A hpos
     filter_upwards [tracks_near_of_decay (T := T.toEquiv) hiT.continuous hpρ hjρ hv hpos x,
       near_chart_tube hiT.continuous hcp hpos hθg x] with y hy hy' hdist

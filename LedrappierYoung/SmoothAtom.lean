@@ -37,6 +37,14 @@ theorem SmoothPlaque.tracking (H : SmoothPlaque T W x t j) :
   rw [H.centre, dist_zero_left] at h
   exact h.trans (mul_le_of_le_one_right (mul_pos hB (scale_pos _ _)).le hs)
 
+/-- A faster family with a common tracking constant lies in the plaque
+locally. This condition is independent of any full-measure set or label. -/
+def CapturesAt {S : Type} [NormedAddCommGroup S] {X : Type} [MetricSpace X]
+    (T : X ≃ X) (x : X) (v : ℝ) (j : S → X) : Prop :=
+  ∀ C : ℝ, 0 < C → ∀ᶠ y in 𝓝 x,
+    (∀ n : ℕ, dist (T.symm^[n] x) (T.symm^[n] y) ≤ C * scale (-v) n) →
+      ∃ s, ‖s‖ ≤ 1 ∧ j s = y
+
 variable [MeasurableSpace X] {L : Label X} {Y Z : Set X} {χ : ℝ}
 
 /-- Local equality relative to Y for arbitrarily small losses in the
@@ -44,14 +52,15 @@ contraction rate. The plaque and its size may depend on the loss. -/
 def SmoothAtom (T : X ≃ X) (Y : Set X) (L : Label X) (χ : ℝ)
     (W : ∀ x : X, Submodule ℝ (TangentSpace I(d) x)) (x : X) : Prop :=
   ∀ r < χ, ∃ (t : ℝ) (j : V(Module.finrank ℝ (W x)) → X) (ρ : ℝ),
-    max 0 r < t ∧ t < χ ∧ SmoothPlaque T W x t j ∧ 0 < ρ ∧
+    max 0 r < t ∧ t < χ ∧ SmoothPlaque T W x t j ∧
+    (∃ v, t < v ∧ v < χ ∧ CapturesAt T x v j) ∧ 0 < ρ ∧
     ∀ y ∈ Y, dist x y < ρ → (L.l x = L.l y ↔ ∃ s, ‖s‖ ≤ 1 ∧ j s = y)
 
 theorem SmoothAtom.mono (h : SmoothAtom T Y L χ W x) (hz : Z ⊆ Y) :
     SmoothAtom T Z L χ W x := by
   intro r hr
-  obtain ⟨t, f, ρ, ht, ht', hf, hρ, he⟩ := h r hr
-  exact ⟨t, f, ρ, ht, ht', hf, hρ, fun y hy => he y (hz hy)⟩
+  obtain ⟨t, f, ρ, ht, ht', hf, hcap, hρ, he⟩ := h r hr
+  exact ⟨t, f, ρ, ht, ht', hf, hcap, hρ, fun y hy => he y (hz hy)⟩
 
 end
 
@@ -81,7 +90,8 @@ theorem smooth_atoms (R : RegularSplitting μ T (gen a T) U k lam E rank)
   let W (x : X) := ⨆ l ∈ Finset.Iic i, tangentBand a x (E l x)
   have hs (r : ℝ) (hr : r < lam i) : ∀ᵐ x ∂μ,
       ∃ (t : ℝ) (j : V(rank (Finset.Iic i)) → X) (ρ : ℝ),
-        max 0 r < t ∧ t < lam i ∧ SmoothPlaque T.toEquiv W x t j ∧ 0 < ρ ∧
+        max 0 r < t ∧ t < lam i ∧ SmoothPlaque T.toEquiv W x t j ∧
+        (∃ v, t < v ∧ v < lam i ∧ CapturesAt T.toEquiv x v j) ∧ 0 < ρ ∧
         ∀ y ∈ Y, dist x y < ρ → (L.l x = L.l y ↔ ∃ s, ‖s‖ ≤ 1 ∧ j s = y) := by
     obtain ⟨t, hmin, ht'⟩ := exists_between (max_lt (max_lt hb' hhigh) hr)
     obtain ⟨hbτ, hrt⟩ := max_lt_iff.mp hmin
@@ -95,7 +105,7 @@ theorem smooth_atoms (R : RegularSplitting μ T (gen a T) U k lam E rank)
     obtain ⟨C, u, hC, hu, hout⟩ := hdec
     obtain ⟨s, hs, hnear⟩ := Metric.mem_nhds_iff.mp
       ((hcover C hC).and (weighted_near_of_decay (T := T.toEquiv) hi.continuous hbt hA hδ x))
-    refine ⟨t, j, min u s, max_lt (hb.trans hbt) hrt, ht', hj, lt_min hu hs, ?_⟩
+    refine ⟨t, j, min u s, max_lt (hb.trans hbt) hrt, ht', hj, ⟨v, htv, hv, hcover⟩, lt_min hu hs, ?_⟩
     intro y hy hxy
     obtain ⟨h₁, h₂⟩ := lt_min_iff.mp hxy
     obtain ⟨hcap, hsmall⟩ := hnear (show y ∈ ball x s by rwa [mem_ball, dist_comm])
@@ -111,10 +121,10 @@ theorem smooth_atoms (R : RegularSplitting μ T (gen a T) U k lam E rank)
   filter_upwards [R.full, hall] with x hx h
   intro r hr
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.mpr hr)
-  obtain ⟨t, j, ρ, hrt, ht', hj, hρ, he⟩ := h n
+  obtain ⟨t, j, ρ, hrt, ht', hj, hcap, hρ, he⟩ := h n
   rw [R.tangent_rank x hx (Finset.Iic i)]
   have hrt' := max_lt_iff.mp hrt
-  exact ⟨t, j, ρ, max_lt hrt'.1 (by linarith only [hn, hrt'.2]), ht', hj, hρ, he⟩
+  exact ⟨t, j, ρ, max_lt hrt'.1 (by linarith only [hn, hrt'.2]), ht', hj, hcap, hρ, he⟩
 
 /-- One invariant conull set works for all positive levels, every centre
 in that set and all strict rate losses at once. -/

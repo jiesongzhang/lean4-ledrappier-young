@@ -24,6 +24,7 @@ import LedrappierYoung.RecurrentBinary
 import LedrappierYoung.SaddleFormula
 import LedrappierYoung.SurfaceFormula
 import LedrappierYoung.SmoothFormula
+import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

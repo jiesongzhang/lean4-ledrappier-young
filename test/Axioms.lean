@@ -200,6 +200,7 @@ run_cmd do
     `LedrappierYoung.PastEndpoint,
     `LedrappierYoung.PastRepresentative,
     `LedrappierYoung.PesinCharts,
+    `LedrappierYoung.PlaqueComparison,
     `LedrappierYoung.PlaqueInterior,
     `LedrappierYoung.PlaqueRank,
     `LedrappierYoung.PositiveSpectrum,
