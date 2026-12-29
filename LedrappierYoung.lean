@@ -25,6 +25,7 @@ import LedrappierYoung.SaddleFormula
 import LedrappierYoung.SurfaceFormula
 import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
+import LedrappierYoung.LeafInvariance
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
