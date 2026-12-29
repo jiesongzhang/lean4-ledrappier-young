@@ -51,6 +51,7 @@ theorem weightedFamily_normalize (hJ : Measurable J)
   apply withDensity_congr_ae
   filter_upwards [hx, hy'] with z hz hz' using weight_chain hz hz'
 
+omit [StandardBorelSpace X] in
 /-- Normalization preserves positivity of the density and all null sets. -/
 theorem weightedFamily_equivalent (hJ : Measurable J) {x : X}
     (hm : weightedFamily T L V J x univ ≠ ∞) {α : Measure X}

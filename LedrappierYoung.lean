@@ -27,8 +27,8 @@ import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.StrongFormula
 import LedrappierYoung.PlaqueCoordinates
-import LedrappierYoung.LeafVolume
-import LedrappierYoung.BandJacobian
+import LedrappierYoung.BandDensity
+import LedrappierYoung.LeafSectionsVolume
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

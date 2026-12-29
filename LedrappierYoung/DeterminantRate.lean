@@ -46,7 +46,7 @@ theorem abs_det_le (m : ℕ) :
   refine ⟨C, hC, fun A => (hb A).trans (mul_le_mul_of_nonneg_left ?_ hC.le)⟩
   calc
     _ ≤ ∏ _i : Fin m, ‖A‖ := by
-      refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ => ?_
+      refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
       change ‖A (b i)‖ ≤ ‖A‖
       simpa only [b.norm_eq_one, mul_one] using A.le_opNorm (b i)
     _ = ‖A‖ ^ m := by simp
