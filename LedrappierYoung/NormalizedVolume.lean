@@ -28,15 +28,14 @@ variable {m : ℕ} {X W V : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpac
     {D : X → W ≃L[ℝ] W} {H : X → V ≃L[ℝ] V}
     {c b σ ξ χ l ν δ η ε α K M τ a a' v : ℝ}
 
-local notation "E" => S(m) × W × V
-
-variable {d : X → Set X} {p : X → X → E} {f : X → E → E}
-    {C : X → ℝ} {B θ g k₀ : ℝ}
+variable {θ g k₀ : ℝ}
 
 set_option maxHeartbeats 1400000 in
 theorem RawCharts.tube_lower {Hcost : X → ℝ}
-    (G : RawCharts T.toEquiv U d p f D H C B θ)
-    (F : VariableDerivative T.toEquiv U f A D H Hcost M α)
+    {d : X → Set X} {p : X → X → S(m) × W × V}
+    {f : X → S(m) × W × V → S(m) × W × V} {C : X → ℝ} {B : ℝ}
+    (G : RawCharts (S := S(m)) T.toEquiv U d p f D H C B θ)
+    (F : VariableDerivative (S := S(m)) T.toEquiv U f A D H Hcost M α)
     (ht : MeasurePreserving T μ μ)
     (hu : MeasurableSet U) (hf : ∀ᵐ x ∂μ, x ∈ U) (hv : ∀ x, T x ∈ U ↔ x ∈ U)
     (GS : BlockGrowth T.toEquiv U A c σ K) (GW : BlockGrowth T.toEquiv U D (-χ) 0 K)

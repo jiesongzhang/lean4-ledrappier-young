@@ -57,6 +57,9 @@ import LedrappierYoung.ChordRadius
 import LedrappierYoung.NormalizedVolume
 import LedrappierYoung.BandTube
 import LedrappierYoung.BandSaturation
+import LedrappierYoung.VolumeFlag
+import LedrappierYoung.PlaqueNullSets
+import LedrappierYoung.VolumeCompression
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
