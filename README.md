@@ -10,19 +10,22 @@ Lyapunov spectrum or entropy.
 
 | Invariant probability | Theorem | Conclusion |
 | --- | --- | --- |
+| Ergodic | [ledrappier_young_strong_C2](LedrappierYoung/StrongFormula.lean) | Both smooth flags, gap independence and intrinsic conditional dimensions and partial entropies |
+| Arbitrary | [ledrappier_young_strong_integrated_C2](LedrappierYoung/StrongFormula.lean) | Integrated formula and the strong formula on almost every ergodic component |
 | Ergodic | [ledrappier_young_smooth_C2](LedrappierYoung/SmoothFormula.lean) | [SmoothFormula](LedrappierYoung/SmoothFormula.lean) in both directions and equality of entropies |
 | Arbitrary | [ledrappier_young_smooth_integrated_C2](LedrappierYoung/SmoothFormula.lean) | Integrated formula and both smooth flags on almost every ergodic component |
 | Ergodic | [ledrappier_young_ergodic_C2](LedrappierYoung/AllSpectra.lean) | [TwoSidedFormula](LedrappierYoung/NeutralFormula.lean) |
 | Arbitrary | [ledrappier_young_integrated_C2](LedrappierYoung/AllMeasures.lean) | [IntegratedFormula](LedrappierYoung/ComponentFormula.lean) |
 
 For C¹ diffeomorphisms with locally Hölder derivative in charts, use
-[ledrappier_young_smooth](LedrappierYoung/SmoothFormula.lean) and
-[ledrappier_young_smooth_integrated](LedrappierYoung/SmoothFormula.lean).
+[ledrappier_young_strong](LedrappierYoung/StrongFormula.lean) and
+[ledrappier_young_strong_integrated](LedrappierYoung/StrongFormula.lean).
 
 ```lean
 import LedrappierYoung
 
-#check LedrappierYoung.ledrappier_young_smooth_C2
+#check LedrappierYoung.ledrappier_young_strong_C2
+#print LedrappierYoung.StronglySubordinate
 #check LedrappierYoung.ledrappier_young_smooth_integrated_C2
 #print LedrappierYoung.SmoothPlaque
 #print LedrappierYoung.SmoothAtom
@@ -52,13 +55,13 @@ There are $\max(0,r)<t<\chi_i$ and a map $j$ from the closed unit ball of
 $\mathbb R^{\dim F_i(x)}$ to the manifold, with $j(0)=x$. The map is
 bi-Lipschitz on the closed ball, C¹ on the open ball and satisfies
 
-$
+$$
 \begin{aligned}
 \operatorname{range} D_0j &= F_i(x),\\
 d(f^{-n}j(s), f^{-n}j(u)) &\le B e^{-tn}\|s-u\|
 \qquad(n\ge 0).
 \end{aligned}
-$
+$$
 
 For some $\rho>0$ and all $y\in Y\cap B(x,\rho)$, the flag label at
 level $i$ agrees at $x,y$ exactly when $y$ is in this disk. The
@@ -88,6 +91,58 @@ the disk. Thus a sufficiently fast disk for the other partition lies
 locally in the first one. Reversing the roles gives equality of the
 local traces. `SmoothAtom.exact_dimension` transfers exact dimension to
 the second partition without a common coding or an increasing hypothesis.
+
+### Strong leaves and independence of the partition
+
+The [strong formula](LedrappierYoung/StrongFormula.lean) uses the same
+positive levels and labels as the smooth formula. At level $i$, put
+
+$$
+W^i(x)=\left\{y \mid
+\limsup_{n\to\infty}\frac1n\log d(f^{-n}x,f^{-n}y)
+\le -\chi_i\right\},
+$$
+
+including $x$ itself. In Lean this is expressed by testing every
+positive rate strictly below $\chi_i$. A rate lies in the gap if it
+is positive, strictly below $\chi_i$ and strictly above every slower
+exponent. On one invariant conull set of centres, **every** cutoff in
+the gap defines exactly $W^i(x)$ by a strict backward rate test. This
+statement allows any second point on the manifold.
+
+The proof projects two [plaque germs](LedrappierYoung/PlaqueGerm.lean)
+onto a common tangent coordinate space and uses the inverse function
+theorem. This turns containment of germs into equality. A
+[recurrence argument](LedrappierYoung/RateUpgrade.lean) then propagates
+an improved rate to every point passing the slower test. The recurrence
+sets are defined by ambient distances, so the proof does not select
+a measurable family of parametrizations.
+
+[StronglySubordinate](LedrappierYoung/StrongPartition.lean) tests a
+measurable label on a common conull set. Each atom lies in $W^i(x)$
+and contains a neighbourhood of $x$ in one C¹ bi-Lipschitz plaque
+tangent to $F_i(x)$ with the pairwise estimate above at a rate in
+the gap. [LeafGeometry](LedrappierYoung/LeafGeometry.lean) shows that
+all such plaques give the same neighbourhoods. The constructed label
+passes this test. For any other label passing it, the conditional
+measures have exact dimension $\delta_i$, also in the senses of both
+Hausdorff dimensions of a measure. If the label is increasing, its
+own one-step entropy is $h_i$. Each level may be chosen independently.
+
+The comparison has three useful intermediate results.
+
+* [Countable cuts](LedrappierYoung/CountableDimension.lean) in both
+  directions preserve exact conditional dimension. The proof compares
+  two fixed measures using [disjoint balls](LedrappierYoung/UniversalRefinement.lean)
+  and a factor of two in radius. It needs no doubling assumption.
+* [LeafPartition](LedrappierYoung/LeafPartition.lean) gives a weaker
+  dynamical test with a pointwise cutoff and local containment.
+  The contraction constant can depend on the pair. Positive overlap
+  in both directions identifies the [one-step entropies](LedrappierYoung/OverlapEntropy.lean)
+  of increasing labels even without generation.
+* [Plaque coordinates](LedrappierYoung/PlaqueCoordinates.lean) carry
+  the same exact dimension after restriction to any measurable subset
+  of the disk with positive conditional mass and normalization.
 
 ### The last positive level in the presence of a zero exponent
 
@@ -1263,9 +1318,9 @@ The proof has three parts.
 The theorem gives C¹ local representatives at regular centres. It does
 not identify each previously chosen metric parametrization with a smooth
 one or construct a jointly measurable family of the manifold embeddings.
-Further questions include comparison with independently specified classical
-subordinate partitions and absolute continuity with respect to Riemannian
-leaf volume. The Ruelle equality criterion here is a dimension statement.
+The unconditional Ruelle equality criterion is a dimension statement.
+Identifying the reference probabilities with a family constructed from
+Riemannian leaf volumes requires additional geometric work.
 
 ## Build and audit
 

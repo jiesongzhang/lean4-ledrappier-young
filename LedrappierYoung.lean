@@ -27,7 +27,9 @@ import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.StrongFormula
 import LedrappierYoung.PlaqueCoordinates
-import LedrappierYoung.ReferenceLaw
+import LedrappierYoung.NormalizeTransport
+import LedrappierYoung.NormalizeKernel
+import LedrappierYoung.ReferenceAC
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
