@@ -49,7 +49,7 @@ theorem SmoothPlaque.forward (hj : SmoothPlaque T W x t j) (hf : ContMDiff I(d) 
       exact h.trans (mul_le_mul_of_nonneg_left (hlow.trans (mul_le_mul_of_nonneg_right
         (le_add_of_nonneg_right zero_le_one) dist_nonneg)) hC.le)
     · intro n
-      simp only [Function.comp_apply, ← hcomm.iterate_right n, mul_assoc]
+      simp only [Function.comp_apply, ← hcomm.iterate_right n (j s), ← hcomm.iterate_right n (j u), mul_assoc]
       have hw := hT.dist_le_mul_of_le (h' n)
       rw [mul_assoc B] at hw
       exact hw.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
@@ -73,6 +73,7 @@ variable {k : ℕ} [MeasurableSpace X] [BorelSpace X] [CompactSpace X] [Riemanni
     {a : Choice d X} {O : X → Set X} {B : ℝ} {U : Set X} {lam : Fin k → ℝ}
     {E : Fin k → X → Submodule ℝ V(d)} {rank : Finset (Fin k) → ℕ}
 
+omit [IsProbabilityMeasure μ] in
 theorem RegularSplitting.lipschitz_both (R : RegularSplitting μ S (gen a S) U k lam E rank)
     (P : MetricPatches a O B) (hf : ContMDiff I(d) I(d) 1 S)
     (hi : ContMDiff I(d) I(d) 1 S.symm) {α : ℝ} (hh : ChartHolder d S.symm α) :

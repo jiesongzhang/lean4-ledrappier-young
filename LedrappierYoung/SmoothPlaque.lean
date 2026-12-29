@@ -47,6 +47,15 @@ private theorem continuous_of_disk_bound {S X : Type} [NormedAddCommGroup S] [Me
   exact hLip.continuousOn.continuousAt
     (mem_of_superset (isOpen_ball.mem_nhds hs) ball_subset_closedBall)
 
+private theorem chart_bound_of_decay {C ρ θ g v d : ℝ} {n : ℕ}
+    (hc : 0 < C) (hρ : C * ρ < 1) (hv : g + θ < v) (hd : d ≤ ρ * scale (-v) n) :
+    C * scale θ n * d ≤ scale (-g) n := by
+  refine (mul_le_mul_of_nonneg_left hd (mul_pos hc (scale_pos _ _)).le).trans ?_
+  rw [mul_mul_mul_comm, scale, scale, ← Real.exp_add, ← mul_add]
+  refine (mul_le_of_le_one_left (Real.exp_pos _).le hρ.le).trans ?_
+  have hgap : θ + -v ≤ -g := by linarith only [hv]
+  exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hgap (Nat.cast_nonneg n))
+
 variable {d k : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     [ChartedSpace V(d) X] [IsManifold I(d) 1 X] [RiemannianBundle TX(d,X)]
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X}
@@ -58,18 +67,17 @@ namespace RegularSplitting
 local notation "Mdl" I:max => EuclideanSpace ℝ (Fin (rank I))
 
 set_option maxHeartbeats 1600000 in
-/-- A full-rank C¹ plaque for each gap in the positive spectrum. Only
-the comparison family in the last clause is required to track at rate v. -/
-theorem smooth_inclusive_disk (R : RegularSplitting μ T (gen a T) U k lam E rank)
+/-- A measurable radius of the exponential tracking condition that
+places the entire tracking set in the interior of the smooth plaque. -/
+theorem smooth_disk_radius (R : RegularSplitting μ T (gen a T) U k lam E rank)
     (patch : MetricPatches a O B) (ht : Ergodic T μ)
     (hT : ContMDiff I(d) I(d) 1 T) (hiT : ContMDiff I(d) I(d) 1 T.symm)
     {α τ t v : ℝ} (hh : ChartHolder d T.symm α)
     (i : Fin k) (hslow : ∀ j > i, lam j < τ) (h₁ : max 0 τ < t) (h₂ : t < v) (h₃ : v < lam i) :
-    ∀ᵐ x ∂μ, ∃ j : V(rank (Finset.Iic i)) → X,
+    ∃ ρ : X → ℝ, Measurable ρ ∧ ∀ᵐ x ∂μ, 0 < ρ x ∧ ∃ j : V(rank (Finset.Iic i)) → X,
       SmoothPlaque T.toEquiv (fun y => ⨆ l ∈ Finset.Iic i, tangentBand a y (E l y)) x t j ∧
-      ∀ D : ℝ, 0 < D → ∀ᶠ y in 𝓝 x,
-        (∀ n : ℕ, dist (T.symm^[n] x) (T.symm^[n] y) ≤ D * scale (-v) n) →
-        ∃ s, ‖s‖ ≤ 1 ∧ j s = y := by
+      ∀ y, (∀ n : ℕ, dist (T.symm^[n] x) (T.symm^[n] y) ≤ ρ x * scale (-v) n) →
+        ∃ s, ‖s‖ < 1 ∧ j s = y := by
   obtain ⟨D, p, f, B', M, u, hP, hF, hu, hball, hsmooth, hchart, β, hβ, hframe⟩ :=
     Atlas.smooth_manifold_atlas patch hiT hh
   obtain ⟨K, hK⟩ := generator_bound a hT hiT
@@ -98,13 +106,21 @@ theorem smooth_inclusive_disk (R : RegularSplitting μ T (gen a T) U k lam E ran
       hsl hmargin.band_pos hmargin.error_pos (half_lt_self hθ) hreg
   have hA := haL g hg
   have hE := MovingChart.Estimates.of_derivative hmargin hD
-  obtain ⟨_, hpρ, huρ, hjρ⟩ := metricRadius_bounds (ζ := 3 * θ / 2)
+  obtain ⟨hmρ, hpρ, huρ, hjρ⟩ := metricRadius_bounds (ζ := 3 * θ / 2)
     P.size (lt_min hu zero_lt_one) hr hp hsmall (fun x => (hlog x).trans (by linarith))
+  let cost (x : X) := 4 / r x ^ 2 * C x
+  let ρ (x : X) := min (metricRadius (min u 1) B' r x) (1 / cost x / 2)
+  have hm : Measurable ρ :=
+    hmρ.min (((measurable_const (a := (1 : ℝ))).div hA.distortion_meas).div_const 2)
+  refine ⟨ρ, hm, ?_⟩
   filter_upwards [hfull] with x hx
   obtain ⟨hfd, hhor, _, e, hread, he⟩ := hnorm x hx
   obtain ⟨j, hzero, hpair, hstay, hj, hdj⟩ :=
     (hA.increase hθη.le).smooth_disk hE hmargin.gain hx (hfd g hg) hhor
-  have hcp := zero_lt_one.trans_le (hA.size.trans (hA.distortion x))
+  have hcp : 0 < cost x := zero_lt_one.trans_le (hA.size.trans (hA.distortion x))
+  have hρ : 0 < ρ x := lt_min (hpρ x) (half_pos (one_div_pos.mpr hcp))
+  have hcost : cost x * ρ x < 1 :=
+    (lt_div_iff₀' hcp).mp ((min_le_right _ _).trans_lt (half_lt_self (one_div_pos.mpr hcp)))
   have hBp := zero_lt_one.trans_le hA.size
   have hcont (s) (hs : s ∈ ball (0 : Mdl I) 1) : ContinuousAt j s := by
     refine continuous_of_disk_bound hBp ?_ hs
@@ -120,7 +136,7 @@ theorem smooth_inclusive_disk (R : RegularSplitting μ T (gen a T) U k lam E ran
     change p x (j w) = R.assembly I J N x (e.symm (L.read x 0 (j w)))
     rw [hread, e.symm_apply_apply]
     exact (hi x (hY hx) (p x (j w))).symm
-  refine ⟨j, ⟨hzero, ?_, ?_, _, _, hBp, hcp, hpair⟩, ?_⟩
+  refine ⟨hρ, j, ⟨hzero, ?_, ?_, _, _, hBp, hcp, hpair⟩, ?_⟩
   · intro s hs
     have hs' : ‖s‖ ≤ 1 := by simpa using (ball_subset_closedBall hs : s ∈ closedBall (0 : Mdl I) 1)
     have hjs := (hstay (j s)).mpr ⟨s, hs', rfl⟩
@@ -137,15 +153,52 @@ theorem smooth_inclusive_disk (R : RegularSplitting μ T (gen a T) U k lam E ran
         (fun u => L.read (j 0) 0 (j u)) =ᶠ[𝓝 0] e ∘ G (j 0) ∘ (fun w => p (j 0) (j w)))
     exact (congrArg (fun z : V(d) => e (G (j 0) z)) (hfr s).symm).trans
       (DFunLike.congr_fun (heq.unique hdj) s)
-  · intro A hpos
-    filter_upwards [tracks_near_of_decay (T := T.toEquiv) hiT.continuous hpρ hjρ hv hpos x,
-      near_chart_tube hiT.continuous hcp hpos hθg x] with y hy hy' hdist
-    have hfol := P.follows_of_tracks hb (min_le_right _ _) hY hinv hp hbound huρ hx (hy hdist)
+  · intro y hy
+    have htrack : Recurrent.Tracks T.toEquiv (metricRadius (min u 1) B' r) x y := by
+      intro n
+      refine (hy n).trans (le_trans ?_ (radius_past (T := T.toEquiv) hpρ hjρ x n))
+      exact mul_le_mul (min_le_left _ _) (Real.exp_le_exp.mpr
+        (mul_le_mul_of_nonneg_left (neg_le_neg hv.le) (Nat.cast_nonneg n)))
+        (scale_pos _ _).le (hpρ x).le
+    have hfol := P.follows_of_tracks hb (min_le_right _ _) hY hinv hp hbound huρ hx htrack
     have hins : L.Inside T.toEquiv x y :=
       fun n => hdomain x hx n _ (hfol n).1 (hfol n).2
-    refine (hstay y).mp ⟨hins, fun n => mem_closedBall.mpr ?_⟩
-    rw [dist_comm]
-    exact (hA.read_bound _ hx n _ (hA.native _ hx n) _ (hins n)).trans (hy' hdist n)
+    have hst : L.Stays T.toEquiv g x y := by
+      refine ⟨hins, fun n => mem_closedBall.mpr ?_⟩
+      rw [dist_comm]
+      exact (hA.read_bound _ hx n _ (hA.native _ hx n) _ (hins n)).trans
+        (chart_bound_of_decay hcp hcost hθg (hy n))
+    obtain ⟨s, hs, heq⟩ := (hstay y).mp hst
+    refine ⟨s, ?_, heq⟩
+    have hd := (hpair 0 (by simp) s hs).1
+    rw [hzero, heq, dist_zero_left] at hd
+    have hxy : dist x y ≤ ρ x := by simpa [scale] using hy 0
+    exact hd.trans_lt ((mul_le_mul_of_nonneg_left hxy hcp.le).trans_lt hcost)
+
+/-- A full-rank C¹ plaque for each gap in the positive spectrum. Only
+the comparison family in the last clause is required to track at rate v. -/
+theorem smooth_inclusive_disk (R : RegularSplitting μ T (gen a T) U k lam E rank)
+    (patch : MetricPatches a O B) (ht : Ergodic T μ)
+    (hT : ContMDiff I(d) I(d) 1 T) (hiT : ContMDiff I(d) I(d) 1 T.symm)
+    {α τ t v : ℝ} (hh : ChartHolder d T.symm α)
+    (i : Fin k) (hslow : ∀ j > i, lam j < τ) (h₁ : max 0 τ < t) (h₂ : t < v) (h₃ : v < lam i) :
+    ∀ᵐ x ∂μ, ∃ j : V(rank (Finset.Iic i)) → X,
+      SmoothPlaque T.toEquiv (fun y => ⨆ l ∈ Finset.Iic i, tangentBand a y (E l y)) x t j ∧
+      ∀ D : ℝ, 0 < D → ∀ᶠ y in 𝓝 x,
+        (∀ n : ℕ, dist (T.symm^[n] x) (T.symm^[n] y) ≤ D * scale (-v) n) →
+        ∃ s, ‖s‖ ≤ 1 ∧ j s = y := by
+  obtain ⟨w, htw, hwv⟩ := exists_between h₂
+  obtain ⟨ρ, _, hfull⟩ := R.smooth_disk_radius patch ht hT hiT hh i hslow h₁ htw (hwv.trans h₃)
+  filter_upwards [hfull] with x hx
+  obtain ⟨hr, j, hj, hcap⟩ := hx
+  refine ⟨j, hj, fun D hD => ?_⟩
+  have hgap : w + 0 < v := by rwa [add_zero]
+  filter_upwards [near_chart_tube hiT.continuous (inv_pos.mpr hr) hD hgap x] with y hy h
+  have hbound (n : ℕ) : dist (T.symm^[n] x) (T.symm^[n] y) ≤ ρ x * scale (-w) n := by
+    apply (inv_mul_le_iff₀ hr).mp
+    simpa only [scale, mul_zero, Real.exp_zero, mul_one] using hy h n
+  obtain ⟨s, hs, heq⟩ := hcap y hbound
+  exact ⟨s, hs.le, heq⟩
 
 end RegularSplitting
 end LedrappierYoung

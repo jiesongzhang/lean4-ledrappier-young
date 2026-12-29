@@ -45,6 +45,7 @@ theorem LeafGeometry.tail_eq (G : LeafGeometry T lam i W x) (hv : InGap lam i v)
 variable [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {m : ℕ} {K : ℝ≥0}
 
+omit [MetricSpace X] [BorelSpace X] [CompactSpace X] in
 private theorem sigmaFinite_restrict_sections {ν : Measure X} {A : ℕ → Set X}
     (ha : ∀ j, MeasurableSet (A j)) (hf : ∀ j, ν (A j) ≠ ∞) :
     SigmaFinite (ν.restrict (⋃ j, A j)) := by
