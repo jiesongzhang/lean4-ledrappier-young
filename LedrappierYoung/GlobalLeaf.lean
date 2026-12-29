@@ -45,7 +45,8 @@ theorem disks_on_tail (i : Fin k) {t v : ℝ} (htg : InGap lam i t)
   refine disk_covers_tail (T := T.toEquiv) (ht.toMeasurePreserving.symm T) hf hL hM ?_
     hρ (htg.1.trans htv) hd
   filter_upwards [R.full] with z hz
-  simp only [Submodule.map_iSup, (R.tangent_spectrum hf hi).equivariant z hz]
+  simp only [Submodule.map_iSup]
+  exact iSup_congr fun j => iSup_congr fun _ => (R.tangent_spectrum hf hi).equivariant z hz j
 
 theorem global_disks (i : Fin k) :
     ∀ᵐ x ∂μ, ∀ b : ℝ, InGap lam i b →

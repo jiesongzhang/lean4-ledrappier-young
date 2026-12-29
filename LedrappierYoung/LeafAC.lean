@@ -59,7 +59,10 @@ theorem countable_law_transfer {Y Z : Set X} {P : Measure X → Prop}
   have hgood := ae_ae_condExpKernel M.le (hZ.and (hP.and hdom))
   filter_upwards [hM, hbind, hgood, ae_same_label (μ := μ) M.meas] with x hc hb hg ha
   let I := L.l '' {y | y ∈ Z ∧ M.l y = M.l x ∧ P (L.law μ y)}
-  have hI : I.Countable := hc.mono (image_mono fun _ hy => ⟨hy.1, hy.2.1⟩)
+  have hI : I.Countable := by
+    apply hc.mono
+    apply image_mono
+    exact fun _ hy => ⟨hy.1, hy.2.1⟩
   let : Countable I := hI.to_subtype
   have hrep (i : I) : ∃ y, L.l y = i.val ∧ P (L.law μ y) := by
     obtain ⟨y, hy, he⟩ := i.property
