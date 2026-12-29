@@ -81,6 +81,8 @@ theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
         funext s
         simp only [F, volumeProfile, ergodicComponentKernel_comp_apply]
       exact congrArg profileCut he
+    obtain ⟨x₀, _⟩ := hscale.exists
+    let : Nonempty X := ⟨x₀⟩
     obtain ⟨Q, hincQ, hQ⟩ := select_increasing_label L (f := c) (measurable_profileCut hF)
       (T := T) hci hinc
     have hg := ae_all_iff.mpr hL
