@@ -3,6 +3,18 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "name": "pesin",
+      "type": "git",
+      "scope": "",
+      "manifestFile": "lake-manifest.json",
+      "configFile": "lakefile.toml",
+      "inherited": false,
+      "url": "https://github.com/jiesongzhang/lean4-pesin-theory.git",
+      "rev": "f2ae8995925e3b66c8f1324bca45a9752fb1ce2c",
+      "inputRev": "f2ae8995925e3b66c8f1324bca45a9752fb1ce2c",
+      "subDir": null
+    },
+    {
       "name": "smoothDynamics",
       "type": "git",
       "scope": "",

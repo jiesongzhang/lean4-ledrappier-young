@@ -27,7 +27,7 @@ local notation "mat" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
 omit [MeasurableSpace X] in
 /-- The distortion in reading the chart is absorbed by the difference
 between the prescribed decay rate and the graph weight. -/
-private theorem near_chart_tube {S : X → X} (hi : Continuous S)
+theorem near_chart_tube {S : X → X} (hi : Continuous S)
     {C D θ g : ℝ} (hC : 0 < C) (hD : 0 < D) (hv : g + θ < v) (x : X) :
     ∀ᶠ y in 𝓝 x, (∀ n : ℕ, dist (S^[n] x) (S^[n] y) ≤ D * scale (-v) n) →
       ∀ n : ℕ, C * scale θ n * dist (S^[n] x) (S^[n] y) ≤ scale (-g) n := by
@@ -45,29 +45,36 @@ private theorem near_chart_tube {S : X → X} (hi : Continuous S)
   rw [mul_mul_mul_comm, scale, scale, ← Real.exp_add, ← mul_add]
   exact (hN n hn).le
 
-/-- A bi-Lipschitz disk of the full rank through the selected exponent.
-Its entire unit ball contracts backwards at any prescribed positive
-rate strictly within the gap. On each family with a common faster
-bound, the disk contains a neighbourhood of its centre. -/
-theorem inclusive_disk [IsProbabilityMeasure μ] (R : RegularSplitting μ T A U k lam E rank)
-    (ht : Ergodic T μ) (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+local notation "Mdl" I:max => EuclideanSpace ℝ (Fin (rank I))
+
+/-- Common spectral data for the metric and differentiable disk constructions.
+The middle band is empty. Its auxiliary rate gives a gap on either side. -/
+theorem inclusive_preparation (R : RegularSplitting μ T A U k lam E rank)
+    (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
     (P : AmbientCharts T.toEquiv U D p f B)
     (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
-    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
-    (hiT : Continuous T.symm)
     (i : Fin k) (hslow : ∀ j > i, lam j < τ) (h₁ : max 0 τ < t) (h₂ : t < v) (h₃ : v < lam i) :
-    ∀ᵐ x ∂μ, ∃ (j : EuclideanSpace ℝ (Fin (rank (Finset.Iic i))) → X) (C : ℝ),
-      j 0 = x ∧
-      (∀ s, ‖s‖ ≤ 1 → ∀ n : ℕ,
-        dist (T.symm^[n] x) (T.symm^[n] (j s)) ≤ 3 * B * scale (-t) n) ∧
-      (∀ s, ‖s‖ ≤ 1 → ∀ u, ‖u‖ ≤ 1 → dist s u ≤ C * dist (j s) (j u) ∧
-        dist (j s) (j u) ≤ 3 * B * dist s u) ∧
-      ∀ D : ℝ, 0 < D → ∀ᶠ y in 𝓝 x,
-        (∀ n : ℕ, dist (T.symm^[n] x) (T.symm^[n] y) ≤ D * scale (-v) n) →
-        ∃ s, ‖s‖ ≤ 1 ∧ j s = y := by
-  let I := Finset.Iic i
-  let J : Finset (Fin k) := ∅
-  let N := Finset.Ioi i
+    let I := Finset.Iic i
+    let J : Finset (Fin k) := ∅
+    let N := Finset.Ioi i
+    ∃ (G : X → EuclideanSpace ℝ (Fin d) →L[ℝ] (Mdl I × Mdl J × Mdl N))
+      (C : X → ℝ) (c σ b ξ χ ν a a' η g k₀ δ ε θ : ℝ),
+      (∀ x ∈ U, Function.RightInverse (G x) (R.assembly I J N x)) ∧
+      (∀ x ∈ U, ‖R.assembly I J N x‖ ≤ 3) ∧
+      Nonempty (BlockGrowth T.toEquiv U (R.step I) c σ K) ∧
+      Nonempty (BlockGrowth T.toEquiv U (R.step J) (-χ) 0 K) ∧
+      Nonempty (BlockGrowth T.toEquiv U (R.step N) b ξ K) ∧
+      c + σ < -v ∧ -ν < b - ξ ∧
+      MovingChart.DerivativeMargins τ a χ a' t v ν η g k₀ δ ε ∧
+      0 ≤ g ∧ 0 < θ ∧ θ < η ∧ g + θ < v ∧ 3 * θ / 2 < v ∧
+      RawCharts T.toEquiv U D (fun x y => G x (p x y))
+        (fun x w => G (T.symm x) (f x (R.assembly I J N x w)))
+        (R.step J) (R.step N) C (3 * B) (θ / 2) ∧
+      VariableDerivative T.toEquiv U
+        (fun x w => G (T.symm x) (f x (R.assembly I J N x w)))
+        (R.step I) (R.step J) (R.step N) (fun x => max 1 ‖G x‖)
+        (3 * M * (3 : ℝ) ^ α) α := by
+  intro I J N
   have hIJ : Disjoint I J := by simp [J]
   have hIN : Disjoint I N := Finset.disjoint_left.mpr fun _ h h' =>
     (Finset.mem_Ioi.mp h').not_ge (Finset.mem_Iic.mp h)
@@ -111,9 +118,36 @@ theorem inclusive_disk [IsProbabilityMeasure μ] (R : RegularSplitting μ T A U 
   obtain ⟨hθη, hθv⟩ := lt_min_iff.mp hθ'
   have hθg : g + θ < v := by linarith only [hθ, hθv]
   obtain ⟨C, H⟩ := hc (θ / 2) (half_pos hθ)
+  exact ⟨G, C, c, σ, b, ξ, χ, ν, a, a', η, g, k₀, δ, ε, θ, fun x hx => (hi x hx).2, hL,
+    ⟨GS⟩, ⟨GW⟩, ⟨GV⟩, hf.trans (neg_lt_neg hl), hsl, hmargin, hg, hθ, hθη, hθg,
+    by linarith only [hθv, hg, hθ], H, F.transfer hcost hL hd⟩
+
+/-- A bi-Lipschitz disk of the full rank through the selected exponent.
+Its entire unit ball contracts backwards at any prescribed positive
+rate strictly within the gap. On each family with a common faster
+bound, the disk contains a neighbourhood of its centre. -/
+theorem inclusive_disk [IsProbabilityMeasure μ] (R : RegularSplitting μ T A U k lam E rank)
+    (ht : Ergodic T μ) (hk : 1 ≤ K) (hK : ∀ x ∈ U, ‖A x‖ ≤ K ∧ ‖(A x)⁻¹‖ ≤ K)
+    (P : AmbientCharts T.toEquiv U D p f B)
+    (F : AmbientDerivative U f (fun x => mat (backwardGen A T x)) M α)
+    (hu : 0 < u) (hs : u ≤ 1) (hball : ∀ x ∈ U, closedBall x u ⊆ D x)
+    (hiT : Continuous T.symm)
+    (i : Fin k) (hslow : ∀ j > i, lam j < τ) (h₁ : max 0 τ < t) (h₂ : t < v) (h₃ : v < lam i) :
+    ∀ᵐ x ∂μ, ∃ (j : EuclideanSpace ℝ (Fin (rank (Finset.Iic i))) → X) (C : ℝ),
+      j 0 = x ∧
+      (∀ s, ‖s‖ ≤ 1 → ∀ n : ℕ,
+        dist (T.symm^[n] x) (T.symm^[n] (j s)) ≤ 3 * B * scale (-t) n) ∧
+      (∀ s, ‖s‖ ≤ 1 → ∀ u, ‖u‖ ≤ 1 → dist s u ≤ C * dist (j s) (j u) ∧
+        dist (j s) (j u) ≤ 3 * B * dist s u) ∧
+      ∀ D : ℝ, 0 < D → ∀ᶠ y in 𝓝 x,
+        (∀ n : ℕ, dist (T.symm^[n] x) (T.symm^[n] y) ≤ D * scale (-v) n) →
+        ∃ s, ‖s‖ ≤ 1 ∧ j s = y := by
+  obtain ⟨G, C, c, σ, b, ξ, χ, ν, a, a', η, g, k₀, δ, ε, θ, _, _, ⟨GS⟩, ⟨GW⟩, ⟨GV⟩,
+    hf, hsl, hmargin, hg, hθ, hθη, hθg, hv, H, hder⟩ :=
+    R.inclusive_preparation hk hK P F i hslow h₁ h₂ h₃
   obtain ⟨Y, r, hY, hYm, hfull, hinv, hr, hp, hsmall, hbound, hj, hself, charts⟩ :=
-    H.construct_domains (F.transfer hcost hL hd) ht.toMeasurePreserving
-      (ht.toMeasurePreserving.symm T) R.set R.full R.inv GS GW GV (hf.trans (neg_lt_neg hl))
+    H.construct_domains hder ht.toMeasurePreserving
+      (ht.toMeasurePreserving.symm T) R.set R.full R.inv GS GW GV hf
       hsl hmargin.band_pos hmargin.error_pos (half_lt_self hθ)
   obtain ⟨L, _, haL, hD, hdomain⟩ :=
     charts Y id Eq hYm measurable_id (fun _ h => h) hself (fun _ _ _ _ h => h)
@@ -121,7 +155,6 @@ theorem inclusive_disk [IsProbabilityMeasure μ] (R : RegularSplitting μ T A U 
   have hE := MovingChart.Estimates.of_derivative hmargin hD
   obtain ⟨_, hpρ, huρ, hjρ⟩ := metricRadius_bounds (ζ := 3 * θ / 2)
     P.size hu hr hp hsmall (fun x => (hj x).trans (by linarith))
-  have hv : 3 * θ / 2 < v := by linarith only [hθv, hg, hθ]
   filter_upwards [hfull] with x hx
   obtain ⟨j, hj, hdec, hbi, hstay⟩ := (hA.increase hθη.le).disk hE hmargin.gain hx
   let c := 4 / r x ^ 2 * C x

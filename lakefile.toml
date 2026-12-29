@@ -13,6 +13,11 @@ name = "smoothDynamics"
 git = "https://github.com/jiesongzhang/lean4-smooth-dynamics.git"
 rev = "99e1b8347d9fc008fee1f16cffbc23622464620f"
 
+[[require]]
+name = "pesin"
+git = "https://github.com/jiesongzhang/lean4-pesin-theory.git"
+rev = "f2ae8995925e3b66c8f1324bca45a9752fb1ce2c"
+
 [[lean_lib]]
 name = "InvariantGraphs"
 moreLeanArgs = ["-DwarningAsError=true"]
