@@ -70,7 +70,7 @@ theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
       have he : F (T x) = F x := by
         funext s
         simp only [F, volumeProfile, ergodicComponentKernel_comp_apply]
-      rw [he]
+      exact congrArg profileRank he
     · filter_upwards [hscale, hown] with x hx he
       exact ⟨hx.1, he.mono fun _ hy => congrArg profileRank hy⟩
   · obtain ⟨_, _, _, _, _, _, A, _, hu, hball⟩ :=
