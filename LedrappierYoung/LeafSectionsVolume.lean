@@ -29,7 +29,7 @@ private def localSection (T : X ≃ X) (v r : ℝ) : Set (X × X) :=
 
 theorem isClosed_tailSection (hi : Continuous T.symm) (v : ℝ) (N : ℕ) :
     IsClosed (tailSection T v N) := by
-  simp only [tailSection, setOf_forall]
+  simp only [tailSection, ofPred_forall]
   exact isClosed_iInter fun n => isClosed_iInter fun _ => isClosed_le
     (((hi.iterate n).comp continuous_fst).dist ((hi.iterate n).comp continuous_snd)) continuous_const
 
@@ -80,3 +80,4 @@ theorem finite_tail_sections (ht : MeasurePreserving T.symm μ μ)
   exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (Nat.cast_nonneg m)
     ENNReal.coe_ne_top) hfin'
 
+end LedrappierYoung

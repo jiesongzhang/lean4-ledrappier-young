@@ -238,6 +238,7 @@ run_cmd do
     `LedrappierYoung.PlaqueGerm,
     `LedrappierYoung.PlaqueInterior,
     `LedrappierYoung.PlaqueRank,
+    `LedrappierYoung.PlaqueTransport,
     `LedrappierYoung.PlaqueVolume,
     `LedrappierYoung.PositiveSpectrum,
     `LedrappierYoung.PowerModulus,

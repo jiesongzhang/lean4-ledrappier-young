@@ -30,6 +30,7 @@ import LedrappierYoung.PlaqueCoordinates
 import LedrappierYoung.BandDensity
 import LedrappierYoung.WholeLeafVolume
 import LedrappierYoung.RestrictLeafKernel
+import LedrappierYoung.PlaqueTransport
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
