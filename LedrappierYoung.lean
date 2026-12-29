@@ -60,6 +60,11 @@ import LedrappierYoung.BandSaturation
 import LedrappierYoung.VolumeFlag
 import LedrappierYoung.PlaqueNullSets
 import LedrappierYoung.VolumeCompression
+import LedrappierYoung.EntropyEquality
+import LedrappierYoung.VolumeEnvelope
+import LedrappierYoung.EnvelopeUpper
+import LedrappierYoung.BandCompression
+import LedrappierYoung.EnvelopeStatistic
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

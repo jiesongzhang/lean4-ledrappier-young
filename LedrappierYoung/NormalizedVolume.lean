@@ -83,7 +83,9 @@ theorem RawCharts.tube_lower {Hcost : X → ℝ}
     refine ⟨blockLog (P x), fun n => ?_⟩
     rw [sum_blockLog_adaptedStep T A P hA]
     have h₀ : ‖(P (T.symm^[n] x)).symm.toContinuousLinearMap‖ ≤ 1 :=
-      (hP.inverse _ (L.mem hx n)).trans (by linarith only [L.small (T.symm^[n] x)])
+      (hP.inverse _ (L.mem hx n)).trans (by
+        rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 4), one_mul]
+        exact (L.small _).trans (by norm_num))
     exact sub_le_sub (le_add_of_nonneg_right (blockLog_nonneg h₀)) le_rfl
 
 end LedrappierYoung
