@@ -106,7 +106,7 @@ theorem exists_kernel_of_closed_sections
   have hA (i : ℕ) : MeasurableSet (A i) :=
     (hF _).measurableSet.inter (measurable_fst (measurableSet_le (hm _ (hF _)) measurable_const))
   have hd := MeasurableSet.disjointed hA
-  choose K hK he using fun i => finite_kernel_on_cut hm (hF i.unpair.1) i.unpair.2
+  choose K hK he using fun i : ℕ => finite_kernel_on_cut hm (hF i.unpair.1) i.unpair.2
     (hd i) (disjointed_subset A i)
   refine ⟨Kernel.sum K, ⟨⟨K, hK, rfl⟩⟩, ?_⟩
   filter_upwards [hh] with x hx

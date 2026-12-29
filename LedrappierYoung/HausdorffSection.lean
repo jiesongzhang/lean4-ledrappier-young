@@ -31,7 +31,8 @@ private def openContent (X : Type) [MetricSpace X] (hn : 0 < n) (r : ℝ≥0∞)
 
 private theorem pre_le_openContent (hn : 0 < n) (r : ℝ≥0∞) :
     OuterMeasure.mkMetric'.pre (fun s : Set X => ediam s ^ n) r ≤ openContent X hn r := by
-  refine OuterMeasure.le_ofFunction.mpr fun s => ?_
+  rw [openContent, OuterMeasure.le_ofFunction]
+  intro s
   unfold openCost
   split
   · rename_i h
@@ -54,12 +55,13 @@ private theorem openContent_le_mkMetric (hn : 0 < n) {r : ℝ≥0∞} (hr : 0 < 
   apply ge_of_tendsto (((ENNReal.continuous_pow n).tendsto _).comp ht)
   filter_upwards [hpos, hsmall] with ε hε hε'
   have hd : ediam (thickening ε s) ≤ ediam s + 2 * (ε : ℝ≥0∞) := ediam_thickening_le ε
+  have ho : IsOpen (thickening ε s) ∧ ediam (thickening ε s) ≤ r :=
+    ⟨isOpen_thickening, hd.trans hε'.le⟩
   calc
     openContent X hn r s ≤ openContent X hn r (thickening ε s) :=
       measure_mono (self_subset_thickening (NNReal.coe_pos.mpr hε) s)
     _ ≤ openCost n r (thickening ε s) := OuterMeasure.ofFunction_le _
-    _ = ediam (thickening ε s) ^ n := by
-      rw [openCost, if_pos ⟨isOpen_thickening, hd.trans hε'.le⟩]
+    _ = ediam (thickening ε s) ^ n := by rw [openCost, ite_eq_left ho]
     _ ≤ _ := pow_le_pow_left' hd n
 
 private theorem hausdorff_eq_iSup_openContent [MeasurableSpace X] [BorelSpace X]
@@ -67,9 +69,10 @@ private theorem hausdorff_eq_iSup_openContent [MeasurableSpace X] [BorelSpace X]
     μH[(n : ℝ)] s = ⨆ k : ℕ, openContent X hn (k : ℝ≥0∞)⁻¹ s := by
   rw [Measure.hausdorffMeasure, ← OuterMeasure.coe_mkMetric]
   simp_rw [ENNReal.rpow_natCast]
-  refine le_antisymm ?_ (iSup_le fun k => openContent_le_mkMetric hn (by simp) s)
+  refine le_antisymm ?_ (iSup_le fun k =>
+    openContent_le_mkMetric hn (r := (k : ℝ≥0∞)⁻¹) (by simp) s)
   rw [OuterMeasure.mkMetric, OuterMeasure.mkMetric'.eq_iSup_nat, OuterMeasure.iSup_apply]
-  exact iSup_mono fun k => pre_le_openContent hn _ s
+  exact iSup_mono fun k => pre_le_openContent hn (k : ℝ≥0∞)⁻¹ s
 
 variable [CompactSpace X] {Y : Type} [TopologicalSpace Y] {F : Set (Y × X)}
 
@@ -101,7 +104,6 @@ private theorem upperSemicontinuous_openContent (hF : IsClosed F)
   obtain ⟨ho, ht⟩ := iInf_lt_iff.mp ht
   obtain ⟨hcover, hc⟩ := iInf_lt_iff.mp ht
   filter_upwards [eventually_section_subset hF (isOpen_iUnion ho) hcover] with z hz
-  change openContent X hn r (Prod.mk z ⁻¹' F) < c
   unfold openContent
   rw [OuterMeasure.ofFunction_apply]
   exact lt_of_le_of_lt (iInf₂_le t hz) hc

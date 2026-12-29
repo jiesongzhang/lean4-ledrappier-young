@@ -34,6 +34,7 @@ theorem hausdorff_image_bounds (H : SmoothPlaque T W x t j) :
   have hu : LipschitzOnWith ⟨B, hB.le⟩ j S := by
     apply LipschitzOnWith.of_dist_le_mul
     intro s hs u hu
+    change dist (j s) (j u) ≤ B * dist s u
     simpa only [Function.iterate_zero_apply, scale, Nat.cast_zero, zero_mul,
       Real.exp_zero, mul_one] using (hb s (hn s hs) u (hn u hu)).2 0
   have hi : InjOn j S := by
