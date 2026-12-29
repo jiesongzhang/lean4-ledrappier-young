@@ -40,9 +40,9 @@ theorem exact_coordinates_of_bilipschitz {S : Type} [MetricSpace S] [MeasurableS
       ρ.map j = (ν A)⁻¹ • ν.restrict A ∧ Exact ρ δ := by
   classical
   let α := (ν A)⁻¹ • ν.restrict A
-  letI : IsProbabilityMeasure α := ⟨by
+  let : IsProbabilityMeasure α := ⟨by
     unfold α
-    rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
+    rw [smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
       ENNReal.inv_mul_cancel hp.ne' (measure_ne_top ν A)]⟩
   have hac : α ≪ ν := Measure.absolutelyContinuous_restrict.smul_left _
   have hda := exact_of_absolutelyContinuous hac hd
@@ -58,7 +58,7 @@ theorem exact_coordinates_of_bilipschitz {S : Type} [MetricSpace S] [MeasurableS
   let u₀ := Classical.choice ‹Nonempty S›
   have hf := measurable_on_full_set u₀ hfL.continuousOn hm hA
   let ρ := α.map f
-  letI : IsProbabilityMeasure ρ := (Measure.isProbabilityMeasure_map_iff hf).mpr inferInstance
+  let : IsProbabilityMeasure ρ := (Measure.isProbabilityMeasure_map_iff hf).mpr inferInstance
   have hρ : ∀ᵐ u ∂ρ, u ∈ D :=
     (ae_map_iff hf (p := fun u => u ∈ D) hD).mpr (hA.mono hmem)
   have hjL : LipschitzOnWith ⟨B, hB.le⟩ j D :=

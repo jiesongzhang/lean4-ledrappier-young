@@ -91,6 +91,6 @@ theorem ae_step_eq_of_cost [StandardBorelSpace X] {L : Label X}
     simp only [div_eq_mul_inv]
     exact hmq.mul hmp.inv
   · have hbound := lintegral_fibre_ratio_le (μ := μ) (L := L) κ hb MeasurableSet.univ
-    simpa only [univ_inter, measure_univ, lintegral_const, mul_one] using hbound
+    simpa only [q, p, Function.comp_apply, univ_inter, measure_univ, lintegral_const, mul_one] using hbound
 
 end LedrappierYoung

@@ -26,10 +26,8 @@ import LedrappierYoung.SurfaceFormula
 import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.StrongFormula
-import LedrappierYoung.KernelEntropy
-import LedrappierYoung.KernelUniqueness
-import LedrappierYoung.AsymptoticCoupling
 import LedrappierYoung.PlaqueCoordinates
+import LedrappierYoung.ReferenceLaw
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

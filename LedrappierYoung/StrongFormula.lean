@@ -29,6 +29,7 @@ variable {d k q : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpac
     {U : Set X} {lam : Fin k → ℝ} {W : ∀ x : X, Fin k → Submodule ℝ (TangentSpace I(d) x)}
     {L : ℕ → Label X} {δ : ℕ → ℝ} {i : Fin k} {Q : Label X}
 
+omit [IsManifold I(d) 1 X] [RiemannianBundle TX(d,X)] in
 /-- For partial entropy even local leaf containment suffices. In
 particular we do not need to assume that the new label generates. -/
 theorem UnstableFlag.leaf_partial (H : UnstableFlag μ T U lam W q L δ)

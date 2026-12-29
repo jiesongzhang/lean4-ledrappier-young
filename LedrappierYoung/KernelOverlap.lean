@@ -20,7 +20,7 @@ namespace LedrappierYoung
 
 variable {X Y : Type} [mX : MeasurableSpace X] [MeasurableSpace Y]
 
-private theorem lintegral_fibre_ratio_le_aux [MeasurableEq Y]
+theorem lintegral_fibre_ratio_le_aux [MeasurableEq Y]
     (α ν : Measure X) [IsFiniteMeasure α] [IsFiniteMeasure ν]
     {b : X → Y} (hb : Measurable b) {S : Set X} (hS : MeasurableSet S) :
     (∫⁻ y, ν (S ∩ {z | b z = b y}) / α {z | b z = b y} ∂α) ≤ ν S := by

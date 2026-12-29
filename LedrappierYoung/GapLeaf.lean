@@ -38,15 +38,15 @@ variable {X : Type} [MetricSpace X] {d m : ℕ} [ChartedSpace V(d) X] [IsManifol
     {T : X ≃ X} {W : ∀ x : X, Submodule ℝ (TangentSpace I(d) x)}
     {x : X} {t s v : ℝ} {j k : V(m) → X}
 
-theorem SmoothPlaque.faster_germ (_hj : SmoothPlaque T W x t j) (hc : CapturesAt T x v j)
+theorem SmoothPlaque.faster_germ {m' : ℕ} {k : V(m') → X} (_hj : SmoothPlaque T W x t j) (hc : CapturesAt T x v j)
     (hk : SmoothPlaque T W x s k) (hvs : v < s) :
-    ∀ᶠ u in 𝓝 (0 : V(m)), ∃ w, ‖w‖ ≤ 1 ∧ j w = k u := by
+    ∀ᶠ u in 𝓝 (0 : V(m')), ∃ w, ‖w‖ ≤ 1 ∧ j w = k u := by
   obtain ⟨C, hC, htrack⟩ := hk.tracking
-  have h0 : (0 : V(m)) ∈ ball (0 : V(m)) 1 := mem_ball_self zero_lt_one
+  have h0 : (0 : V(m')) ∈ ball (0 : V(m')) 1 := mem_ball_self zero_lt_one
   have hcont : ContinuousAt k 0 :=
     hk.regular.continuousOn.continuousAt (isOpen_ball.mem_nhds h0)
   have hnear : Tendsto k (𝓝 0) (𝓝 x) := by rw [← hk.centre]; exact hcont
-  filter_upwards [hnear.eventually (hc C hC), ball_mem_nhds (0 : V(m)) zero_lt_one]
+  filter_upwards [hnear.eventually (hc C hC), ball_mem_nhds (0 : V(m')) zero_lt_one]
     with u hu hu'
   apply hu
   intro n

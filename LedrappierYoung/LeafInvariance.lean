@@ -45,8 +45,8 @@ local notation "V(" d ")" => EuclideanSpace ℝ (Fin d)
 local notation "I(" d ")" => 𝓘(ℝ, V(d))
 local notation "TX(" d "," X ")" => (fun x : X => TangentSpace I(d) x)
 
-variable {d k q : ℕ} [ChartedSpace V(d) X] [IsManifold I(d) 1 X]
-    [RiemannianBundle TX(d,X)] {f : X ≃ᵐ X} {U : Set X} {lam : Fin k → ℝ}
+variable {d k q : ℕ} [ChartedSpace V(d) X]
+    {f : X ≃ᵐ X} {U : Set X} {lam : Fin k → ℝ}
     {W : ∀ x : X, Fin k → Submodule ℝ (TangentSpace I(d) x)}
     {P : ℕ → Label X} {δ : ℕ → ℝ} {j : Fin k}
 

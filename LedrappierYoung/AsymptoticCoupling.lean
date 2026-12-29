@@ -28,7 +28,7 @@ theorem eq_of_asymptotic_marginals {γ : Measure (X × X)} [IsProbabilityMeasure
     (ht : MeasurePreserving T μ μ) (hν : MeasurePreserving T ν ν)
     (h : ∀ᵐ p ∂γ, Tendsto (fun n : ℕ => dist (T.symm^[n] p.1) (T.symm^[n] p.2))
       atTop (𝓝 0)) : ν = μ := by
-  letI : IsProbabilityMeasure ν := by
+  let : IsProbabilityMeasure ν := by
     rw [← h₂.map_eq]
     exact (Measure.isProbabilityMeasure_map_iff h₂.aemeasurable).mpr inferInstance
   apply ext_of_forall_integral_eq_of_IsFiniteMeasure
@@ -68,16 +68,15 @@ theorem eq_of_asymptotic_marginals {γ : Measure (X × X)} [IsProbabilityMeasure
   simp only [hint, integral_zero] at hconv
   exact sub_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds hconv)
 
-/-- A kernel defined on a sub-σ-algebra gives such a coupling by
+/-- A probability kernel gives such a coupling by
 integrating its values against the original probability. -/
-theorem eq_of_asymptotic_coupling {A : MeasurableSpace X}
-    {κ : @Kernel X X A mX} [IsMarkovKernel κ]
-    (hA : A ≤ mX) (ht : MeasurePreserving T μ μ) (hν : MeasurePreserving T ν ν)
+theorem eq_of_asymptotic_coupling {κ : Kernel X X} [IsMarkovKernel κ]
+    (ht : MeasurePreserving T μ μ) (hν : MeasurePreserving T ν ν)
     (hmix : ∀ s, MeasurableSet s → ν s = ∫⁻ x, κ x s ∂μ)
     (h : ∀ᵐ x ∂μ, ∀ᵐ y ∂κ x, Tendsto
       (fun n : ℕ => dist (T.symm^[n] x) (T.symm^[n] y)) atTop (𝓝 0)) :
     ν = μ := by
-  let K := κ.comap id (measurable_id'' hA)
+  let K := κ
   have hK : K ∘ₘ μ = ν := by
     ext s hs
     rw [Measure.bind_apply hs K.aemeasurable]
