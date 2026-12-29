@@ -49,16 +49,19 @@ theorem ac_hausdorff_iff (hn : 0 < n) :
     obtain ⟨k, hk⟩ := h l
     obtain ⟨U, hu, hsub, hsmall⟩ := exists_open_content hn hs
       (show (0 : ℝ≥0∞) < (k : ℝ≥0∞)⁻¹ by simp)
-      (show (0 : ℝ≥0∞) < (1/2 : ℝ≥0∞)^k by positivity)
+      (show (0 : ℝ≥0∞) < (1/2 : ℝ≥0∞)^k from pow_pos (by simp [div_eq_mul_inv]) k)
     exact (measure_mono hsub).trans (hk U ⟨hu, hsmall⟩)
 
 theorem measurableSet_ac_hausdorff [SecondCountableTopology X]
     {v : Y → Measure X} [∀ y, IsFiniteMeasure (v y)] (hv : Measurable v) (hn : 0 < n) :
     MeasurableSet {y | v y ≪ (μH[(n : ℝ)] : Measure X)} := by
   simp_rw [ac_hausdorff_iff hn]
-  rw [setOf_forall]
+  rw [ofPred_forall]
   refine MeasurableSet.iInter fun l => ?_
-  rw [setOf_exists]
-  exact MeasurableSet.iUnion fun k => measurableSet_forall_open hv (fun _ h => h.1) _
+  rw [ofPred_exists]
+  refine MeasurableSet.iUnion fun k => ?_
+  refine measurableSet_forall_open hv (A := {s : Set X | IsOpen s ∧
+    openContent X hn (k : ℝ≥0∞)⁻¹ s < (1/2 : ℝ≥0∞)^k}) ?_ _
+  exact fun _ h => h.1
 
 end LedrappierYoung

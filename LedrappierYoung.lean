@@ -87,6 +87,10 @@ import LedrappierYoung.ExponentialGrid
 import LedrappierYoung.MovingGrid
 import LedrappierYoung.SelectLabel
 import LedrappierYoung.ProfileCut
+import LedrappierYoung.GlobalPartition
+import LedrappierYoung.ComponentScale
+import LedrappierYoung.GlobalConstruction
+import LedrappierYoung.PesinFormula
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

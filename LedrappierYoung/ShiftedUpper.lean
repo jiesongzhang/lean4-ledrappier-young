@@ -56,6 +56,7 @@ theorem shifted_upper (R : RegularSplitting μ T A U k lam E rank) {x : X} (hx :
     by_cases hi : s < lam i
     · rw [ite_eq_left hi]
       simp [max_eq_left (sub_nonneg.mpr hi.le), mul_comm]
+      exact (sub_mul _ _ _).symm
     · rw [ite_eq_right hi]
       simp [max_eq_right (sub_nonpos.mpr (not_lt.mp hi))]
   exact fun c hc => volumeEnvelope_rate_upper b G (fun j => lam j.1 - s) hG hrate c
