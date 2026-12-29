@@ -28,8 +28,9 @@ import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.StrongFormula
 import LedrappierYoung.PlaqueCoordinates
 import LedrappierYoung.NormalizeTransport
-import LedrappierYoung.NormalizeKernel
 import LedrappierYoung.ReferenceAC
+import LedrappierYoung.WeightedFamily
+import LedrappierYoung.LogJacobian
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

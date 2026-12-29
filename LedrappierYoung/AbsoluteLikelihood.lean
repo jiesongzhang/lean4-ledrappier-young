@@ -63,12 +63,11 @@ theorem ae_le_of_lintegral_ratio_le {p q : ℕ → X → ℝ≥0∞}
 variable {Y : Type} [MeasurableSpace Y] [StandardBorelSpace Y]
 
 /-- Measurability of the observed fibre mass for a reference kernel. -/
-theorem measurable_fibre_mass {A : MeasurableSpace X} (hA : A ≤ mX)
-    (κ : @Kernel X X A mX) [IsMarkovKernel κ] {b : X → Y} (hb : Measurable b) :
+theorem measurable_fibre_mass (κ : Kernel X X) [IsMarkovKernel κ] {b : X → Y} (hb : Measurable b) :
     Measurable fun x => κ x {y | b y = b x} := by
   have he : MeasurableSet {z : X × X | b z.2 = b z.1} :=
     measurableSet_eq_fun (hb.comp measurable_snd) (hb.comp measurable_fst)
-  exact Kernel.measurable_kernel_prodMk_left (κ := κ.comap id (measurable_id'' hA)) he
+  exact Kernel.measurable_kernel_prodMk_left (κ := κ) he
 
 private theorem ae_fixed_likelihood (α ν : Measure X)
     [IsProbabilityMeasure α] [IsProbabilityMeasure ν] {b : ℕ → X → Y}
@@ -96,8 +95,8 @@ theorem ae_absolute_likelihood [StandardBorelSpace X] [IsProbabilityMeasure μ]
   let P (n : ℕ) (x : X) := (L.law μ x).real {y | b n y = b n x} ≤
     ((n : ℝ) + 1)^2 * (κ x).real {y | b n y = b n x}
   have hm (n) : MeasurableSet {x | P n x} :=
-    measurableSet_le (measurable_fibre_mass L.le (condExpKernel μ L.alg) (hb n)).ennreal_toReal
-      ((measurable_fibre_mass L.le κ (hb n)).ennreal_toReal.const_mul _)
+    measurableSet_le (measurable_fibre_mass ((condExpKernel μ L.alg).comap id (measurable_id'' L.le)) (hb n)).ennreal_toReal
+      ((measurable_fibre_mass (κ.comap id (measurable_id'' L.le)) (hb n)).ennreal_toReal.const_mul _)
   have hP : MeasurableSet {x | ∀ᶠ n in atTop, P n x} := by
     have he : {x | ∀ᶠ n in atTop, P n x} = ⋃ N : ℕ, ⋂ n ≥ N, {x | P n x} := by
       ext x

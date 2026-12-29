@@ -34,18 +34,19 @@ theorem normalize_kernel {X : Type} [mX : MeasurableSpace X] [StandardBorelSpace
   let f (x : X) := (M x univ)⁻¹ • M x
   have hf : Measurable f := by
     refine Measure.measurable_of_measurable_coe _ fun s hs => ?_
-    simp only [f, Measure.smul_apply, smul_eq_mul]
+    simp only [f, smul_apply, smul_eq_mul]
     exact hm.inv.mul (M.measurable_coe hs)
   let K : Kernel X X :=
     ⟨U.piecewise f (fun _ => μ), Measurable.piecewise hU hf measurable_const⟩
   have hK (x : X) : K x = U.piecewise f (fun _ => μ) x := rfl
-  letI : IsMarkovKernel K := by
+  let : IsMarkovKernel K := by
     refine ⟨fun x => ?_⟩
     rw [hK]
     by_cases hx : x ∈ U
     · rw [piecewise_eq_of_mem _ _ _ hx]
       refine ⟨?_⟩
-      rw [f, Measure.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hx.1 hx.2]
+      unfold f
+      rw [smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hx.1 hx.2]
     · rw [piecewise_eq_of_notMem _ _ _ hx]
       infer_instance
   refine ⟨K ∘ₖ condExpKernel μ L.alg, inferInstance, ?_⟩
@@ -55,7 +56,7 @@ theorem normalize_kernel {X : Type} [mX : MeasurableSpace X] [StandardBorelSpace
     obtain ⟨c, hc, hc', he⟩ := hy'
     rw [hK, piecewise_eq_of_mem _ _ _ (show y ∈ U from hy)]
     unfold f
-    rw [he, Measure.smul_apply, smul_eq_mul, smul_smul,
+    rw [he, smul_apply, smul_eq_mul, smul_smul,
       ENNReal.mul_inv (.inl hc) (.inl hc'), mul_comm c⁻¹, ENNReal.inv_mul_cancel_right hc hc']
   rw [Kernel.comp_apply, Measure.bind_congr_right heq, Measure.bind_const, measure_univ, one_smul]
 

@@ -27,8 +27,8 @@ theorem ae_reference_likelihood (κ : @Kernel X X L.alg mX) [IsMarkovKernel κ]
     ∀ᵐ x ∂μ, ∀ᶠ n : ℕ in atTop, (κ x).real {y | b n y = b n x} ≤
       ((n : ℝ) + 1)^2 * (L.law μ x).real {y | b n y = b n x} := by
   refine ae_le_of_lintegral_ratio_le (μ := μ)
-    (fun n => measurable_fibre_mass L.le κ (hb n))
-    (fun n => measurable_fibre_mass L.le (condExpKernel μ L.alg) (hb n))
+    (fun n => measurable_fibre_mass (κ.comap id (measurable_id'' L.le)) (hb n))
+    (fun n => measurable_fibre_mass ((condExpKernel μ L.alg).comap id (measurable_id'' L.le)) (hb n))
     (fun _ _ => measure_ne_top _ _) ?_
   intro n
   have h := lintegral_fibre_ratio_le (μ := μ) (L := L) κ (hb n) MeasurableSet.univ
