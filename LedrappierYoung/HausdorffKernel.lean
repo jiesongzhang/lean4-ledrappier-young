@@ -26,7 +26,7 @@ private theorem measurable_section_of_closed_tests {v : X → Measure X}
     Measurable (fun x => v x (Prod.mk x ⁻¹' B)) := by
   have hgen : (inferInstance : MeasurableSpace (X × X)) =
       MeasurableSpace.generateFrom {s : Set (X × X) | IsClosed s} := by
-    rw [BorelSpace.measurable_eq (X := X × X), borel_eq_generateFrom_isClosed]
+    rw [BorelSpace.measurable_eq (α := X × X), borel_eq_generateFrom_isClosed]
   induction B, hB using MeasurableSpace.induction_on_inter hgen isPiSystem_isClosed with
   | empty => exact hc _ isClosed_empty
   | basic B hB => exact hc B hB
