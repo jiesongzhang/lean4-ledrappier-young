@@ -15,6 +15,8 @@ open MeasureTheory
 
 namespace LedrappierYoung
 
+set_option maxHeartbeats 600000
+
 variable {X : Type} [MeasurableSpace X]
 
 /-- The distortion density is positive everywhere, so the weighted and
@@ -22,9 +24,10 @@ original measures are mutually absolutely continuous. -/
 theorem weight_equivalent (T : X ≃ᵐ X) {J : X → ℝ} (hJ : Measurable J)
     (x : X) (α : Measure X) :
     (α.withDensity (weight T J x) ≪ α) ∧ (α ≪ α.withDensity (weight T J x)) := by
-  have hw : Measurable (weight T J x) :=
-    (measurable_weight T hJ).comp ((show Measurable (fun _ : X => x) from
-      measurable_const).prodMk measurable_id)
+  have hw : Measurable (weight T J x) := by
+    have h := (measurable_weight T hJ).comp
+      ((show Measurable (fun _ : X => x) from measurable_const).prodMk measurable_id)
+    simpa only [Function.comp_def, id_eq] using h
   exact ⟨withDensity_absolutelyContinuous _ _, withDensity_absolutelyContinuous'
     hw.aemeasurable (ae_of_all _ fun y => (weight_pos T J x y).ne')⟩
 
@@ -48,9 +51,10 @@ theorem weight_transport {T : X ≃ᵐ X} {x : X} {J : X → ℝ} {α β : Measu
         ENNReal.ofReal (Real.exp (J x)) * α.withDensity (weight T J x) (T ⁻¹' s ∩ E) := by
   let ρ (y : X) := ENNReal.ofReal (Real.exp (J y))
   have hρ : Measurable ρ := hJ.exp.ennreal_ofReal
-  have hw (z : X) : Measurable (weight T J z) :=
-    (measurable_weight T hJ).comp ((show Measurable (fun _ : X => z) from
-      measurable_const).prodMk measurable_id)
+  have hw (z : X) : Measurable (weight T J z) := by
+    have h := (measurable_weight T hJ).comp
+      ((show Measurable (fun _ : X => z) from measurable_const).prodMk measurable_id)
+    simpa only [Function.comp_def, id_eq] using h
   have hc : Measurable (fun y => weight T J (T x) (T y)) := (hw (T x)).comp T.measurable
   have hβ : β = ((α.restrict E).withDensity ρ).map T := by
     ext s h

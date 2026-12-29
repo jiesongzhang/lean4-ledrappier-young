@@ -27,10 +27,8 @@ import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.StrongFormula
 import LedrappierYoung.PlaqueCoordinates
-import LedrappierYoung.NormalizeTransport
-import LedrappierYoung.ReferenceAC
-import LedrappierYoung.WeightedFamily
-import LedrappierYoung.LogJacobian
+import LedrappierYoung.LeafVolume
+import LedrappierYoung.BandJacobian
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

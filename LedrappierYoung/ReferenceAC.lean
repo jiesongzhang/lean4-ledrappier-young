@@ -29,7 +29,7 @@ theorem ae_reference_likelihood (κ : @Kernel X X L.alg mX) [IsMarkovKernel κ]
   refine ae_le_of_lintegral_ratio_le (μ := μ)
     (fun n => measurable_fibre_mass (κ.comap id (measurable_id'' L.le)) (hb n))
     (fun n => measurable_fibre_mass ((condExpKernel μ L.alg).comap id (measurable_id'' L.le)) (hb n))
-    (fun _ _ => measure_ne_top _ _) ?_
+    (fun _ _ => by unfold Label.law; exact measure_ne_top _ _) ?_
   intro n
   have h := lintegral_fibre_ratio_le (μ := μ) (L := L) κ (hb n) MeasurableSet.univ
   simp only [univ_inter, measure_univ, lintegral_const, mul_one] at h
