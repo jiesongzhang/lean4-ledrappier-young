@@ -54,6 +54,9 @@ import LedrappierYoung.OrbitVolume
 import LedrappierYoung.IteratedVolume
 import LedrappierYoung.AdaptedLog
 import LedrappierYoung.ChordRadius
+import LedrappierYoung.NormalizedVolume
+import LedrappierYoung.BandTube
+import LedrappierYoung.BandSaturation
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

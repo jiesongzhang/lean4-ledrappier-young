@@ -14,7 +14,7 @@ open MeasureTheory Metric
 
 namespace LedrappierYoung
 
-variable {X S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S]
+variable {X S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 
 /-- Logarithm of the volume factor of a linear isomorphism. -/
 noncomputable def blockLog (A : S ≃L[ℝ] S) : ℝ :=
@@ -47,10 +47,10 @@ theorem blockLog_adaptedStep (T : X ≃ X) (A P : X → S ≃L[ℝ] S) (x : X) :
 
 /-- If the inverse is nonexpanding, the image of the unit ball contains
 the unit ball. Haar measure then forces the volume factor to be at least one. -/
-theorem blockLog_nonneg {P : S ≃L[ℝ] S} (hp : ‖P.symm.toContinuousLinearMap‖ ≤ 1) :
+theorem blockLog_nonneg [FiniteDimensional ℝ S] {P : S ≃L[ℝ] S} (hp : ‖P.symm.toContinuousLinearMap‖ ≤ 1) :
     0 ≤ blockLog P := by
-  letI : MeasurableSpace S := borel S
-  letI : BorelSpace S := ⟨rfl⟩
+  let : MeasurableSpace S := borel S
+  let : BorelSpace S := ⟨rfl⟩
   let μ : Measure S := Measure.addHaar
   let B := ball (0 : S) 1
   have hB : B ⊆ P '' B := by

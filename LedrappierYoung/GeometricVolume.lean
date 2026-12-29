@@ -67,6 +67,19 @@ theorem exists_inGap {i : Fin k} (hs : StrictAnti lam) (hj : 0 < lam i) :
   refine ⟨b, h₀, hb', fun l hl => ?_⟩
   linarith only [hlow, hτ, (hband l (Finset.mem_Ioi.mpr hl)).2]
 
+theorem RegularSplitting.rank_Iic_pos {Z : Type} [MeasurableSpace Z]
+    {ν : Measure Z} [IsProbabilityMeasure ν] {S : Z ≃ᵐ Z} {A : Z → Matrix (Fin d) (Fin d) ℝ}
+    {Y : Set Z} {E₀ : Fin k → Z → Submodule ℝ V(d)}
+    (R : RegularSplitting ν S A Y k lam E₀ rank) (i : Fin k) : 0 < rank (Finset.Iic i) := by
+  obtain ⟨x, hx⟩ := R.full.exists
+  rw [← (R.band (Finset.Iic i)).rank x hx]
+  apply Nat.pos_of_ne_zero
+  intro h
+  have hle : E₀ i x ≤ ⨆ l ∈ Finset.Iic i, E₀ l x :=
+    le_iSup₂_of_le i (Finset.mem_Iic.mpr le_rfl) le_rfl
+  rw [Submodule.finrank_eq_zero.mp h] at hle
+  exact R.nonzero x hx i (bot_unique hle)
+
 theorem RegularSplitting.strong_volume (R : RegularSplitting μ T (gen a T) U k lam E rank)
     (P : MetricPatches a O B) (ht : Ergodic T μ) (hf : ContMDiff I(d) I(d) 1 T)
     (hi : ContMDiff I(d) I(d) 1 T.symm) {α : ℝ} (hh : ChartHolder d T.symm α)
@@ -74,15 +87,7 @@ theorem RegularSplitting.strong_volume (R : RegularSplitting μ T (gen a T) U k 
     HasStrongVolume μ T.toEquiv (lam i) (rank (Finset.Iic i)) := by
   obtain ⟨b, hb⟩ := exists_inGap R.strict hj
   obtain ⟨_, _, hL, _⟩ := R.lipschitz_both P hf hi hh
-  have hm : 0 < rank (Finset.Iic i) := by
-    obtain ⟨x, hx⟩ := R.full.exists
-    rw [← (R.band (Finset.Iic i)).rank x hx]
-    apply Nat.pos_of_ne_zero
-    intro h
-    have hle : E i x ≤ ⨆ l ∈ Finset.Iic i, E l x :=
-      le_iSup₂_of_le i (Finset.mem_Iic.mpr le_rfl) le_rfl
-    rw [Submodule.finrank_eq_zero.mp h] at hle
-    exact R.nonzero x hx i (bot_unique hle)
+  have hm := R.rank_Iic_pos i
   exact exists_strong_volume (T := T.toEquiv) (ht.toMeasurePreserving.symm T)
     hi.continuous hL hb hm ((R.leaf_geometry P ht hf hi hh i).and
       (R.full.mono fun x hx => R.tangent_rank x hx (Finset.Iic i)))
