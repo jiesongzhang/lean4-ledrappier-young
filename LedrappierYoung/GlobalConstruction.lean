@@ -21,6 +21,14 @@ local notation "V(" d ")" => EuclideanSpace ℝ (Fin d)
 local notation "I(" d ")" => 𝓘(ℝ, V(d))
 local notation "TX(" d "," X ")" => (fun x : X => TangentSpace I(d) x)
 
+/-- At almost every centre of almost every component with positive
+exponents, even points outside the regular set must satisfy containment. -/
+def WholeUnstableAtoms (d : ℕ) {X : Type} [MetricSpace X] [MeasurableSpace X]
+    [BorelSpace X] [CompactSpace X] [ChartedSpace V(d) X] [RiemannianBundle TX(d,X)]
+    (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ᵐ X) (Q : Label X) : Prop :=
+  ∀ᵐ x ∂μ, ∀ χ, LeastPositive d (ergodicComponentKernel μ T x) T χ →
+    ∀ᵐ y ∂ergodicComponentKernel μ T x, ∀ z, Q.l y = Q.l z → z ∈ strongLeaf T.toEquiv χ y
+
 variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X}
     [ChartedSpace V(d) X] [IsManifold I(d) 1 X] [RiemannianBundle TX(d,X)]
@@ -29,7 +37,7 @@ variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
     (hf : ContMDiff I(d) I(d) 1 T) (hi : ContMDiff I(d) I(d) 1 T.symm)
     {α : ℝ} (hh : ChartHolder d T α) :
-    (∃ m, UnstableDimension d μ T m) ∧ ∃ Q, UnstablePartition d μ T Q ∧
+    (∃ m, UnstableDimension d μ T m) ∧ ∃ Q, UnstablePartition d μ T Q ∧ WholeUnstableAtoms d μ T Q ∧
       Q.alg ≤ MeasurableSpace.comap T Q.alg ∧
       ‹MeasurableSpace X› ≤ eventuallyMeasurableSpace
         (⨆ n : ℕ, Q.alg.comap (T^[n])) (ae μ) := by
@@ -75,7 +83,17 @@ theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
       exact congrArg profileCut he
     obtain ⟨Q, hincQ, hQ⟩ := select_increasing_label L (f := c) (measurable_profileCut hF)
       (T := T) hci hinc
-    refine ⟨Q, ?_, hincQ, ?_⟩
+    have hg := ae_all_iff.mpr hL
+    have hl := ae_ae_condExpKernel (MeasurableSpace.invariants_le T) hg
+    have hall : WholeUnstableAtoms d μ T Q := by
+      filter_upwards [hscale, hown, hl] with x hx he hu'
+      intro χ hχ
+      filter_upwards [he, hu', (hx.2 χ hχ).2] with y hy hgrid hgap z hz
+      have h' := ((hQ y z).mp hz).2
+      rw [show c y = c x from congrArg profileCut hy] at h'
+      rw [← hgap]
+      exact (hgrid (c x)).1 z h'
+    refine ⟨Q, ?_, hall, hincQ, ?_⟩
     swap
     · refine generating_of_fast_fibres (L := Q) (T := T.toEquiv) ht T.symm.measurable
         (W := Set.univ) (Eventually.of_forall fun _ => trivial) ?_
@@ -85,25 +103,19 @@ theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
     · filter_upwards [ae_all_iff.mpr hL, ae_same_label (μ := μ) Q.meas] with x hx hq
       filter_upwards [hq] with y hy
       exact dist_tendsto_zero ((hx (c x)).1 y ((hQ x y).mp hy.symm).2) (gridRate_pos _).le
-    · have hg := ae_all_iff.mpr hL
-      have hl := ae_ae_condExpKernel (MeasurableSpace.invariants_le T) hg
-      filter_upwards [hscale, hown, hl] with x hx he hu'
+    · filter_upwards [hscale, hown, hl, hall] with x hx he hu' ha
       intro χ hχ
-      obtain ⟨hb, hgap⟩ := hx.2 χ hχ
-      obtain ⟨Y, hY, hs⟩ := conull_points (he.and (hu'.and hgap))
+      have hb := (hx.2 χ hχ).1
+      obtain ⟨Y, hY, hs⟩ := conull_points (he.and (hu'.and (ha χ hχ)))
       have hc (y : X) (hy : y ∈ Y) : c y = c x := congrArg profileCut (hs y hy).1
       refine ⟨Y, hY, fun y hy => ?_⟩
-      obtain ⟨h₁, ⟨δ, hδ, h₂⟩⟩ := (hs y hy).2.1 (c x)
+      obtain ⟨_, δ, hδ, h₂⟩ := (hs y hy).2.1 (c x)
       constructor
       · refine ⟨3 * gridRate (c x), mul_pos (by norm_num) (gridRate_pos _),
           hb, δ, hδ, fun z hz _ h => (hQ y z).mpr ?_⟩
         exact ⟨(hc y hy).trans (hc z hz).symm, by rw [hc y hy]; exact h₂ z h⟩
       · intro v hv hvχ
         refine ⟨1, zero_lt_one, fun z _ _ h => ?_⟩
-        have h' := ((hQ y z).mp h).2
-        rw [hc y hy] at h'
-        have hh' := h₁ z h'
-        rw [(hs y hy).2.2] at hh'
-        exact hh' v hv hvχ
+        exact (hs y hy).2.2 z h v hv hvχ
 
 end LedrappierYoung

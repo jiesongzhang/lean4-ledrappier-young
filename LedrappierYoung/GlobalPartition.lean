@@ -59,6 +59,17 @@ theorem ac_hausdorff_zero (ν : Measure X) : ν ≪ (μH[0] : Measure X) := by
   · exact (not_le_of_gt zero_lt_one
       ((Measure.one_le_hausdorffMeasure_zero_of_nonempty h).trans hs.le)).elim
 
+/-- A component determines its unstable dimension independently of
+the growth observable, frame and choice of subordinate label. -/
+theorem UnstableDimension.unique {m n : X → ℕ} (hm : UnstableDimension d μ T m)
+    (hn : UnstableDimension d μ T n) : m =ᵐ[μ] n := by
+  filter_upwards [hm.2.2, hn.2.2] with x hx hy
+  by_cases h : ∃ χ, LeastPositive d (ergodicComponentKernel μ T x) T χ
+  · obtain ⟨χ, hχ⟩ := h
+    obtain ⟨_, ha, hb⟩ := ((hx.1.2 χ hχ).and (hy.1.2 χ hχ)).exists
+    exact Nat.cast_injective (R := ℝ≥0∞) (ha.symm.trans hb)
+  · exact (Nat.eq_zero_of_not_pos (mt hx.1.1 h)).trans (Nat.eq_zero_of_not_pos (mt hy.1.1 h)).symm
+
 theorem IsUnstableDimension.test {m : ℕ} (hm : IsUnstableDimension d μ T m)
     (hQ : ∀ χ, LeastPositive d μ T χ → LeafPartition μ T.toEquiv χ Q) :
     UnstableAC d μ T ↔ ∀ᵐ y ∂μ, Q.law μ y ≪ (μH[(m : ℝ)] : Measure X) := by

@@ -35,7 +35,9 @@ theorem select_increasing_label {X : Type} [MeasurableSpace X] [Nonempty X]
       rwa [show (fun x => f (T x)) = f from funext hi] at h
     apply Measurable.comap_le
     change Measurable[σ ()] (fun x => (f x, g x))
-    refine hf'.prodMk (Measurable.of_eval (f := g) fun i => ?_)
+    apply hf'.prodMk
+    apply Measurable.of_eval
+    intro i
     have : Nonempty (L i).Y := ⟨(L i).l z⟩
     have hh : Measurable[MeasurableSpace.comap T (L i).alg] (L i).l :=
       measurable_iff_comap_le.mpr (hL i)

@@ -14,12 +14,13 @@ Lyapunov spectrum or entropy.
 | Ergodic | [ledrappier_young_volume_C2](LedrappierYoung/VolumeFormula.lean) | Both volume flags, disk exhaustions and the absolute continuity dichotomy at every positive level |
 | Ergodic | [ledrappier_young_partI_C2](LedrappierYoung/VolumeFormula.lean) | Entropy equality iff unstable absolute continuity for any realization of the tangent spectrum |
 | Arbitrary | [ledrappier_young_volume_integrated_C2](LedrappierYoung/IntegratedVolume.lean) | Integrated Ruelle bound with equality iff almost every ergodic component has unstable absolute continuity |
-| Ergodic | [ledrappier_young_strong_C2](LedrappierYoung/StrongFormula.lean) | Both smooth flags, gap independence and intrinsic conditional dimensions and partial entropies |
-| Arbitrary | [ledrappier_young_strong_integrated_C2](LedrappierYoung/StrongFormula.lean) | Integrated formula and the strong formula on almost every ergodic component |
-| Ergodic | [ledrappier_young_smooth_C2](LedrappierYoung/SmoothFormula.lean) | [SmoothFormula](LedrappierYoung/SmoothFormula.lean) in both directions and equality of entropies |
-| Arbitrary | [ledrappier_young_smooth_integrated_C2](LedrappierYoung/SmoothFormula.lean) | Integrated formula and both smooth flags on almost every ergodic component |
-| Ergodic | [ledrappier_young_ergodic_C2](LedrappierYoung/AllSpectra.lean) | [TwoSidedFormula](LedrappierYoung/NeutralFormula.lean) |
-| Arbitrary | [ledrappier_young_integrated_C2](LedrappierYoung/AllMeasures.lean) | [IntegratedFormula](LedrappierYoung/ComponentFormula.lean) |
+
+The [strong partition](LedrappierYoung/StrongFormula.lean) and
+[smooth plaque](LedrappierYoung/SmoothFormula.lean) theorems isolate
+the geometric conclusions. For the entropy and dimension sums alone
+see [AllSpectra](LedrappierYoung/AllSpectra.lean) in the ergodic case
+and [AllMeasures](LedrappierYoung/AllMeasures.lean) for arbitrary
+invariant probabilities.
 
 For C¹ diffeomorphisms with locally Hölder derivative in charts, use
 [ledrappier_young_pesin](LedrappierYoung/PesinFormula.lean) and
@@ -237,7 +238,10 @@ combines the two arguments and retains the local disk conclusion.
 
 [PesinFormula](LedrappierYoung/PesinFormula.lean) constructs a measurable
 invariant dimension $m(x)$ and one measurable, increasing, generating
-unstable partition. Its one-step conditional entropy is $h_\mu(f)$.
+unstable partition. On almost every component with a positive exponent,
+the entire atom of a typical centre lies in its unstable leaf, even
+when points in the atom fail the regularity tests. The partition's
+one-step conditional entropy is $h_\mu(f)$.
 For **any** [unstable partition](LedrappierYoung/GlobalPartition.lean)
 $Q$ in the stated sense, including non-increasing ones, it gives
 
@@ -252,7 +256,8 @@ Here $p$ is measurable, invariant and integrable. On almost every
 ergodic component $\mu_x$, the number $p(x)$ is the sum of positive
 exponents with full multiplicities at $\mu_x$-almost every point.
 [Two-sided tangent rates](LedrappierYoung/PointwiseSpectrum.lean)
-determine this number uniquely. The conditional law on the right
+determine this number uniquely. The [unstable dimension](LedrappierYoung/GlobalPartition.lean)
+is also unique up to almost sure equality. The conditional law on the right
 is taken **under the original measure** $\mu$.
 
 [ObservableSum](LedrappierYoung/ObservableSum.lean) also gives an orbit
@@ -1462,8 +1467,9 @@ lake build
 lake env lean -DwarningAsError=true test/Axioms.lean
 ```
 
-Import `LedrappierYoung` for all results. The audit checks the dependencies
-of project declarations and the 19 vendored modules against `propext`, `Classical.choice` and `Quot.sound`.
+Import `LedrappierYoung` for all results. The audit checks every declaration
+in the listed project and vendored modules, including private helpers.
+It prints the axiom dependencies of the main theorems and allows only `propext`, `Classical.choice` and `Quot.sound`.
 The reused partition and entropy modules retain the `InvariantGraphs` namespace.
 
 ## Reference and provenance

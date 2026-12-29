@@ -74,10 +74,17 @@ private theorem measurableSet_scalar_limit {Y : Type} [MeasurableSpace Y]
       obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
       obtain ⟨N, hN⟩ := h k
       exact eventually_atTop.mpr ⟨N, fun n hn => (hN n hn).trans hk⟩
-  simp_rw [he, ofPred_forall, ofPred_exists]
-  exact MeasurableSet.iInter fun _ => MeasurableSet.iUnion fun _ =>
-    MeasurableSet.iInter fun n => MeasurableSet.iInter fun _ =>
-      measurableSet_lt ((hv n).dist hf) measurable_const
+  simp_rw [he]
+  rw [ofPred_forall]
+  refine MeasurableSet.iInter fun k => ?_
+  rw [ofPred_exists]
+  refine MeasurableSet.iUnion fun N => ?_
+  rw [ofPred_forall]
+  refine MeasurableSet.iInter fun n => ?_
+  by_cases hn : N ≤ n
+  · simp only [hn, true_implies]
+    exact measurableSet_lt ((hv n).dist hf) measurable_const
+  · simp [hn]
 
 /-- The limsup defining the statistic is an ordinary limit for the
 original invariant probability, in every bounded Riemannian frame. -/

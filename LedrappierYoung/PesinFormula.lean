@@ -27,7 +27,8 @@ def PesinFormula (d : ℕ) {X : Type} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] [CompactSpace X] [ChartedSpace V(d) X] [IsManifold I(d) 1 X]
     [RiemannianBundle TX(d,X)] (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ᵐ X) : Prop :=
   IntegratedVolume d μ T ∧ (∃ m, UnstableDimension d μ T m) ∧
-    (∃ Q, UnstablePartition d μ T Q ∧ Q.alg ≤ MeasurableSpace.comap T Q.alg ∧
+    (∃ Q, UnstablePartition d μ T Q ∧ WholeUnstableAtoms d μ T Q ∧
+      Q.alg ≤ MeasurableSpace.comap T Q.alg ∧
       ‹MeasurableSpace X› ≤ eventuallyMeasurableSpace
         (⨆ n : ℕ, Q.alg.comap (T^[n])) (ae μ)) ∧
     (∀ Q, UnstablePartition d μ T Q → Q.alg ≤ MeasurableSpace.comap T Q.alg →

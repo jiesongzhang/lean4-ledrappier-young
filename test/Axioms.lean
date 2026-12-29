@@ -454,3 +454,9 @@ run_cmd do
   for mod in sources do
     unless counts.contains mod do throwError "No declarations checked in {mod}"
   logInfo m!"Axiom audit passed for {total} declarations across {sources.size} modules."
+
+-- Keep the main statements and their transitive axiom dependencies visible in CI.
+#print axioms LedrappierYoung.ledrappier_young_volume_C2
+#print axioms LedrappierYoung.ledrappier_young_partI_C2
+#print axioms LedrappierYoung.VolumeFlag.pesin_iff_plaque_ac
+#print axioms LedrappierYoung.ledrappier_young_pesin_C2
