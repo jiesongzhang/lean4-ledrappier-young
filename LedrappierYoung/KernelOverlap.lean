@@ -47,13 +47,15 @@ private theorem lintegral_fibre_ratio_le_aux [MeasurableEq Y]
           funext y
           by_cases h : b y = b z
           · have hy : z ∈ S ∩ E y := ⟨hz, h.symm⟩
-            rw [u, indicator_of_mem hy, indicator_of_mem (show y ∈ E z from h)]
+            unfold u
+            rw [indicator_of_mem hy, indicator_of_mem (show y ∈ E z from h)]
             simp only [E, h]
           · have hy : z ∉ S ∩ E y := fun h' => h (Eq.symm h'.2)
-            rw [u, indicator_of_notMem hy, indicator_of_notMem (show y ∉ E z from h)]
+            unfold u
+            rw [indicator_of_notMem hy, indicator_of_notMem (show y ∉ E z from h)]
         rw [he, lintegral_indicator_const (hE z), indicator_of_mem hz, mul_comm]
         exact ENNReal.mul_inv_le_one _
-      · have he (y) : u y z = 0 := indicator_of_notMem (fun h => hz h.1) _
+      · have he (y) : u y z = 0 := indicator_of_notMem (show z ∉ S ∩ E y from fun h => hz h.1) _
         simp only [he, lintegral_zero, indicator_of_notMem hz, le_refl]
     _ = ν S := lintegral_indicator_one hS
 

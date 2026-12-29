@@ -15,7 +15,7 @@ place the second in a contracting neighbourhood.
 -/
 
 open MeasureTheory ProbabilityTheory Metric Filter Set InvariantGraphs
-open SmoothDynamics.FastLeaves SmoothDynamics.ConditionalPlaques
+open SmoothDynamics.ConditionalTower SmoothDynamics.FastLeaves SmoothDynamics.ConditionalPlaques
 open scoped Topology
 
 namespace LedrappierYoung

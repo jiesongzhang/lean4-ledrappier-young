@@ -21,7 +21,7 @@ namespace LedrappierYoung
 variable {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] {d : ℝ}
 
 section
-variable [TopologicalSpace.SecondCountableTopology X]
+variable [SecondCountableTopology X]
     {α β : Measure X} [IsProbabilityMeasure α] [IsProbabilityMeasure β]
 
 /-- Local dimension passes across any part of the second law which
@@ -113,7 +113,7 @@ theorem countable_dimension_transfer {Y Z : Set X}
       intro N hm hn
       have hzero : (J.law μ y).real N = 0 := by
         have h := hle N hm
-        rw [measureReal_eq_zero_iff.mpr hn] at h
+        rw [(measureReal_eq_zero_iff).mpr hn] at h
         exact le_antisymm (le_of_not_gt fun hp => (mul_pos hc hp).not_ge h) measureReal_nonneg
       rw [← measureReal_eq_zero_iff, ← hlaw]
       exact (hres N hm).trans (by change _ * (J.law μ y).real N = 0; rw [hzero, mul_zero])

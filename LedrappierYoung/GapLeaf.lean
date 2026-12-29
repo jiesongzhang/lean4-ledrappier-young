@@ -38,7 +38,7 @@ variable {X : Type} [MetricSpace X] {d m : ℕ} [ChartedSpace V(d) X] [IsManifol
     {T : X ≃ X} {W : ∀ x : X, Submodule ℝ (TangentSpace I(d) x)}
     {x : X} {t s v : ℝ} {j k : V(m) → X}
 
-theorem SmoothPlaque.faster_germ (hj : SmoothPlaque T W x t j) (hc : CapturesAt T x v j)
+theorem SmoothPlaque.faster_germ (_hj : SmoothPlaque T W x t j) (hc : CapturesAt T x v j)
     (hk : SmoothPlaque T W x s k) (hvs : v < s) :
     ∀ᶠ u in 𝓝 (0 : V(m)), ∃ w, ‖w‖ ≤ 1 ∧ j w = k u := by
   obtain ⟨C, hC, htrack⟩ := hk.tracking

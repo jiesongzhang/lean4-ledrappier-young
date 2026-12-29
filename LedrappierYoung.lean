@@ -25,12 +25,11 @@ import LedrappierYoung.SaddleFormula
 import LedrappierYoung.SurfaceFormula
 import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
-import LedrappierYoung.LeafInvariance
-import LedrappierYoung.GapLeaf
-import LedrappierYoung.OverlapEntropy
-import LedrappierYoung.GlobalAtom
-import LedrappierYoung.LeafGeometry
-import LedrappierYoung.KernelOverlap
+import LedrappierYoung.StrongFormula
+import LedrappierYoung.KernelEntropy
+import LedrappierYoung.KernelUniqueness
+import LedrappierYoung.AsymptoticCoupling
+import LedrappierYoung.PlaqueCoordinates
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
