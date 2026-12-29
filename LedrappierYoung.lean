@@ -72,6 +72,13 @@ import LedrappierYoung.VolumeFormula
 import LedrappierYoung.PointwiseSpectrum
 import LedrappierYoung.ComponentTransfer
 import LedrappierYoung.ComponentVolume
+import LedrappierYoung.IntegratedVolume
+import LedrappierYoung.ComponentLaw
+import LedrappierYoung.OpenTests
+import LedrappierYoung.ContentTail
+import LedrappierYoung.HausdorffAC
+import LedrappierYoung.OpenContentNull
+import LedrappierYoung.AsymptoticComponent
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

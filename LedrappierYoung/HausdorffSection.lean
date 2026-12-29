@@ -21,15 +21,15 @@ namespace LedrappierYoung
 
 variable {X : Type} [MetricSpace X] {n : ℕ}
 
-private def openCost (n : ℕ) (r : ℝ≥0∞) (s : Set X) : ℝ≥0∞ := by
+def openCost (n : ℕ) (r : ℝ≥0∞) (s : Set X) : ℝ≥0∞ := by
   classical
   exact if IsOpen s ∧ ediam s ≤ r then ediam s ^ n else ∞
 
-private def openContent (X : Type) [MetricSpace X] (hn : 0 < n) (r : ℝ≥0∞) :
+def openContent (X : Type) [MetricSpace X] (hn : 0 < n) (r : ℝ≥0∞) :
     OuterMeasure X :=
   OuterMeasure.ofFunction (openCost n r) (by simp [openCost, zero_pow hn.ne'])
 
-private theorem pre_le_openContent (hn : 0 < n) (r : ℝ≥0∞) :
+theorem pre_le_openContent (hn : 0 < n) (r : ℝ≥0∞) :
     OuterMeasure.mkMetric'.pre (fun s : Set X => ediam s ^ n) r ≤ openContent X hn r := by
   rw [openContent, OuterMeasure.le_ofFunction]
   intro s
@@ -39,7 +39,7 @@ private theorem pre_le_openContent (hn : 0 < n) (r : ℝ≥0∞) :
     exact OuterMeasure.mkMetric'.pre_le h.2
   · exact le_top
 
-private theorem openContent_le_mkMetric (hn : 0 < n) {r : ℝ≥0∞} (hr : 0 < r) :
+theorem openContent_le_mkMetric (hn : 0 < n) {r : ℝ≥0∞} (hr : 0 < r) :
     openContent X hn r ≤ OuterMeasure.mkMetric (fun d => d ^ n) := by
   obtain ⟨r', hr', hlt⟩ := exists_between hr
   refine OuterMeasure.le_mkMetric _ _ r' hr' fun s hs => ?_
@@ -64,7 +64,7 @@ private theorem openContent_le_mkMetric (hn : 0 < n) {r : ℝ≥0∞} (hr : 0 < 
     _ = ediam (thickening ε s) ^ n := by rw [openCost, ite_eq_left ho]
     _ ≤ _ := pow_le_pow_left' hd n
 
-private theorem hausdorff_eq_iSup_openContent [MeasurableSpace X] [BorelSpace X]
+theorem hausdorff_eq_iSup_openContent [MeasurableSpace X] [BorelSpace X]
     (hn : 0 < n) (s : Set X) :
     μH[(n : ℝ)] s = ⨆ k : ℕ, openContent X hn (k : ℝ≥0∞)⁻¹ s := by
   rw [Measure.hausdorffMeasure, ← OuterMeasure.coe_mkMetric]

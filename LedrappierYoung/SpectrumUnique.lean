@@ -24,7 +24,11 @@ variable {d k k' : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X]
 
 theorem rank_eq (S : TangentSpectrum μ T U lam W) (hx : x ∈ U) (hz : z ∈ U) (i : Fin k) :
     Module.finrank ℝ (W x i) = Module.finrank ℝ (W z i) := by
-  simpa using S.ranks x hx z hz {i}
+  have e (y : X) : (⨆ j ∈ ({i} : Finset (Fin k)), W y j) = W y i := by
+    rw [← Finset.sup_eq_iSup, Finset.sup_singleton]
+  have h := S.ranks x hx z hz {i}
+  rw [e x, e z] at h
+  exact h
 
 private theorem match_rate (S : TangentSpectrum μ T U lam W)
     (S' : TangentSpectrum μ T U' lam' W') (hz : z ∈ U) (hz' : z ∈ U') (i : Fin k) :
