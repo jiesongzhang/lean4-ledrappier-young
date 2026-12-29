@@ -2,16 +2,20 @@
 
 [![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg?branch=ly%2Fsmooth-plaques)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
+[Comparison with the 1985 papers](SEMANTICS.md) · [Checked proof snapshot](https://github.com/jiesongzhang/lean4-ledrappier-young/tree/dc78ce3c0bebc3283dddd1f51cfe70f00e736070) · [Verification log](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/runs/52530890679)
+
 ## All tangent spectra in every finite dimension
 
-Let $f$ be a C² diffeomorphism of a compact Riemannian manifold without
-boundary. The following theorems impose no restriction on the
+Let $f$ be a C² diffeomorphism of a compact connected Riemannian manifold
+without boundary. The following theorems impose no restriction on the
 Lyapunov spectrum or entropy.
 
 | Invariant probability | Theorem | Conclusion |
 | --- | --- | --- |
 | Arbitrary | [ledrappier_young_pesin_C2](LedrappierYoung/PesinFormula.lean) | Integrated entropy equality iff absolute continuity for the original probability, with a constructed global partition |
 | Ergodic | [ledrappier_young_volume_C2](LedrappierYoung/VolumeFormula.lean) | Both volume flags, disk exhaustions and the absolute continuity dichotomy at every positive level |
+| Ergodic | [VolumeFlag.exists_plaqueSubordinate](LedrappierYoung/PlaqueSubordinate.lean) | An increasing partition with whole-atom containment and an open plaque neighbourhood at each positive level, chosen separately |
+| Ergodic | [VolumeFlag.pesin_iff_all_plaqueSubordinate](LedrappierYoung/PlaqueSubordinate.lean) | Entropy equality iff every such partition at the last positive level has absolutely continuous conditional laws in plaque coordinates |
 | Ergodic | [ledrappier_young_partI_C2](LedrappierYoung/VolumeFormula.lean) | Entropy equality iff unstable absolute continuity for any realization of the tangent spectrum |
 | Arbitrary | [ledrappier_young_volume_integrated_C2](LedrappierYoung/IntegratedVolume.lean) | Integrated Ruelle bound with equality iff almost every ergodic component has unstable absolute continuity |
 
@@ -35,6 +39,9 @@ import LedrappierYoung
 #check LedrappierYoung.ledrappier_young_volume_C2
 #print LedrappierYoung.VolumeLevel
 #check LedrappierYoung.VolumeFlag.pesin_iff_plaque_ac
+#print LedrappierYoung.PlaqueSubordinate
+#check LedrappierYoung.VolumeFlag.exists_plaqueSubordinate
+#check LedrappierYoung.VolumeFlag.pesin_iff_all_plaqueSubordinate
 #print LedrappierYoung.StronglySubordinate
 #check LedrappierYoung.ledrappier_young_smooth_integrated_C2
 #print LedrappierYoung.SmoothPlaque
@@ -59,7 +66,7 @@ $$
 ### Entropy equality and leaf volume
 
 Let $m_i=\dim F_i$ and $b_i=\sum_{j\le i}\chi_j\dim E_j$. For every
-positive level and every subordinate label $Q$, the same
+positive level and every strongly subordinate label $Q$, the same
 [volume flag](LedrappierYoung/VolumeFlag.lean) gives
 
 $$
@@ -186,6 +193,16 @@ an improved rate to every point passing the slower test. The recurrence
 sets are defined by ambient distances, so the proof does not select
 a measurable family of parametrizations.
 
+[PlaqueSubordinate](LedrappierYoung/PlaqueSubordinate.lean) tests the entire
+atom and an open plaque neighbourhood at almost every centre. For an ergodic
+measure there is an increasing label of this kind at each positive level.
+The [grid construction](LedrappierYoung/IncreasingGrid.lean) uses two
+thresholds in the same spectral gap, however narrow. The slower test puts
+the entire atom inside the leaf. A faster disk gives the interior estimate
+after shrinking its parameter ball. These labels are chosen separately.
+The universal absolute continuity criterion at the last positive level
+therefore has witnesses even with this full neighbourhood requirement.
+
 [StronglySubordinate](LedrappierYoung/StrongPartition.lean) tests a
 measurable label on a common conull set. Each atom lies in $W^i(x)$
 and contains a neighbourhood of $x$ in one C¹ bi-Lipschitz plaque
@@ -240,7 +257,9 @@ combines the two arguments and retains the local disk conclusion.
 invariant dimension $m(x)$ and one measurable, increasing, generating
 unstable partition. On almost every component with a positive exponent,
 the entire atom of a typical centre lies in its unstable leaf, even
-when points in the atom fail the regularity tests. The partition's
+when points in the atom fail the regularity tests. The neighbourhood
+condition for this global partition is relative to a componentwise
+conull set. The partition's
 one-step conditional entropy is $h_\mu(f)$.
 For **any** [unstable partition](LedrappierYoung/GlobalPartition.lean)
 $Q$ in the stated sense, including non-increasing ones, it gives
@@ -1489,5 +1508,6 @@ The [conditional entropy lemmas](https://github.com/jiesongzhang/lean4-smooth-dy
 were proved independently with natural logarithms.
 
 This project uses AI-assisted proofs and documentation. Lean checks the stated
-theorems. Their relation to the smooth theorem requires mathematical review.
+theorems. See the [statement review](SEMANTICS.md) for the comparison with
+the original partitions, leaf metrics and nonergodic quantifiers.
 Released under [Apache-2.0](LICENSE).
