@@ -56,7 +56,9 @@ theorem leaf_jacobian_change (ht : MeasurePreserving T μ μ)
   filter_upwards [hv, ht.quasiMeasurePreserving.ae hv, hchange] with x hx htx hc s hs
   have hsub : T ⁻¹' s ∩ T ⁻¹' A (T x) ⊆ A x := fun _ hy => hl.factorsThrough hy.2
   change V (T x) s = ∫⁻ y in T ⁻¹' s ∩ T ⁻¹' A (T x), ENNReal.ofReal (Real.exp (J y)) ∂V x
-  rw [htx, Measure.restrict_apply hs, hc _ (hs.inter (hm (T x))), preimage_inter, hx,
+  rw [htx, Measure.restrict_apply hs, hc _ (hs.inter (hm (T x))), preimage_inter, hx]
+  symm
+  rw [
     Measure.restrict_restrict ((T.measurable hs).inter (T.measurable (hm (T x)))),
     inter_eq_left.mpr hsub]
 

@@ -34,6 +34,10 @@ import LedrappierYoung.PlaqueTransport
 import LedrappierYoung.LeafJacobianChange
 import LedrappierYoung.DiskExhaustion
 import LedrappierYoung.DimensionRigidity
+import LedrappierYoung.GlobalLeaf
+import LedrappierYoung.GeometricVolume
+import LedrappierYoung.BoundedDensity
+import LedrappierYoung.LeafAC
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

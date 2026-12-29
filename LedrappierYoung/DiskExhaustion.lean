@@ -65,7 +65,7 @@ theorem LeafGeometry.exhaust (G : LeafGeometry T lam i W x) (hb : InGap lam i b)
     exact G.mem ht hj (by simpa using (mem_ball.mp hu).le)
   · have hg : InGap lam i a := ⟨hb.1.trans hba, ha, fun l hl => (hb.2.2 l hl).trans hba⟩
     rw [← G.tail_eq hg, preimage_iUnion]
-    exact iUnion_subset fun n => ((hstep n (J n)).2).trans (subset_iUnion _ (n+1))
+    exact iUnion_subset fun n => ((hstep n (J n)).2).trans (subset_iUnion (fun l => (J l).val '' ball 0 1) (n+1))
 
 variable [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ]
