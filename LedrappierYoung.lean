@@ -26,6 +26,8 @@ import LedrappierYoung.SurfaceFormula
 import LedrappierYoung.SmoothFormula
 import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.LeafInvariance
+import LedrappierYoung.GapLeaf
+import LedrappierYoung.OverlapEntropy
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
