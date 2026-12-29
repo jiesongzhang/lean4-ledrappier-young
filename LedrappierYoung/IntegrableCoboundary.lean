@@ -40,13 +40,14 @@ theorem integral_zero_of_measurable_coboundary {X : Type} [MeasurableSpace X]
     rw [hx, Real.norm_eq_abs, Real.norm_eq_abs]
     refine (abs_max_sub_max_le_abs (min (g (T x)) (n : ℝ))
       (min (g x) (n : ℝ)) (-(n : ℝ))).trans ?_
-    simpa only [sub_self, abs_zero, max_eq_left (abs_nonneg _)] using
+    simpa only [sub_self, abs_zero, max_eq_left (abs_nonneg (g (T x) - g x))] using
       abs_min_sub_min_le_max (g (T x)) (n : ℝ) (g x) (n : ℝ)
   have hu (x : X) : ∀ᶠ n in atTop, u n x = g x := by
     filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually
       (eventually_ge_atTop |g x|)] with n hn
     obtain ⟨h₁, h₂⟩ := abs_le.mp hn
-    rw [u, min_eq_left h₂, max_eq_left h₁]
+    unfold u
+    rw [min_eq_left h₂, max_eq_left h₁]
   have hlim : ∀ᵐ x ∂μ, Tendsto (fun n => F n x) atTop (𝓝 (f x)) := by
     filter_upwards [he] with x hx
     apply tendsto_const_nhds.congr'

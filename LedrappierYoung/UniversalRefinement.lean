@@ -65,7 +65,7 @@ theorem mass_comparison_bound (α β : Measure X) [IsProbabilityMeasure α]
     β.real {x | K * β.real (ball x (2 * r)) < α.real (ball x r)} ≤ 1 / K := by
   let A := {x | K * β.real (ball x (2 * r)) < α.real (ball x r)}
   obtain ⟨s, hs, hd, hcover⟩ := separated_ball_cover A hr
-  letI : Countable s := Pairwise.countable_of_isOpen_disjoint
+  let : Countable s := Pairwise.countable_of_isOpen_disjoint
     (s := fun x : s => ball x.val r) hd (fun _ => isOpen_ball)
     (fun x => ⟨x.val, mem_ball_self hr⟩)
   have h : ENNReal.ofReal K * β A ≤ 1 := by

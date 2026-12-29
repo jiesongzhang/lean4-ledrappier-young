@@ -28,6 +28,9 @@ import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.LeafInvariance
 import LedrappierYoung.GapLeaf
 import LedrappierYoung.OverlapEntropy
+import LedrappierYoung.GlobalAtom
+import LedrappierYoung.LeafGeometry
+import LedrappierYoung.KernelOverlap
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

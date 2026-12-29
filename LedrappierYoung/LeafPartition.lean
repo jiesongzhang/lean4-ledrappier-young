@@ -18,6 +18,11 @@ namespace LedrappierYoung
 variable {X : Type} [MetricSpace X] [MeasurableSpace X] {μ : Measure X}
     {T : X ≃ X} {χ : ℝ} {L M : Label X}
 
+omit [MetricSpace X] in
+theorem conull_points {p : X → Prop} (h : ∀ᵐ x ∂μ, p x) :
+    ∃ Y : Set X, (∀ᵐ x ∂μ, x ∈ Y) ∧ ∀ x ∈ Y, p x :=
+  ⟨{x | p x}, h, fun _ hx => hx⟩
+
 /-- Weighted leafwise interior at one pointwise cutoff and local
 containment in the fast leaf at every positive rate below `χ`. -/
 def LeafPartition (μ : Measure X) (T : X ≃ X) (χ : ℝ) (L : Label X) : Prop :=
@@ -36,8 +41,8 @@ theorem FastPartition.leafPartition (hL : FastPartition μ T χ L) :
   unfold Recurrent.ContractsOnAtom at hc
   have hall := ae_all_iff.mpr fun q : {q : ℚ // b < (q : ℝ) ∧ (q : ℝ) < χ} =>
     hc q.val q.property.1 q.property.2
-  obtain ⟨Y, _, hY, hgood⟩ := exists_measurable_conull_of_ae _ (hW.and (hs.and hall))
-  refine ⟨Y, ae_iff.mpr hY, fun x hx => ?_⟩
+  obtain ⟨Y, hY, hgood⟩ := conull_points (hW.and (hs.and hall))
+  refine ⟨Y, hY, fun x hx => ?_⟩
   obtain ⟨δ, hδ, hin, _⟩ := (hgood x hx).2.1
   refine ⟨⟨b, hb, hbχ, δ, hδ, fun y hy => hin y (hgood y hy).1⟩, ?_⟩
   intro a _ ha

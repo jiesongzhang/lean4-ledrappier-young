@@ -29,7 +29,9 @@ theorem common_projection (A B : V(m) →L[ℝ] V(d))
     rw [hr, finrank_euclideanSpace_fin]
   have hi : Function.Injective A.toLinearMap.rangeRestrict :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd).mpr
-      A.toLinearMap.rangeRestrict_surjective
+      (by
+        rintro ⟨y, x, rfl⟩
+        exact ⟨x, rfl⟩)
   have hk : LinearMap.ker A.toLinearMap = ⊥ :=
     LinearMap.ker_eq_bot.mpr fun _ _ he => hi (Subtype.ext he)
   obtain ⟨P, hp⟩ := A.toLinearMap.exists_leftInverse_of_injective hk
