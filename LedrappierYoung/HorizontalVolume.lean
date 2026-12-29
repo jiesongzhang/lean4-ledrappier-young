@@ -1,3 +1,4 @@
+import LedrappierYoung.PlaqueVolume
 import LedrappierYoung.ExpVolume
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -35,7 +36,7 @@ theorem range_volume_le {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpa
     have hs : y s ∈ range y := ⟨s, rfl⟩
     have he : y (Classical.choose hs) = y s := Classical.choose_spec hs
     unfold g
-    rw [dif_pos hs]
+    rw [dite_eq_left hs]
     have hd := h (Classical.choose hs) s
     rw [he, dist_self, mul_zero] at hd
     exact dist_le_zero.mp hd

@@ -23,6 +23,7 @@ def TubeLower (μ : Measure X) (T : X ≃ᵐ X) (v : ℝ) (m : ℕ) (J : X → �
     let y := T.symm^[n] x
     evol (-C - g y - birkhoffSum T J n y) ≤ μH[(m : ℝ)] (pullTube T.toEquiv v δ n y)
 
+omit [IsProbabilityMeasure μ] in
 theorem TubeLower.on_block (H : TubeLower μ T v m J) (hJ : Measurable J)
     (hf : Continuous T) (hi : Continuous T.symm) (hm : 0 < m)
     (hb : MeasurableSet B) (hp : 0 < μ B) (hd : 0 < δ) :

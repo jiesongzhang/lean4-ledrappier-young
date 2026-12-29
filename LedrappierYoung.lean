@@ -50,6 +50,10 @@ import LedrappierYoung.TubeLower
 import LedrappierYoung.HorizontalVolume
 import LedrappierYoung.ScaledChord
 import LedrappierYoung.OrbitDisk
+import LedrappierYoung.OrbitVolume
+import LedrappierYoung.IteratedVolume
+import LedrappierYoung.AdaptedLog
+import LedrappierYoung.ChordRadius
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
