@@ -28,13 +28,13 @@ theorem select_increasing_label {X : Type} [MeasurableSpace X] [Nonempty X]
   · change MeasurableSpace.comap p inferInstance ≤
       MeasurableSpace.comap T (MeasurableSpace.comap p inferInstance)
     rw [MeasurableSpace.comap_comp]
-    let m := MeasurableSpace.comap (p ∘ T) inferInstance
-    have hn : Measurable[m] (p ∘ T) := comap_measurable _
-    have hf' : Measurable[m] f := by
-      have h : Measurable[m] (fun x => f (T x)) := hn.fst
+    let σ (_ : Unit) := MeasurableSpace.comap (p ∘ T) inferInstance
+    have hn : Measurable[σ ()] (p ∘ T) := comap_measurable _
+    have hf' : Measurable[σ ()] f := by
+      have h : Measurable[σ ()] (fun x => f (T x)) := hn.fst
       rwa [show (fun x => f (T x)) = f from funext hi] at h
     apply Measurable.comap_le
-    change Measurable[m] (fun x => (f x, g x))
+    change Measurable[σ ()] (fun x => (f x, g x))
     refine hf'.prodMk (Measurable.of_eval (f := g) fun i => ?_)
     have : Nonempty (L i).Y := ⟨(L i).l z⟩
     have hh : Measurable[MeasurableSpace.comap T (L i).alg] (L i).l :=
@@ -42,7 +42,7 @@ theorem select_increasing_label {X : Type} [MeasurableSpace X] [Nonempty X]
     unfold Label.alg at hh
     rw [MeasurableSpace.comap_comp] at hh
     obtain ⟨d, hd, he⟩ := hh.exists_eq_measurable_comp
-    have hgi : Measurable[m] (fun x => g (T x) i) := hn.snd.eval (a := i)
+    have hgi : Measurable[σ ()] (fun x => g (T x) i) := hn.snd.eval (a := i)
     have heq : (fun x => g x i) =
         (fun x => if f x = i then d (g (T x) i) else (L i).l z) := by
       funext x

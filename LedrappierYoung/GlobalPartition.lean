@@ -51,7 +51,7 @@ variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [ChartedSpace V(d) X] [RiemannianBundle TX(d,X)]
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X} {Q : Label X}
 
-omit [ChartedSpace V(d) X] [RiemannianBundle TX(d,X)] in
+omit [CompactSpace X] [ChartedSpace V(d) X] [RiemannianBundle TX(d,X)] in
 theorem ac_hausdorff_zero (ν : Measure X) : ν ≪ (μH[0] : Measure X) := by
   intro s hs
   rcases s.eq_empty_or_nonempty with h | h
@@ -84,7 +84,8 @@ theorem UnstableDimension.measurable_test {m : X → ℕ} (hm : UnstableDimensio
     rcases Nat.eq_zero_or_pos k with h | h
     · subst k
       simp [ac_hausdorff_zero]
-    · exact measurableSet_ac_hausdorff hq h
+    · let : ∀ y, IsFiniteMeasure (Q.law μ y) := fun y => by unfold Label.law; infer_instance
+      exact measurableSet_ac_hausdorff hq h
   have he : {y | Q.law μ y ≪ (μH[(m y : ℝ)] : Measure X)} =
       ⋃ k : ℕ, {y | m y = k} ∩ {y | Q.law μ y ≪ (μH[(k : ℝ)] : Measure X)} := by
     ext y

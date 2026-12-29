@@ -1,3 +1,4 @@
+import LedrappierYoung.ObservableSum
 import LedrappierYoung.GlobalEntropy
 import LedrappierYoung.GlobalConstruction
 
@@ -42,6 +43,19 @@ section
 variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     [ChartedSpace V(d) X] [IsManifold I(d) 1 X] [RiemannianBundle TX(d,X)]
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X}
+
+/-- A user-supplied measurable realization of the pointwise sum can be
+used directly in the integral. Its integrability follows automatically. -/
+theorem PesinFormula.test_pointwise (H : PesinFormula d μ T)
+    (ht : MeasurePreserving T μ μ) {p : X → ℝ} (hp : AEMeasurable p μ)
+    (hs : ∀ᵐ x ∂μ, HasPositiveLyapunovSum d T x (p x))
+    {m : X → ℕ} (hm : UnstableDimension d μ T m) {Q : Label X}
+    (hQ : UnstablePartition d μ T Q) :
+    Integrable p μ ∧ ksEntropy μ T ≤ ((∫ x, p x ∂μ : ℝ) : EReal) ∧
+    (ksEntropy μ T = ((∫ x, p x ∂μ : ℝ) : EReal) ↔
+      ∀ᵐ y ∂μ, Q.law μ y ≪ (μH[(m y : ℝ)] : Measure X)) := by
+  obtain ⟨hi, hb, he⟩ := H.1.test_pointwise hp hs
+  exact ⟨hi, hb, he.trans (hQ.ac_iff ht hm)⟩
 
 theorem ledrappier_young_pesin [IsContinuousRiemannianBundle V(d) TX(d,X)]
     [IsRiemannianManifold I(d) X] (ht : MeasurePreserving T μ μ)

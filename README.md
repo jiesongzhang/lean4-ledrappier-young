@@ -1,6 +1,6 @@
 # Ledrappier–Young in Lean 4
 
-[![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
+[![Lean](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml/badge.svg?branch=ly%2Fsmooth-plaques)](https://github.com/jiesongzhang/lean4-ledrappier-young/actions/workflows/lean.yml)
 
 ## All tangent spectra in every finite dimension
 
@@ -10,6 +10,10 @@ Lyapunov spectrum or entropy.
 
 | Invariant probability | Theorem | Conclusion |
 | --- | --- | --- |
+| Arbitrary | [ledrappier_young_pesin_C2](LedrappierYoung/PesinFormula.lean) | Integrated entropy equality iff absolute continuity for the original probability, with a constructed global partition |
+| Ergodic | [ledrappier_young_volume_C2](LedrappierYoung/VolumeFormula.lean) | Both volume flags, disk exhaustions and the absolute continuity dichotomy at every positive level |
+| Ergodic | [ledrappier_young_partI_C2](LedrappierYoung/VolumeFormula.lean) | Entropy equality iff unstable absolute continuity for any realization of the tangent spectrum |
+| Arbitrary | [ledrappier_young_volume_integrated_C2](LedrappierYoung/IntegratedVolume.lean) | Integrated Ruelle bound with equality iff almost every ergodic component has unstable absolute continuity |
 | Ergodic | [ledrappier_young_strong_C2](LedrappierYoung/StrongFormula.lean) | Both smooth flags, gap independence and intrinsic conditional dimensions and partial entropies |
 | Arbitrary | [ledrappier_young_strong_integrated_C2](LedrappierYoung/StrongFormula.lean) | Integrated formula and the strong formula on almost every ergodic component |
 | Ergodic | [ledrappier_young_smooth_C2](LedrappierYoung/SmoothFormula.lean) | [SmoothFormula](LedrappierYoung/SmoothFormula.lean) in both directions and equality of entropies |
@@ -18,13 +22,18 @@ Lyapunov spectrum or entropy.
 | Arbitrary | [ledrappier_young_integrated_C2](LedrappierYoung/AllMeasures.lean) | [IntegratedFormula](LedrappierYoung/ComponentFormula.lean) |
 
 For C¹ diffeomorphisms with locally Hölder derivative in charts, use
-[ledrappier_young_strong](LedrappierYoung/StrongFormula.lean) and
-[ledrappier_young_strong_integrated](LedrappierYoung/StrongFormula.lean).
+[ledrappier_young_pesin](LedrappierYoung/PesinFormula.lean) and
+[ledrappier_young_volume](LedrappierYoung/VolumeFormula.lean).
 
 ```lean
 import LedrappierYoung
 
-#check LedrappierYoung.ledrappier_young_strong_C2
+#check LedrappierYoung.ledrappier_young_pesin_C2
+#print LedrappierYoung.PesinFormula
+#print LedrappierYoung.UnstablePartition
+#check LedrappierYoung.ledrappier_young_volume_C2
+#print LedrappierYoung.VolumeLevel
+#check LedrappierYoung.VolumeFlag.pesin_iff_plaque_ac
 #print LedrappierYoung.StronglySubordinate
 #check LedrappierYoung.ledrappier_young_smooth_integrated_C2
 #print LedrappierYoung.SmoothPlaque
@@ -45,6 +54,64 @@ h_i-h_{i-1} &= \chi_i(\delta_i-\delta_{i-1}), &
 h_\mu(f) &= \sum_{i=1}^q \chi_i(\delta_i-\delta_{i-1}).
 \end{aligned}
 $$
+
+### Entropy equality and leaf volume
+
+Let $m_i=\dim F_i$ and $b_i=\sum_{j\le i}\chi_j\dim E_j$. For every
+positive level and every subordinate label $Q$, the same
+[volume flag](LedrappierYoung/VolumeFlag.lean) gives
+
+$$
+h_i=b_i
+\quad\Longleftrightarrow\quad
+\delta_i=m_i
+\quad\Longleftrightarrow\quad
+\mu_x^Q\ll\mathcal H^{m_i}\quad\text{for almost every }x.
+$$
+
+If $h_i<b_i$, the conditional laws are **mutually singular** with
+$\mathcal H^{m_i}$ almost everywhere. In particular this is a dichotomy
+on each ergodic component. Taking the last positive level gives
+[Pesin's entropy formula and its converse](LedrappierYoung/EntropyEquality.lean).
+When there is no positive exponent, both sums vanish and the
+[unstable absolute continuity condition](LedrappierYoung/UnstableAC.lean)
+is vacuous.
+
+The reference measure is the ambient Hausdorff measure restricted to
+the strong leaf. An [increasing exhaustion](LedrappierYoung/GlobalLeaf.lean)
+by C¹ disks covers the entire leaf of a typical centre, including its
+points outside the regular set. The disks give the
+[same null sets as Lebesgue measure in leaf coordinates](LedrappierYoung/PlaqueNullSets.lean).
+The [volume kernel](LedrappierYoung/GeometricVolume.lean) has positive,
+σ-finite values and the full leaf has Hausdorff dimension $m_i$.
+
+The implication from full dimension to absolute continuity uses dynamics.
+Here are the steps in the proof of
+[RegularSplitting.entropy_iff_ac](LedrappierYoung/BandSaturation.lean).
+
+1. The integral of the [logarithmic band Jacobian](LedrappierYoung/BandJacobian.lean)
+   $J_i$ is $b_i$. The proof uses the two time directions to obtain
+   matching determinant bounds.
+2. At equality, the logarithm of the one-step conditional mass plus
+   $J_i$ has mean zero. A [return argument](LedrappierYoung/ZeroDrift.lean)
+   gives arbitrarily late returns to a good block at which the conditional
+   cylinder mass is at most $C(x)\exp(-S_nJ_i(x))$.
+3. On the same returns, a [backward tube](LedrappierYoung/TubeLower.lean)
+   in the leaf has volume at least $c(x)\exp(-S_nJ_i(x))$. The estimate
+   uses [horizontal projections](LedrappierYoung/HorizontalVolume.lean),
+   summable Hölder distortion of chords and telescoping
+   [changes of frame](LedrappierYoung/NormalizedVolume.lean).
+4. Disjoint cylinders give [disjoint tubes](LedrappierYoung/BackwardTube.lean)
+   on the uniform block. A [packing estimate](LedrappierYoung/PackingAC.lean)
+   proves absolute continuity on the constructed label.
+   [Countable refinement](LedrappierYoung/LeafAC.lean) transfers it to
+   other subordinate labels. The strict-deficit case follows from
+   [exact dimension](LedrappierYoung/DimensionRigidity.lean).
+
+This proof requires no assumed leafwise change of variables. The separate
+[distortion density formula](LedrappierYoung/BandDensity.lean) has additional
+hypotheses. The conclusions above concern absolute continuity. They do
+not assert regularity of conditional densities or transverse holonomy.
 
 ### Differentiable plaques
 
@@ -165,6 +232,63 @@ The positive-entropy case with all three signs requires two estimates.
 
 [RegularSplitting.mixed_disks](LedrappierYoung/MixedDisks.lean)
 combines the two arguments and retains the local disk conclusion.
+
+### A global partition and the integrated entropy formula
+
+[PesinFormula](LedrappierYoung/PesinFormula.lean) constructs a measurable
+invariant dimension $m(x)$ and one measurable, increasing, generating
+unstable partition. Its one-step conditional entropy is $h_\mu(f)$.
+For **any** [unstable partition](LedrappierYoung/GlobalPartition.lean)
+$Q$ in the stated sense, including non-increasing ones, it gives
+
+$$
+h_\mu(f)\le\int p(x)\,d\mu(x),\qquad
+h_\mu(f)=\int p(x)\,d\mu(x)
+\quad\Longleftrightarrow\quad
+\mu_y^Q\ll\mathcal H^{m(y)}\quad\text{for almost every }y.
+$$
+
+Here $p$ is measurable, invariant and integrable. On almost every
+ergodic component $\mu_x$, the number $p(x)$ is the sum of positive
+exponents with full multiplicities at $\mu_x$-almost every point.
+[Two-sided tangent rates](LedrappierYoung/PointwiseSpectrum.lean)
+determine this number uniquely. The conditional law on the right
+is taken **under the original measure** $\mu$.
+
+[ObservableSum](LedrappierYoung/ObservableSum.lean) also gives an orbit
+formula for the integrand. The logarithmic growth rate exists almost
+everywhere for the original probability. With a measurable pointwise
+Lyapunov sum already in hand, use `PesinFormula.test_pointwise`. It
+proves integrability as well as the bound and the equality test.
+
+The global partition test requires backward asymptotic conditional
+fibres. On almost every component having positive exponents it also
+requires [leaf subordination](LedrappierYoung/LeafPartition.lean)
+at that component's least positive rate. Components without positive
+exponents have $m=0$ and impose no absolute continuity restriction.
+
+* The [volume envelope](LedrappierYoung/VolumeEnvelope.lean) of a matrix
+  $A$ is the supremum of $|\det(BA+C)|$ over $\|B\|,\|C\|\le 2$.
+  At threshold $s$ apply it to $e^{-ns}D f^n$ in bounded frames.
+  A [column bound](LedrappierYoung/ShiftedUpper.lean) and
+  [compression to the expanding band](LedrappierYoung/ShiftedLower.lean)
+  identify the limiting log growth with
+  $P(s)=\sum_{\chi_j>s}(\chi_j-s)\dim E_j$.
+  Thus $p=P(0)$, and the right slope at zero is $-m$.
+* The [first reciprocal scale](LedrappierYoung/ProfileCut.lean) with
+  the exact initial slope gives a measurable choice of rate. The
+  [global construction](LedrappierYoung/GlobalConstruction.lean) uses
+  that index to choose among [increasing grids](LedrappierYoung/IncreasingGrid.lean)
+  of exponential resolution. This works for different spectra and
+  unstable ranks on different components.
+* [Backward Birkhoff averages](LedrappierYoung/AsymptoticComponent.lean)
+  identify the component along typical fibres. The
+  [conditional laws agree](LedrappierYoung/ComponentLaw.lean) there.
+  A [Borel test for absolute continuity](LedrappierYoung/HausdorffAC.lean)
+  permits transfer from components despite the potential failure of
+  σ-finiteness for ambient Hausdorff measure. Integrating the same
+  [one-step information](LedrappierYoung/GlobalEntropy.lean) also
+  identifies the entropy of any increasing unstable partition.
 
 ### Invariant probabilities and PaperLib
 
@@ -483,7 +607,8 @@ $$
 
 It also proves $h_\mu(T)\le\sum_i\chi_i m_i$ with equality exactly when
 $\delta_q$ is the dimension of the sum of all positive spaces.
-This criterion makes no claim of absolute continuity.
+For smooth manifolds, [the volume argument](#entropy-equality-and-leaf-volume)
+adds the equivalent absolute continuity criterion.
 
 ### The earlier construction without disk interiors
 
@@ -1318,9 +1443,10 @@ The proof has three parts.
 The theorem gives C¹ local representatives at regular centres. It does
 not identify each previously chosen metric parametrization with a smooth
 one or construct a jointly measurable family of the manifold embeddings.
-The unconditional Ruelle equality criterion is a dimension statement.
-Identifying the reference probabilities with a family constructed from
-Riemannian leaf volumes requires additional geometric work.
+The volume theorem uses C¹ disk exhaustions, ambient Hausdorff measure
+and the equivalent coordinate null sets. A separate immersed-manifold
+structure on each leaf, a regular density formula without additional
+hypotheses and the Pinsker-algebra theorem are outside these statements.
 
 ## Build and audit
 
@@ -1342,9 +1468,13 @@ The reused partition and entropy modules retain the `InvariantGraphs` namespace.
 
 ## Reference and provenance
 
+F. Ledrappier and L.-S. Young, *The metric entropy of diffeomorphisms, Part I.
+Characterization of measures satisfying Pesin’s entropy formula*, Annals of
+Mathematics 122 (1985), 509–539. [DOI 10.2307/1971328](https://doi.org/10.2307/1971328).
+
 F. Ledrappier and L.-S. Young, *The metric entropy of diffeomorphisms, Part II.
 Relations between entropy, exponents and dimension*, Annals of Mathematics
-122 (1985), 540–574. [DOI 10.2307/1971330](https://doi.org/10.2307/1971330).
+122 (1985), 540–574. [DOI 10.2307/1971329](https://doi.org/10.2307/1971329).
 
 The finite recovery argument was motivated by Yao Tong's
 [Common invariant measures and minimality for circle maps](https://arxiv.org/abs/2612.26904)

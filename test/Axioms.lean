@@ -259,6 +259,7 @@ run_cmd do
     `LedrappierYoung.NormalizedChart,
     `LedrappierYoung.NormalizedVolume,
     `LedrappierYoung.NormedCoordinate,
+    `LedrappierYoung.ObservableSum,
     `LedrappierYoung.OnePositive,
     `LedrappierYoung.OpenContentNull,
     `LedrappierYoung.OpenTests,

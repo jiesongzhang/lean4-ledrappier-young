@@ -23,18 +23,20 @@ noncomputable def volumeStatistic (A : X → Matrix (Fin d) (Fin d) ℝ)
   limsup (fun n : ℕ =>
     Real.log (volumeEnvelope (backwardOrbitCLM A T x (-(n : ℤ)))) / (n : ℝ)) atTop
 
-theorem measurable_volumeStatistic (T : X ≃ᵐ X) (hA : Measurable A) :
-    Measurable (volumeStatistic A T) := by
+theorem measurable_forwardOrbitCLM (T : X ≃ᵐ X) (hA : Measurable A) (n : ℕ) :
+    Measurable (fun x => backwardOrbitCLM A T x (-(n : ℤ))) := by
   have hc : Continuous (fun M : Fin d → Fin d → ℝ =>
       Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) (Matrix.of M)) :=
     (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ)).toAlgEquiv.toLinearEquiv.toLinearMap
       |>.continuous_of_finiteDimensional
   have hm : Measurable (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ)) := hc.measurable
-  have hf (n : ℕ) : Measurable (fun x => backwardOrbitCLM A T x (-(n : ℤ))) :=
-    hm.comp (measurable_cocycleZ (T := T) hA (-(-(n : ℤ))))
+  exact hm.comp (measurable_cocycleZ (T := T) hA (-(-(n : ℤ))))
+
+theorem measurable_volumeStatistic (T : X ≃ᵐ X) (hA : Measurable A) :
+    Measurable (volumeStatistic A T) := by
   exact Measurable.limsup (f := fun (n : ℕ) x =>
     Real.log (volumeEnvelope (backwardOrbitCLM A T x (-(n : ℤ)))) / (n : ℝ))
-      fun n => (measurable_volumeEnvelope.comp (hf n)).log.div measurable_const
+      fun n => (measurable_volumeEnvelope.comp (measurable_forwardOrbitCLM T hA n)).log.div measurable_const
 
 /-- At points where the rate exists, the statistic equals the ordinary limit. -/
 theorem volumeStatistic_eq_of_tendsto {T : X ≃ᵐ X} {x : X} {a : ℝ}
