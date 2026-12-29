@@ -49,7 +49,8 @@ theorem ac_hausdorff_iff (hn : 0 < n) :
     obtain ⟨k, hk⟩ := h l
     obtain ⟨U, hu, hsub, hsmall⟩ := exists_open_content hn hs
       (show (0 : ℝ≥0∞) < (k : ℝ≥0∞)⁻¹ by simp)
-      (show (0 : ℝ≥0∞) < (1/2 : ℝ≥0∞)^k from pow_pos (by simp [div_eq_mul_inv]) k)
+      (show (0 : ℝ≥0∞) < (1/2 : ℝ≥0∞)^k from pos_iff_ne_zero.mpr
+        (pow_ne_zero k (by simp [div_eq_mul_inv])))
     exact (measure_mono hsub).trans (hk U ⟨hu, hsmall⟩)
 
 theorem measurableSet_ac_hausdorff [SecondCountableTopology X]

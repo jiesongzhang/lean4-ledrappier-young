@@ -53,20 +53,15 @@ private theorem moving_clearance {f : ℕ → X → ℝ} (hf : ∀ n, Measurable
       (hk n (Finset.mem_range_succ_iff.mpr hn)))
   · exact (mul_le_of_le_one_left (hr n).le (min_le_left _ _)).trans (lt_of_not_ge (hN n hn)).le
 
-/-- A single shift works in every coordinate at every time, with a
-positive perturbation constant depending only on the point. -/
-theorem moving_grid_cut {m : ℕ} {g : ℕ → X → Fin m → ℝ} (hg : ∀ n, Measurable (g n))
-    {r : ℝ} (hr : 0 < r) :
+/-- A single shift works for any summable sequence of positive widths bounded by one. -/
+theorem grid_cut_of_summable {m : ℕ} {g : ℕ → X → Fin m → ℝ} (hg : ∀ n, Measurable (g n))
+    {w : ℕ → ℝ} (hw : ∀ n, 0 < w n) (hle : ∀ n, w n ≤ 1) (hs : Summable w) :
     ∃ t : ℝ, ∀ᵐ x ∂μ, ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ j : Fin m, ∀ y : ℝ,
-      |y - g n x j| < C * scale (-r) n → ⌊g n x j - t⌋ = ⌊y - t⌋ := by
-  have hs : Summable (scale (-r)) := by
-    unfold scale
-    simpa only [Real.exp_nat_mul] using summable_geometric_of_lt_one
-      (Real.exp_pos (-r)).le (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hr))
+      |y - g n x j| < C * w n → ⌊g n x j - t⌋ = ⌊y - t⌋ := by
   have hgood : ∀ᵐ p ∂(volume : Measure ℝ).prod μ, ∀ j : Fin m, ∃ δ : ℝ, 0 < δ ∧
-      ∀ n, δ * scale (-r) n ≤ |Int.fract (g n p.2 j) - p.1| :=
+      ∀ n, δ * w n ≤ |Int.fract (g n p.2 j) - p.1| :=
     ae_all_iff.mpr fun j => moving_clearance (μ := μ) (f := fun n x => Int.fract (g n x j))
-      (fun n => ((hg n).eval (a := j)).fract) (scale_pos (-r)) hs
+      (fun n => ((hg n).eval (a := j)).fract) hw hs
   have hvol : volume (Ioo (1/4 : ℝ) (3/4)) ≠ 0 := by
     rw [Real.volume_Ioo]
     exact (ENNReal.ofReal_pos.mpr (by norm_num)).ne'
@@ -81,11 +76,21 @@ theorem moving_grid_cut {m : ℕ} {g : ℕ → X → Fin m → ℝ} (hg : ∀ n,
   have hpos : ∀ᶠ c : ℝ in 𝓝[>] 0, 0 < c := eventually_mem_nhdsWithin
   obtain ⟨C, hC, hcap, hCδ⟩ := (hpos.and (hnear.filter_mono nhdsWithin_le_nhds)).exists
   refine ⟨C, hC, fun n j y hy => floor_stable ht ?_ ?_⟩
-  · have hle : scale (-r) n ≤ 1 :=
-      Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos
-        (Nat.cast_nonneg _) (neg_nonpos.mpr hr.le))
-    exact (hy.trans_le (mul_le_of_le_one_right hC.le hle)).trans hcap
-  · exact hy.trans_le ((mul_le_mul_of_nonneg_right (hCδ j).le (scale_pos _ _).le).trans
+  · exact (hy.trans_le (mul_le_of_le_one_right hC.le (hle n))).trans hcap
+  · exact hy.trans_le ((mul_le_mul_of_nonneg_right (hCδ j).le (hw n).le).trans
       (hbound j n))
+
+/-- A single shift works in every coordinate at every time, with a
+positive perturbation constant depending only on the point. -/
+theorem moving_grid_cut {m : ℕ} {g : ℕ → X → Fin m → ℝ} (hg : ∀ n, Measurable (g n))
+    {r : ℝ} (hr : 0 < r) :
+    ∃ t : ℝ, ∀ᵐ x ∂μ, ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ j : Fin m, ∀ y : ℝ,
+      |y - g n x j| < C * scale (-r) n → ⌊g n x j - t⌋ = ⌊y - t⌋ := by
+  refine grid_cut_of_summable hg (scale_pos (-r)) (fun n => ?_) ?_
+  · exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos
+      (Nat.cast_nonneg n) (neg_nonpos.mpr hr.le))
+  · unfold scale
+    simpa only [Real.exp_nat_mul] using summable_geometric_of_lt_one
+      (Real.exp_pos (-r)).le (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hr))
 
 end LedrappierYoung.Recurrent

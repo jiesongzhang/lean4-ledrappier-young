@@ -91,6 +91,10 @@ import LedrappierYoung.GlobalPartition
 import LedrappierYoung.ComponentScale
 import LedrappierYoung.GlobalConstruction
 import LedrappierYoung.PesinFormula
+import LedrappierYoung.DoubleGrid
+import LedrappierYoung.IncreasingGrid
+import LedrappierYoung.SelectedIncreasing
+import LedrappierYoung.GlobalEntropy
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

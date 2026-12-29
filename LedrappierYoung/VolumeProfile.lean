@@ -1,3 +1,4 @@
+import LedrappierYoung.TangentFormula
 import LedrappierYoung.ComponentTransfer
 import LedrappierYoung.ShiftedUpper
 import LedrappierYoung.ShiftedLower
@@ -28,6 +29,7 @@ noncomputable def shiftedStatistic (A : X → Matrix (Fin d) (Fin d) ℝ)
   limsup (fun n : ℕ =>
     Real.log (volumeEnvelope (Real.exp (-s * (n : ℝ)) • backwardOrbitCLM A T x (-(n : ℤ)))) / (n : ℝ)) atTop
 
+set_option maxHeartbeats 1000000 in
 theorem measurable_shiftedStatistic (T : X ≃ᵐ X) (hA : Measurable A) (s : ℝ) :
     Measurable (shiftedStatistic A T s) := by
   have hc : Continuous (fun M : Fin d → Fin d → ℝ =>
@@ -39,7 +41,7 @@ theorem measurable_shiftedStatistic (T : X ≃ᵐ X) (hA : Measurable A) (s : �
     hm.comp (measurable_cocycleZ (T := T) hA (-(-(n : ℤ))))
   exact Measurable.limsup (f := fun (n : ℕ) x =>
     Real.log (volumeEnvelope (Real.exp (-s * (n : ℝ)) • backwardOrbitCLM A T x (-(n : ℤ)))) / (n : ℝ))
-      fun n => (measurable_volumeEnvelope.comp (measurable_const.smul (hf n))).log.div measurable_const
+      fun n => (measurable_volumeEnvelope.comp ((hf n).const_smul (Real.exp (-s * (n : ℝ))))).log.div measurable_const
 
 variable [StandardBorelSpace X] {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X}
 

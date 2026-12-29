@@ -16,7 +16,7 @@ open scoped NNReal
 
 namespace LedrappierYoung
 
-private theorem exponential_grid_digit {a b w t : ℝ} (hw : 0 < w)
+theorem exponential_grid_digit {a b w t : ℝ} (hw : 0 < w)
     (he : ⌊w * a - t⌋ = ⌊w * b - t⌋) : dist a b ≤ 1 / w := by
   have h := Int.floor_eq_iff.mp he
   rw [Real.dist_eq, le_div_iff₀ hw, ← abs_of_pos hw, ← abs_mul, abs_le]

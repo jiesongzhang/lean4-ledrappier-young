@@ -1,3 +1,4 @@
+import LedrappierYoung.GlobalEntropy
 import LedrappierYoung.GlobalConstruction
 
 /-!
@@ -9,7 +10,7 @@ the unstable dimension if and only if the integrated entropy bound
 is attained. The component flags in both directions are retained.
 -/
 
-open MeasureTheory ProbabilityTheory ErgodicTheory ErgodicTheory.Entropy Bundle Manifold Set Filter
+open MeasureTheory MeasurableSpace ProbabilityTheory ErgodicTheory ErgodicTheory.Entropy Bundle Manifold Set Filter
 open InvariantGraphs
 open scoped ENNReal
 
@@ -25,7 +26,11 @@ def PesinFormula (d : ℕ) {X : Type} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] [CompactSpace X] [ChartedSpace V(d) X] [IsManifold I(d) 1 X]
     [RiemannianBundle TX(d,X)] (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ᵐ X) : Prop :=
   IntegratedVolume d μ T ∧ (∃ m, UnstableDimension d μ T m) ∧
-    (∃ Q, UnstablePartition d μ T Q) ∧
+    (∃ Q, UnstablePartition d μ T Q ∧ Q.alg ≤ MeasurableSpace.comap T Q.alg ∧
+      ‹MeasurableSpace X› ≤ eventuallyMeasurableSpace
+        (⨆ n : ℕ, Q.alg.comap (T^[n])) (ae μ)) ∧
+    (∀ Q, UnstablePartition d μ T Q → Q.alg ≤ MeasurableSpace.comap T Q.alg →
+      (PartialEntropy.value Q.alg μ T : EReal) = ksEntropy μ T) ∧
     ∃ p : X → ℝ, Measurable p ∧ Integrable p μ ∧ (∀ x, p (T x) = p x) ∧
       (∀ᵐ x ∂μ, ∀ᵐ y ∂ergodicComponentKernel μ T x, HasPositiveLyapunovSum d T y (p x)) ∧
       ksEntropy μ T ≤ ((∫ x, p x ∂μ : ℝ) : EReal) ∧
@@ -44,7 +49,7 @@ theorem ledrappier_young_pesin [IsContinuousRiemannianBundle V(d) TX(d,X)]
     {α : ℝ} (hh : ChartHolder d T α) : PesinFormula d μ T := by
   obtain ⟨hm, hQ⟩ := exists_unstable_partition (T := T) ht hf hi hh
   have hv := ledrappier_young_volume_integrated (T := T) ht hf hi hh
-  refine ⟨hv, hm, hQ, ?_⟩
+  refine ⟨hv, hm, hQ, fun _ hq => hq.entropy ht hv, ?_⟩
   obtain ⟨_, p, hp, hpi, hpinv, he, hb, ha⟩ := hv
   exact ⟨p, hp, hpi, hpinv, he.mono fun _ hx => hx.2.2.1, hb,
     fun _ hm' _ hQ' => ha.trans (hQ'.ac_iff ht hm')⟩

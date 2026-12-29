@@ -1,5 +1,6 @@
 import LedrappierYoung.ComponentScale
-import LedrappierYoung.SelectLabel
+import LedrappierYoung.SelectedIncreasing
+import LedrappierYoung.IncreasingGrid
 
 /-!
 # One unstable partition for all ergodic components
@@ -9,7 +10,7 @@ the original measure. The selected index depends measurably on
 the component. Both the dimension and the partition are constructed.
 -/
 
-open MeasureTheory ProbabilityTheory ErgodicTheory Bundle Manifold Set Filter
+open MeasureTheory MeasurableSpace ProbabilityTheory ErgodicTheory Bundle Manifold Set Filter
 open InvariantGraphs SmoothDynamics.Frame SmoothDynamics.FastLeaves
 open SmoothDynamics.ConditionalPlaques SmoothDynamics.ConditionalTower
 open scoped Matrix.Norms.L2Operator Topology
@@ -28,7 +29,10 @@ variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
     (hf : ContMDiff I(d) I(d) 1 T) (hi : ContMDiff I(d) I(d) 1 T.symm)
     {α : ℝ} (hh : ChartHolder d T α) :
-    (∃ m, UnstableDimension d μ T m) ∧ ∃ Q, UnstablePartition d μ T Q := by
+    (∃ m, UnstableDimension d μ T m) ∧ ∃ Q, UnstablePartition d μ T Q ∧
+      Q.alg ≤ MeasurableSpace.comap T Q.alg ∧
+      ‹MeasurableSpace X› ≤ eventuallyMeasurableSpace
+        (⨆ n : ℕ, Q.alg.comap (T^[n])) (ae μ) := by
   obtain ⟨a, O, B, P⟩ := choose_metric_patches (d := d) (X := X)
   let K := ergodicComponentKernel μ T
   let F := volumeProfile μ (gen a T) T
@@ -63,9 +67,21 @@ theorem exists_unstable_partition (ht : MeasurePreserving T μ μ)
   · obtain ⟨_, _, _, _, _, _, A, _, hu, hball⟩ :=
       Atlas.manifold_atlas P (T := T) hi (hh.inverse hf hi)
     obtain ⟨_, _, _, _, hπ, hj⟩ := A.embedding hu hball
-    choose L hL using fun n => exponential_grid (μ := μ) T hπ hj (gridRate_pos n)
-    obtain ⟨Q, hQ⟩ := select_label L (f := c) (measurable_profileCut hF)
-    refine ⟨Q, ?_, ?_⟩
+    choose L hinc hL using fun n => increasing_grid (μ := μ) T hπ hj (gridRate_pos n)
+    have hci (x : X) : c (T x) = c x := by
+      have he : F (T x) = F x := by
+        funext s
+        simp only [F, volumeProfile, ergodicComponentKernel_comp_apply]
+      exact congrArg profileCut he
+    obtain ⟨Q, hincQ, hQ⟩ := select_increasing_label L (f := c) (measurable_profileCut hF)
+      (T := T) hci hinc
+    refine ⟨Q, ?_, hincQ, ?_⟩
+    swap
+    · refine generating_of_fast_fibres (L := Q) (T := T.toEquiv) ht T.symm.measurable
+        (W := Set.univ) (Eventually.of_forall fun _ => trivial) ?_
+      filter_upwards [ae_all_iff.mpr hL] with x hx y _ hxy
+      exact ⟨_, gridRate_pos (c x), (hx (c x)).1 y ((hQ x y).mp hxy).2⟩
+    constructor
     · filter_upwards [ae_all_iff.mpr hL, ae_same_label (μ := μ) Q.meas] with x hx hq
       filter_upwards [hq] with y hy
       exact dist_tendsto_zero ((hx (c x)).1 y ((hQ x y).mp hy.symm).2) (gridRate_pos _).le
