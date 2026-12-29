@@ -282,6 +282,7 @@ run_cmd do
     `LedrappierYoung.PlaqueInterior,
     `LedrappierYoung.PlaqueNullSets,
     `LedrappierYoung.PlaqueRank,
+    `LedrappierYoung.PlaqueSubordinate,
     `LedrappierYoung.PlaqueTransport,
     `LedrappierYoung.PlaqueVolume,
     `LedrappierYoung.PointwiseSpectrum,
@@ -460,3 +461,6 @@ run_cmd do
 #print axioms LedrappierYoung.ledrappier_young_partI_C2
 #print axioms LedrappierYoung.VolumeFlag.pesin_iff_plaque_ac
 #print axioms LedrappierYoung.ledrappier_young_pesin_C2
+
+#print axioms LedrappierYoung.VolumeFlag.exists_plaqueSubordinate
+#print axioms LedrappierYoung.VolumeFlag.pesin_iff_all_plaqueSubordinate

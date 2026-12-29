@@ -28,7 +28,7 @@ import LedrappierYoung.PlaqueComparison
 import LedrappierYoung.PlaqueCoordinates
 import LedrappierYoung.BandDensity
 import LedrappierYoung.BoundedDensity
-import LedrappierYoung.PesinFormula
+import LedrappierYoung.PlaqueSubordinate
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
