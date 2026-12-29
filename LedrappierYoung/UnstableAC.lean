@@ -57,7 +57,7 @@ theorem least_positive (hlast : i.val+1 = q) : LeastPositive d μ T (lam i) := b
 theorem unstableAC_iff (hlast : i.val+1 = q) (hx : x ∈ U) :
     UnstableAC d μ T ↔
       ∀ᵐ y ∂μ, (L (i.val+1)).law μ y ≪
-        (μH[(Module.finrank ℝ (⨆ j ∈ Finset.Iic i, W x j) : ℝ)] : Measure X) := by
+        (μH[(Module.finrank ℝ (⨆ j ∈ Finset.Iic i, W x j : Submodule ℝ (TangentSpace I(d) x)) : ℝ)] : Measure X) := by
   have hi := (H.flag.positive i).mpr (by omega)
   have hl := (H.flag.intrinsic i hi).1.leafPartition
   obtain ⟨K, _, hK⟩ := ((H.levels i hi).2 x hx).1
@@ -65,7 +65,7 @@ theorem unstableAC_iff (hlast : i.val+1 = q) (hx : x ∈ U) :
   · intro h
     filter_upwards [h _ (H.least_positive hlast) _ hl, hK] with y hy hk
     obtain ⟨m, hm, ha⟩ := hy
-    have he : m = Module.finrank ℝ (⨆ j ∈ Finset.Iic i, W x j) :=
+    have he : m = Module.finrank ℝ (⨆ j ∈ Finset.Iic i, W x j : Submodule ℝ (TangentSpace I(d) x)) :=
       Nat.cast_injective (R := ℝ≥0∞) (hm.symm.trans hk.2.2.2)
     rwa [← he]
   · intro h χ hχ Q hQ

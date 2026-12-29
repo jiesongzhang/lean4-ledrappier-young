@@ -45,9 +45,9 @@ theorem envelope_upper (R : RegularSplitting μ T A U k lam E rank) {x : X} (hx 
     rw [Fintype.sum_sigma, Finset.sum_filter]
     refine Finset.sum_congr rfl fun i _ => ?_
     by_cases hi : 0 < lam i
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       simp [max_eq_left hi.le, mul_comm]
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       simp [max_eq_right (not_lt.mp hi)]
   exact fun c hc => volumeEnvelope_rate_upper b F (fun j => lam j.1) hne hrate c (he.trans_lt hc)
 

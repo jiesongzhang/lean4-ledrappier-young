@@ -68,6 +68,10 @@ import LedrappierYoung.EnvelopeStatistic
 import LedrappierYoung.PositiveSum
 import LedrappierYoung.UnstableAC
 import LedrappierYoung.SpectrumUnique
+import LedrappierYoung.VolumeFormula
+import LedrappierYoung.PointwiseSpectrum
+import LedrappierYoung.ComponentTransfer
+import LedrappierYoung.ComponentVolume
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
