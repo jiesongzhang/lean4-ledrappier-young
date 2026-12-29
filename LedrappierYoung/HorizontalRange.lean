@@ -44,7 +44,7 @@ theorem horizontal_range {x : X} (hx : x ∈ U)
     have hs := hL s
     rw [h, hL t] at hs
     exact (congrArg Prod.fst hs).symm
-  letI : FiniteDimensional ℝ (TangentSpace I(d) x) :=
+  let : FiniteDimensional ℝ (TangentSpace I(d) x) :=
     .of_injective (a.e x).toLinearEquiv.toLinearMap (a.e x).injective
   apply Submodule.eq_of_le_of_finrank_eq
   · have hsum : tangentBand a x (⨆ j ∈ I, E j x) = ⨆ j ∈ I, tangentBand a x (E j x) := by

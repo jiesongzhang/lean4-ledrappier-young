@@ -23,6 +23,7 @@ variable {X S W U : Type} [MetricSpace X]
     [BorelSpace S] [BorelSpace W] [BorelSpace U] [SecondCountableTopology S]
     [SecondCountableTopology W] [SecondCountableTopology U]
 
+set_option maxHeartbeats 500000 in
 /-- In the initial chart the derivative of the physical parametrization is
 the horizontal inclusion. The tracking estimate compares any two points. -/
 theorem smooth_disk (H : G.Atlas T A coarse g η M C) (D : G.Estimates A τ a b g η r κ R)
@@ -53,7 +54,8 @@ theorem smooth_disk (H : G.Atlas T A coarse g η M C) (D : G.Estimates A τ a b 
   have eq : EqOn (fun s => G.read x 0 (j s)) p (ball 0 1) :=
     fun s hs => hread s (by simpa using (ball_subset_closedBall hs : s ∈ closedBall (0 : S) 1))
   refine ⟨j, H.unique D hx (hj 0 (by simp)) (H.self hx) ?_, ?_, ?_,
-    hk.disk_regular.congr eq, (Pesin.FastGraph.disk_tangent _ (ht hhor)).hasFDerivAt.congr_of_eventuallyEq ?_⟩
+    hk.disk_regular.congr eq,
+    (Pesin.FastGraph.disk_tangent (G.centre T x 0) (ht hhor)).hasFDerivAt.congr_of_eventuallyEq ?_⟩
   · rw [hread 0 (by simp), show p 0 = G.centre T x 0 from hk.disk_zero]
     rfl
   · intro s hs t ht'
@@ -91,6 +93,6 @@ theorem smooth_disk (H : G.Atlas T A coarse g η M C) (D : G.Estimates A τ a b 
     · rintro ⟨s, hs, rfl⟩
       exact hj s hs
   · filter_upwards [ball_mem_nhds (0 : S) zero_lt_one] with s hs
-    exact (eq hs).symm
+    exact eq hs
 
 end LedrappierYoung.MovingChart.Atlas

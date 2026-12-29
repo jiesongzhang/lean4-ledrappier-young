@@ -5,23 +5,27 @@
 ## All tangent spectra in every finite dimension
 
 Let $f$ be a C² diffeomorphism of a compact Riemannian manifold without
-boundary. The two entry points below impose no restriction on the
+boundary. The following theorems impose no restriction on the
 Lyapunov spectrum or entropy.
 
 | Invariant probability | Theorem | Conclusion |
 | --- | --- | --- |
+| Ergodic | [ledrappier_young_smooth_C2](LedrappierYoung/SmoothFormula.lean) | [SmoothFormula](LedrappierYoung/SmoothFormula.lean) in both directions and equality of entropies |
+| Arbitrary | [ledrappier_young_smooth_integrated_C2](LedrappierYoung/SmoothFormula.lean) | Integrated formula and both smooth flags on almost every ergodic component |
 | Ergodic | [ledrappier_young_ergodic_C2](LedrappierYoung/AllSpectra.lean) | [TwoSidedFormula](LedrappierYoung/NeutralFormula.lean) |
 | Arbitrary | [ledrappier_young_integrated_C2](LedrappierYoung/AllMeasures.lean) | [IntegratedFormula](LedrappierYoung/ComponentFormula.lean) |
 
 For C¹ diffeomorphisms with locally Hölder derivative in charts, use
-[ledrappier_young_all_spectra](LedrappierYoung/AllSpectra.lean) and
-[ledrappier_young_integrated](LedrappierYoung/AllMeasures.lean).
+[ledrappier_young_smooth](LedrappierYoung/SmoothFormula.lean) and
+[ledrappier_young_smooth_integrated](LedrappierYoung/SmoothFormula.lean).
 
 ```lean
 import LedrappierYoung
 
-#check LedrappierYoung.ledrappier_young_ergodic_C2
-#check LedrappierYoung.ledrappier_young_integrated_C2
+#check LedrappierYoung.ledrappier_young_smooth_C2
+#check LedrappierYoung.ledrappier_young_smooth_integrated_C2
+#print LedrappierYoung.SmoothPlaque
+#print LedrappierYoung.SmoothAtom
 #check LedrappierYoung.ksEntropy_eq_lintegral_components
 ```
 
@@ -39,10 +43,42 @@ h_\mu(f) &= \sum_{i=1}^q \chi_i(\delta_i-\delta_{i-1}).
 \end{aligned}
 $$
 
-The disk assertions use bi-Lipschitz charts on local disks and compare
-atoms relative to a common invariant set of full measure. The
-[remaining geometric questions](#remaining-smooth-case) concern smooth
-Pesin plaques, tangency and absolute continuity.
+### Differentiable plaques
+
+In each time direction there is one invariant conull set $Y$ on which
+all positive levels have the following description. Fix $x\in Y$, a
+level $i$ and a rate $r<\chi_i$. Write $F_i(x)=\bigoplus_{k\le i}E_k(x)$.
+There are $\max(0,r)<t<\chi_i$ and a map $j$ from the closed unit ball of
+$\mathbb R^{\dim F_i(x)}$ to the manifold, with $j(0)=x$. The map is
+bi-Lipschitz on the closed ball, C¹ on the open ball and satisfies
+
+$
+\begin{aligned}
+\operatorname{range} D_0j &= F_i(x),\\
+d(f^{-n}j(s), f^{-n}j(u)) &\le B e^{-tn}\|s-u\|
+\qquad(n\ge 0).
+\end{aligned}
+$
+
+For some $\rho>0$ and all $y\in Y\cap B(x,\rho)$, the flag label at
+level $i$ agrees at $x,y$ exactly when $y$ is in this disk. The
+derivative and contraction estimates concern the entire indicated
+parameter domains. The restriction to $Y$ concerns the atom comparison.
+
+1. [Normalize the split charts](LedrappierYoung/SmoothNormalization.lean)
+   with the orbit of $x$ as reference. The derivative at the origin
+   preserves the horizontal space at every time. [Lift the C¹ graph](LedrappierYoung/SmoothDisk.lean)
+   from the Pesin package and transfer its pairwise tracking to the manifold.
+2. [Undo the fixed chart](LedrappierYoung/SmoothAtlas.lean) and
+   [identify the range](LedrappierYoung/HorizontalRange.lean) of the
+   derivative using the selected tangent frame and the rank of the fast sum.
+   The [resulting plaque](LedrappierYoung/SmoothPlaque.lean) captures all
+   sufficiently close points with a common faster tracking bound.
+3. [Compare with the atom](LedrappierYoung/SmoothAtom.lean) using the
+   faster bound in one direction and weighted interior in the other.
+   Take a countable sequence of rates approaching each exponent, then
+   pass to the invariant core. This also gives local smooth representatives
+   for any individual label passing the fast partition test.
 
 ### The last positive level in the presence of a zero exponent
 
@@ -209,8 +245,8 @@ The [disk description](#local-disk-formula) and
 [partition comparison](#changing-the-partition) below apply to this
 same flag. The statement includes the Ruelle bound and its equality
 criterion in terms of the final conditional dimension. The disks are
-bi-Lipschitz. Identification with differentiable Pesin plaques
-[remains open here](#remaining-smooth-case).
+bi-Lipschitz. For C¹ representatives of the atoms see the
+[differentiable plaque theorem](#differentiable-plaques).
 
 ### Two time directions
 
@@ -274,9 +310,8 @@ Every point in the disk satisfies
 $d(T^{-n}x,T^{-n}j(s))\le C e^{-vn}$ for $n\ge0$. The
 [local equality](LedrappierYoung/AtomDisk.lean) uses the ordinary metric
 on $X$. It holds relative to $W$, which need not have full leaf volume.
-The disks are constructed at each typical centre. The theorem does not
-assert smoothness of the parametrizations or their measurable dependence
-on the centre.
+This ambient result is metric. On a manifold the
+[differentiable plaque theorem](#differentiable-plaques) supplies C¹ representatives.
 
 ### Why the observation has leafwise interior
 
@@ -1214,19 +1249,21 @@ The proof has three parts.
    Taking $c=p\dim(\pi)$ to zero proves the
    [endpoint equality](LedrappierYoung/NeutralEndpoint.lean).
 
-## Remaining smooth case
+## Further geometric questions
 
-The metric formulation leaves open the identification of the constructed
-disks with smooth Pesin plaques and the proof of tangency to the fast
-sums. It also remains to verify the local fast partition test for
-classical choices of subordinate partitions. Absolute continuity with
-respect to Riemannian leaf volume requires a separate argument.
+The theorem gives C¹ local representatives at regular centres. It does
+not identify each previously chosen metric parametrization with a smooth
+one or construct a jointly measurable family of the manifold embeddings.
+Further questions include comparison with independently specified classical
+subordinate partitions and absolute continuity with respect to Riemannian
+leaf volume. The Ruelle equality criterion here is a dimension statement.
 
 ## Build and audit
 
 Use Lean 4.36.0 through elan. The manifest pins mathlib,
-[lean4-ergodic-theory](https://github.com/marcmorningstar/lean4-ergodic-theory)
-and [lean4-smooth-dynamics](https://github.com/jiesongzhang/lean4-smooth-dynamics).
+[lean4-ergodic-theory](https://github.com/marcmorningstar/lean4-ergodic-theory),
+[lean4-smooth-dynamics](https://github.com/jiesongzhang/lean4-smooth-dynamics)
+and [lean4-pesin-theory](https://github.com/jiesongzhang/lean4-pesin-theory/tree/f2ae8995925e3b66c8f1324bca45a9752fb1ce2c).
 
 ```sh
 (cd Vendor && sha256sum -c SHA256SUMS)

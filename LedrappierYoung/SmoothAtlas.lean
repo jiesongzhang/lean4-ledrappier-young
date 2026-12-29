@@ -24,6 +24,7 @@ variable {d : ℕ} {X : Type} [MetricSpace X] [MeasurableSpace X]
     [ChartedSpace V(d) X] [IsManifold I(d) 1 X] [RiemannianBundle TX(d,X)]
     {a : Choice d X} {O : X → Set X} {B c : ℝ} {f : X → X}
 
+set_option maxHeartbeats 1200000 in
 theorem model_smooth (P : MetricPatches a O B) (hf : ContMDiff I(d) I(d) 1 f)
     (hc : 0 < c) (hcover : ∀ x, closedBall (read a x x) (c * 3) ⊆
       read a x '' domain a O f x) (x : X) (v : V(d)) (hv : v ∈ closedBall 0 3) :

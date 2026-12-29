@@ -23,10 +23,7 @@ import LedrappierYoung.PesinCharts
 import LedrappierYoung.RecurrentBinary
 import LedrappierYoung.SaddleFormula
 import LedrappierYoung.SurfaceFormula
-import LedrappierYoung.SmoothDisk
-import LedrappierYoung.HorizontalRange
-import LedrappierYoung.SmoothNormalization
-import LedrappierYoung.SmoothAtlas
+import LedrappierYoung.SmoothFormula
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
