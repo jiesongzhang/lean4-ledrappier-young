@@ -14,8 +14,8 @@ open SmoothDynamics.ConditionalPlaques SmoothDynamics.ConditionalTower
 
 namespace LedrappierYoung
 
-variable {X : Type} [mX : MeasurableSpace X] [StandardBorelSpace X]
-    {μ : Measure X} [IsFiniteMeasure μ] {Q : Label X} {m : MeasurableSpace X}
+variable {X : Type} {m : MeasurableSpace X} [mX : MeasurableSpace X] [StandardBorelSpace X]
+    {μ : Measure X} [IsFiniteMeasure μ] {Q : Label X}
 
 /-- Agreement of the conditional measures forces agreement on each fixed
 event in the conditioning σ-algebra, up to null sets. -/

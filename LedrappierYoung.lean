@@ -79,6 +79,14 @@ import LedrappierYoung.ContentTail
 import LedrappierYoung.HausdorffAC
 import LedrappierYoung.OpenContentNull
 import LedrappierYoung.AsymptoticComponent
+import LedrappierYoung.VolumeProfile
+import LedrappierYoung.ShiftedUpper
+import LedrappierYoung.ShiftedLower
+import LedrappierYoung.ProfileRank
+import LedrappierYoung.ExponentialGrid
+import LedrappierYoung.MovingGrid
+import LedrappierYoung.SelectLabel
+import LedrappierYoung.ProfileCut
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

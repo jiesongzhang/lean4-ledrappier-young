@@ -17,7 +17,7 @@ namespace LedrappierYoung.Recurrent
 
 /-- A perturbation smaller than a quarter and the distance to the cut
 in the current unit interval preserves the shifted integer part. -/
-private theorem floor_stable {a y t : ℝ} (ht : t ∈ Ioo (1/4 : ℝ) (3/4))
+theorem floor_stable {a y t : ℝ} (ht : t ∈ Ioo (1/4 : ℝ) (3/4))
     (hsmall : |y - a| < 1/4) (hcut : |y - a| < |Int.fract a - t|) :
     ⌊a - t⌋ = ⌊y - t⌋ := by
   have hlo := Int.floor_le a
@@ -80,3 +80,4 @@ theorem grid_cut {X : Type} [MeasurableSpace X] {μ : Measure X} [IsProbabilityM
       (hbound j n))
 
 end LedrappierYoung.Recurrent
+
