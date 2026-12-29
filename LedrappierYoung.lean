@@ -39,6 +39,12 @@ import LedrappierYoung.GeometricVolume
 import LedrappierYoung.BoundedDensity
 import LedrappierYoung.LeafAC
 import LedrappierYoung.BackwardTube
+import LedrappierYoung.UniformSubordination
+import LedrappierYoung.PackingAC
+import LedrappierYoung.VolumePacking
+import LedrappierYoung.ZeroDrift
+import LedrappierYoung.ExpVolume
+import LedrappierYoung.CylinderReturns
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 

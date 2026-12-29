@@ -25,7 +25,8 @@ def pullTube (T : X ≃ X) (v δ : ℝ) (n : ℕ) (y : X) : Set X :=
 
 theorem isClosed_pullTube (hf : Continuous T) (hi : Continuous T.symm) (v δ : ℝ) (n : ℕ) :
     IsClosed {p : X × X | p.2 ∈ pullTube T v δ n p.1} := by
-  simp only [pullTube, mem_setOf_eq, ofPred_forall]
+  change IsClosed {p : X × X | ∀ j : ℕ, dist (T.symm^[j] (T^[n] p.1)) (T.symm^[j] (T^[n] p.2)) ≤ δ * scale (-v) j}
+  simp only [ofPred_forall]
   exact isClosed_iInter fun j => isClosed_le
     ((((hi.iterate j).comp (hf.iterate n)).comp continuous_fst).dist
       (((hi.iterate j).comp (hf.iterate n)).comp continuous_snd)) continuous_const
@@ -35,7 +36,8 @@ theorem pullTube_bound (h : z ∈ pullTube T v δ m y) (hn : n ≤ m) (j : ℕ) 
       δ * scale (-v) (m-n) * scale (-v) j := by
   have he (w : X) : T.symm^[j + (m-n)] (T^[m] w) = T.symm^[j] (T^[n] w) := by
     rw [Function.iterate_add_apply, show T^[m] w = T^[m-n] (T^[n] w) by
-      rw [← Function.iterate_add_apply, Nat.sub_add_cancel hn], T.left_inv.iterate]
+      rw [← Function.iterate_add_apply, Nat.sub_add_cancel hn]]
+    exact congrArg (T.symm^[j]) (T.left_inv.iterate (m - n) (T^[n] w))
   have hb := h (j + (m-n))
   rw [he, he, scale, Nat.cast_add, add_mul, add_comm, Real.exp_add, ← mul_assoc] at hb
   exact hb
@@ -57,7 +59,7 @@ theorem pullTube_shrink (hv : 0 < v) (hd : 0 < δ) {O : Set X} (ho : IsOpen O) (
     Real.exp_zero, mul_one] at h
   apply hball
   rw [mem_ball, dist_comm]
-  rw [div_mul_eq_mul_div, scale (0 : ℝ), mul_zero, Real.exp_zero, div_lt_one hr] at hn
+  rw [div_mul_eq_mul_div, scale, scale, mul_zero, Real.exp_zero, div_lt_one hr] at hn
   exact h.trans_lt hn
 
 theorem pullTube_tail {w : ℝ} (hw : w < v) (hv : 0 < v) (hd : 0 < δ) :
