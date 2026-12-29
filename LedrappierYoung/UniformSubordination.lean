@@ -1,3 +1,4 @@
+import LedrappierYoung.RegularSplitting
 import LedrappierYoung.AdaptiveFormula
 import LedrappierYoung.PastCover
 import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
@@ -11,7 +12,7 @@ closed tracking conditions on these pieces gives measurable tests for a
 uniform radius, with a common exceptional set for the second point.
 -/
 
-open MeasureTheory Filter Set InvariantGraphs SmoothDynamics.FastLeaves
+open ErgodicTheory MeasureTheory Filter Set InvariantGraphs SmoothDynamics.FastLeaves
 
 namespace LedrappierYoung
 

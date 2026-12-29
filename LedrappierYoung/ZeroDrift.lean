@@ -1,6 +1,7 @@
 import LedrappierYoung.CoboundaryCost
 import Mathlib.Dynamics.BirkhoffSum.Integrable
 import Mathlib.Dynamics.Ergodic.Ergodic
+import Mathlib.Tactic.Ring
 
 /-!
 # One-sided recurrence for a zero-mean cocycle
@@ -32,7 +33,8 @@ private theorem ae_visits (ht : Ergodic T μ) (hm : MeasurableSet B) (hp : 0 < �
   have hhit : ∀ᵐ x ∂μ, ∃ n : ℕ, T^[n] x ∈ B := by
     rcases ht.ae_empty_or_univ_of_preimage_ae_le hE.nullMeasurableSet hi with h | h
     · have hz : μ E = 0 := (measure_congr h).trans measure_empty
-      exact (hp.ne' (measure_mono_null (fun x hx => ⟨0, hx⟩ : B ⊆ E) hz)).elim
+      have hBE : B ⊆ E := fun _ hx => ⟨0, hx⟩
+      exact (hp.ne' (measure_mono_null hBE hz)).elim
     · filter_upwards [h] with x hx using hx.mpr (mem_univ x)
   filter_upwards [ae_all_iff.mpr fun n : ℕ =>
     (ht.toMeasurePreserving.iterate n).quasiMeasurePreserving.ae hhit] with x hx
@@ -75,6 +77,7 @@ private theorem recurrence_of_transfer (ht : Ergodic T μ) (hi : Integrable g μ
   refine ⟨(k : ℝ) - u x, hr.mono fun n hn => ⟨hn.1, ?_⟩⟩
   calc
     birkhoffSum T g n x = ∑ j ∈ Finset.range n, (u (T^[j+1] x) - u (T^[j] x)) := by
+      unfold birkhoffSum
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Function.iterate_succ_apply']
       exact hx j
@@ -101,7 +104,7 @@ private theorem zero_drift_measurable (ht : Ergodic T μ) (hg : Measurable g)
         exact ⟨_, ⟨n, hn, rfl⟩, hr⟩
     rw [he]
     exact MeasurableSet.iUnion fun n => (ht.measurable.iterate n hm).inter
-      (measurableSet_lt measurable_const (measurable_birkhoffSum ht.measurable hg).neg)
+      (measurableSet_lt measurable_const (measurable_birkhoffSum (n := n) ht.measurable hg).neg)
   have hD : MeasurableSet D := by
     have he : D = ⋃ k : ℕ, (V k)ᶜ := by
       ext x
@@ -122,7 +125,7 @@ private theorem zero_drift_measurable (ht : Ergodic T μ) (hg : Measurable g)
   have hforward : D ≤ᵐ[μ] T ⁻¹' D := by
     filter_upwards with x hx
     obtain ⟨c, hc⟩ := hx
-    exact ⟨c + g x, fun ⦃_⦄ hr => sub_le_iff_le_add.mp (hc (hshift x hr))⟩
+    exact ⟨c + g x, fun ⦃r⦄ hr => sub_le_iff_le_add.mp (hc (hshift x hr))⟩
   rcases ht.ae_empty_or_univ_of_ae_le_preimage hD.nullMeasurableSet hforward with h | h
   · filter_upwards [h] with x hx
     refine ⟨0, ?_⟩
@@ -162,7 +165,7 @@ private theorem zero_drift_measurable (ht : Ergodic T μ) (hg : Measurable g)
   apply recurrence_of_transfer ht hi h0 hm hp hu
   filter_upwards [ha, ht.toMeasurePreserving.quasiMeasurePreserving.ae ha] with x hx htx
   unfold u
-  rw [if_pos hx, if_pos htx, sub_le_iff_le_add']
+  rw [ite_eq_left hx, ite_eq_left htx, sub_le_iff_le_add']
   exact csSup_le (hne htx.2) fun _ hr => sub_le_iff_le_add.mp (le_csSup hx.1 (hshift x hr))
 
 /-- At almost every starting point there are arbitrarily late visits
@@ -177,7 +180,9 @@ theorem zero_drift {T : X ≃ᵐ X} (ht : Ergodic T μ) (hi : Integrable g μ)
   filter_upwards [hr, ae_all_iff.mpr fun n : ℕ =>
     (ht.toMeasurePreserving.iterate n).quasiMeasurePreserving.ae he] with x hx hx'
   obtain ⟨C, hC⟩ := hx
-  exact ⟨C, hC.mono fun n hn => ⟨hn.1,
-    (Finset.sum_congr rfl fun j _ => hx' j).trans_le hn.2⟩⟩
+  refine ⟨C, hC.mono fun n hn => ⟨hn.1, ?_⟩⟩
+  refine Eq.trans_le ?_ hn.2
+  unfold birkhoffSum
+  exact Finset.sum_congr rfl fun j _ => hx' j
 
 end LedrappierYoung

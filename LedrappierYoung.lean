@@ -45,6 +45,11 @@ import LedrappierYoung.VolumePacking
 import LedrappierYoung.ZeroDrift
 import LedrappierYoung.ExpVolume
 import LedrappierYoung.CylinderReturns
+import LedrappierYoung.TubeAC
+import LedrappierYoung.TubeLower
+import LedrappierYoung.HorizontalVolume
+import LedrappierYoung.ScaledChord
+import LedrappierYoung.OrbitDisk
 import LedrappierYoung.SymbolicMetric
 import LedrappierYoung.ZeroLaw
 
